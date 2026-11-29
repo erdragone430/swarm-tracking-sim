@@ -1,0 +1,32 @@
+# Virtual env
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.egg-info/
+build/
+dist/
+
+# Test e linter
+.pytest_cache/
+.ruff_cache/
+
+# Notebook
+.ipynb_checkpoints/
+
+
+# Results
+results/
+*.parquet
+*.h5
+
+
+# C++ 
+cpp/build/
+
+
+# Editor 
+.vscode/
+.idea/
+.DS_Store
