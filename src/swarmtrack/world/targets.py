@@ -1,5 +1,19 @@
+from dataclasses import dataclass
 import numpy as np
 from swarmtrack.estimation.models import cv_F
+
+@dataclass
+class TargetTruth:
+    id: int
+    birth_step: int
+    states: np.ndarray
+
+    def state_at(self, k):
+        """State at step k or None is target does not exists."""
+        i = k - self.birth_step
+        if 0 <= i < len(self.states):
+            return self.states[i]
+        return None
 
 def simulate_cv_target(x0, dt, n_steps, q, rng):
     """ Real trajectory of target with constant velocity
@@ -15,4 +29,16 @@ def simulate_cv_target(x0, dt, n_steps, q, rng):
         noise = np.concatenate([dt**2 / 2 * a, dt * a])
         states[k + 1] = F @ states[k] + noise
     return states
+
+def simulate_scenario(n_targets, n_steps, dt, q, rng):
+    targets = []
+    for i in range(n_targets):
+        birth = rng.integers(0,n_steps // 2) 
+        life = rng.integers(20, n_steps - birth + 1)
+        pos = rng.normal([4000, 3000, 1500], 300)
+        vel = rng.normal([60, 40, 0], 10)
+        x0 = np.concatenate([pos, vel])
+        states = simulate_cv_target(x0, dt, life, q, rng)
+        targets.append(TargetTruth(i, birth, states))
+    return targets
 
