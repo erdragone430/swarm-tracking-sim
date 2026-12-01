@@ -15,6 +15,17 @@ class RadarSensor:
         el = np.arctan2(d[2], np.sqrt(d[0]**2 + d[1]**2))
         return np.array([r, az, el])
     
+    def jacobian(self, state):
+        dx, dy, dz = state[:3] - self.position
+        r = np.sqrt(dx**2 + dy**2 + dz**2)
+        rho = np.sqrt(dx**2 + dy**2)
+
+        H = np.zeros((3,6))
+        H[0, :3] = [dx / r, dy / r, dz / r]
+        H[1, :3] = [-dy / rho**2, dx / rho**2, 0]
+        H[2, :3] = [-dx * dz / (r**2 * rho), -dy * dz / (r**2 * rho), rho / r**2]
+        return H
+     
     def measure(self, state, rng):
         noise = np.sqrt(np.diag(self.R)) * rng.standard_normal(3)
         z = self.h(state) + noise
