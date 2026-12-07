@@ -1,0 +1,23 @@
+import numpy as np
+
+
+class Track:
+    def __init__(self, track_id, kf):
+        self.id = track_id
+        self.kf = kf          
+        self.status = "tentative"     
+        self.hits = 1                 
+        self.misses = 0         
+
+    def register_hit(self, n_confirm):
+        self.hits += 1
+        self.misses = 0
+        if self.status == "tentative" and self.hits >= n_confirm:
+            self.status = "confirmed"
+
+    def register_miss(self):
+        self.misses += 1
+
+    def is_dead(self, max_miss_tentative, max_miss_confirmed):
+        limit = max_miss_confirmed if self.status == "confirmed" else max_miss_tentative
+        return self.misses >= limit
