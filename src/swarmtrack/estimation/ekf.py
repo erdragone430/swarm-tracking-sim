@@ -15,3 +15,10 @@ class ExtendedKalmanFilter(KalmanFilter):
         A = np.eye(len(self.x)) - K @ H
         self.P = A @ self.P @ A.T + K @ sensor.R @ K.T
         return y, S
+    
+    def predict_measurement(self, sensor):
+        H = sensor.jacobian(self.x)
+        return sensor.h(self.x), H @ self.P @ H.T + sensor.R
+
+
+
