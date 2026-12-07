@@ -31,3 +31,11 @@ class RadarSensor:
         z = self.h(state) + noise
         z[1] = wrap_angle(z[1])
         return z
+
+
+
+    def to_cartesian(self, z):
+        r, az, el = z
+        return self.position + np.array([r * np.cos(el) * np.cos(az), 
+                                        r * np.cos(el) * np.sin(az),
+                                        r * np.sin(el)])
