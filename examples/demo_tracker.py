@@ -7,6 +7,7 @@ from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import generate_scan
 from swarmtrack.tracking.tracker import Tracker
 from swarmtrack.world.targets import simulate_scenario
+from swarmtrack.metrics.ospa import ospa
 
 N_STEPS, DT, Q = 100, 1.0, 0.5
 rng = np.random.default_rng(0)
@@ -22,6 +23,8 @@ tracker = Tracker(
     gamma=chi2.ppf(0.99, 3), P0=P0,
 )
 
+ospa_values = []
+
 for k in range(N_STEPS + 1):
     # One radar scan: detections (with misses) plus clutter
     Z, _ = generate_scan(
@@ -30,6 +33,10 @@ for k in range(N_STEPS + 1):
     )
     tracker.step(Z)
 
+    X = np.array([t.state_at(k)[:3] for t in targets if t.state_at(k) is not None]).reshape(-1, 3)
+    Y = np.array([tr.kf.x[:3] for tr in tracker.confirmed()]).reshape(-1, 3)
+    ospa_values.append(ospa(X,Y, c=100.0, p=1))
+
     alive = sum(t.state_at(k) is not None for t in targets)
     if k % 10 == 0:
         print(
@@ -37,3 +44,6 @@ for k in range(N_STEPS + 1):
             f"confirmed tracks={len(tracker.confirmed())}  "
             f"total tracks={len(tracker.tracks)}"
         )
+
+print(f"mean OSPA = {np.mean(ospa_values):.1f} m")
+print(f"max  OSPA = {np.max(ospa_values):.1f} m")
