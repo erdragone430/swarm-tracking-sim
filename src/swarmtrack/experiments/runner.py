@@ -2,8 +2,9 @@ from dataclasses import dataclass
 
 import numpy as np
 from scipy.stats import chi2
-
+from swarmtrack.core.rng import spawn_rngs
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
+from swarmtrack.estimation.ukf import UnscentedKalmanFilter
 from swarmtrack.estimation.models import cv_F, cv_Q
 from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import generate_scan
@@ -25,16 +26,33 @@ class Config:
     sigma_ang: float = 0.005
     n_confirm: int = 3
     max_miss_confirmed: int = 5
+    filter_cls: type = ExtendedKalmanFilter
+    r_min: float = 500.0
+    birth_pos: tuple = (4000, 3000, 1500)
+    birth_vel: tuple = (60, 40, 0)
     
+def run_many(cfg, n_runs, seed=0):
+    rngs = spawn_rngs(seed, n_runs)
+    results = [run_once(cfg, rng) for rng in rngs]
+    return results
 
+
+def summarize(results):
+    out = {}
+    for key in results[0]:
+        values = np.array([r[key] for r in results])
+        mean = np.mean(values)
+        ci = 1.96 * np.std(values, ddof=1) / np.sqrt(len(values))         
+        out[key] = (mean, ci)
+    return out
 
 def run_once(cfg, rng):
     sensor = RadarSensor(cfg.sigma_r, cfg.sigma_ang, cfg.sigma_ang)
-    targets = simulate_scenario(cfg.n_targets, cfg.n_steps, cfg.dt, cfg.q, rng)
+    targets = simulate_scenario(cfg.n_targets, cfg.n_steps, cfg.dt, cfg.q, rng, cfg.birth_pos, cfg.birth_vel)
 
     P0 = np.diag([50.0**2] * 3 + [100.0**2] * 3)
     tracker = Tracker(
-        sensor, cv_F(cfg.dt), cv_Q(cfg.dt, cfg.q), ExtendedKalmanFilter,
+        sensor, cv_F(cfg.dt), cv_Q(cfg.dt, cfg.q), cfg.filter_cls,
         gamma=chi2.ppf(0.99, 3), P0=P0,
         n_confirm=cfg.n_confirm,
         max_miss_confirmed=cfg.max_miss_confirmed,
@@ -44,7 +62,7 @@ def run_once(cfg, rng):
     for k in range(cfg.n_steps + 1):
         Z, _ = generate_scan(
             sensor, targets, k, pd=cfg.pd, clutter_rate=cfg.clutter_rate,
-            bounds=(500.0, 8000.0, 0.0, 1.0), rng=rng,
+            bounds=(cfg.r_min, 8000.0, 0.0, 1.0), rng=rng,
         )
         tracker.step(Z)
 

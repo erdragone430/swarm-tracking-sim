@@ -1,5 +1,8 @@
-from swarmtrack.core.rng import make_rng
-from swarmtrack.experiments.runner import Config, run_once
+from swarmtrack.experiments.runner import Config, run_many, summarize
 
-print(run_once(Config(), make_rng(0)))
-print(run_once(Config(), make_rng(0)))
+res = summarize(run_many(Config(), n_runs=50))
+for k, (m, ci) in res.items():
+    print(f"{k:12s} {m:7.2f} ± {ci:.2f}")
+
+
+

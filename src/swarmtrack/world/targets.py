@@ -30,13 +30,13 @@ def simulate_cv_target(x0, dt, n_steps, q, rng):
         states[k + 1] = F @ states[k] + noise
     return states
 
-def simulate_scenario(n_targets, n_steps, dt, q, rng):
+def simulate_scenario(n_targets, n_steps, dt, q, rng, birth_pos=(4000, 3000, 1500), birth_vel=(60, 40, 0)):
     targets = []
     for i in range(n_targets):
         birth = rng.integers(0,n_steps // 2) 
         life = rng.integers(20, n_steps - birth + 1)
-        pos = rng.normal([4000, 3000, 1500], 300)
-        vel = rng.normal([60, 40, 0], 10)
+        pos = rng.normal(birth_pos, 300)
+        vel = rng.normal(birth_vel, 10)
         x0 = np.concatenate([pos, vel])
         states = simulate_cv_target(x0, dt, life, q, rng)
         targets.append(TargetTruth(i, birth, states))

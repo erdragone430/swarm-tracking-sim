@@ -32,6 +32,20 @@ class UnscentedKalmanFilter(KalmanFilter):
         self.P = self.P - K @ S @ K.T
         return y, S
 
+    def predict_measurement(self, sensor):
+        X = sigma_points(self.x, self.P, self.lam)
+        Z = np.array([sensor.h(p) for p in X])
+
+        d0 = Z - Z[0]
+        d0[:, 1] = wrap_angle(d0[:, 1])
+        z_pred = Z[0] + self.Wm @ d0
+        z_pred[1] = wrap_angle(z_pred[1])
+
+        dz = Z - z_pred
+        dz[:, 1] = wrap_angle(dz[:, 1])
+        S = (dz.T * self.Wc) @ dz + sensor.R
+        return z_pred, S
+
 def sigma_points(x, P, lam=0.0):
     n = len(x)
     L = np.linalg.cholesky((n + lam) * P)
@@ -50,3 +64,5 @@ def ut_weights(n, alpha=1.0, beta=2.0, kappa=0.0):
     Wm[0] = lam / (n + lam)
     Wc[0] = Wm[0] + (1 - alpha**2 + beta)
     return lam, Wm, Wc
+
+
