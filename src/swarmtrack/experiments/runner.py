@@ -1,0 +1,69 @@
+from dataclasses import dataclass
+
+import numpy as np
+from scipy.stats import chi2
+
+from swarmtrack.estimation.ekf import ExtendedKalmanFilter
+from swarmtrack.estimation.models import cv_F, cv_Q
+from swarmtrack.sensing.radar_sensor import RadarSensor
+from swarmtrack.sensing.scan import generate_scan
+from swarmtrack.tracking.tracker import Tracker
+from swarmtrack.world.targets import simulate_scenario
+from swarmtrack.metrics.ospa import ospa
+from swarmtrack.metrics.matching import match_truth_to_tracks
+from swarmtrack.metrics.tracking_metrics import continuity, id_switches, rmse
+
+@dataclass
+class Config:
+    n_targets: int = 3
+    n_steps: int = 100
+    dt: float = 1.0
+    q: float = 0.5
+    pd: float = 0.9
+    clutter_rate: float = 3.0
+    sigma_r: float = 20.0
+    sigma_ang: float = 0.005
+    n_confirm: int = 3
+    max_miss_confirmed: int = 5
+    
+
+
+def run_once(cfg, rng):
+    sensor = RadarSensor(cfg.sigma_r, cfg.sigma_ang, cfg.sigma_ang)
+    targets = simulate_scenario(cfg.n_targets, cfg.n_steps, cfg.dt, cfg.q, rng)
+
+    P0 = np.diag([50.0**2] * 3 + [100.0**2] * 3)
+    tracker = Tracker(
+        sensor, cv_F(cfg.dt), cv_Q(cfg.dt, cfg.q), ExtendedKalmanFilter,
+        gamma=chi2.ppf(0.99, 3), P0=P0,
+        n_confirm=cfg.n_confirm,
+        max_miss_confirmed=cfg.max_miss_confirmed,
+    )
+
+    ospa_values, alive_hist, match_hist, errors = [], [], [], []
+    for k in range(cfg.n_steps + 1):
+        Z, _ = generate_scan(
+            sensor, targets, k, pd=cfg.pd, clutter_rate=cfg.clutter_rate,
+            bounds=(500.0, 8000.0, 0.0, 1.0), rng=rng,
+        )
+        tracker.step(Z)
+
+        truth_pos = {t.id: t.state_at(k)[:3] for t in targets if t.state_at(k) is not None}
+        track_pos = {tr.id: tr.kf.x[:3] for tr in tracker.confirmed()}
+        m = match_truth_to_tracks(truth_pos, track_pos, d_max=100.0)
+
+        alive_hist.append(set(truth_pos))
+        match_hist.append(m)
+        errors += [np.linalg.norm(truth_pos[a] - track_pos[b]) for a, b in m.items()]
+
+        X = np.array(list(truth_pos.values())).reshape(-1, 3)
+        Y = np.array(list(track_pos.values())).reshape(-1, 3)
+        ospa_values.append(ospa(X, Y, c=100.0, p=1))
+
+    cont = continuity(alive_hist, match_hist)
+    return {
+        "ospa": float(np.mean(ospa_values)),
+        "rmse": rmse(errors),
+        "id_switches": id_switches(match_hist),
+        "continuity": float(np.mean(list(cont.values()))) if cont else float("nan"),
+    }
