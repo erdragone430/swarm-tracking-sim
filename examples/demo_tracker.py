@@ -1,5 +1,6 @@
 import numpy as np
 from scipy.stats import chi2
+from matplotlib.pyplot as plt
 
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
 from swarmtrack.estimation.models import cv_F, cv_Q
@@ -47,3 +48,16 @@ for k in range(N_STEPS + 1):
 
 print(f"mean OSPA = {np.mean(ospa_values):.1f} m")
 print(f"max  OSPA = {np.max(ospa_values):.1f} m")
+alive_counts = [sum(t.state_at(k) is not None for t in targets) for k in range(N_STEPS + 1)]
+
+fig, ax = plt.subplots(figsize=(9, 4))
+ax.plot(ospa_values, label="OSPA (m)")
+ax.set_xlabel("step k")
+ax.set_ylabel("OSPA [m]")
+ax2 = ax.twinx()
+ax2.step(range(N_STEPS + 1), alive_counts, color="gray", alpha=0.5, label="targets alive")
+ax2.set_ylabel("targets alive")
+ax.set_title("OSPA over time")
+fig.tight_layout()
+fig.savefig("docs/ospa_demo.png", dpi=150)
+print("saved docs/ospa_demo.png")
