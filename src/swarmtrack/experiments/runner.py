@@ -47,6 +47,9 @@ class Config:
     maneuver: ManeuverConfig | None = None  # None = nearly-constant-velocity targets
     tracker_q: float | None = None  # process noise assumed by the tracker; None = truth q
     imm: ImmConfig | None = None  # IMM over filter_cls mode filters; None = single filter
+    # Noise std the tracker assumes (R mismatch study); None = the true sigma_r / sigma_ang
+    tracker_sigma_r: float | None = None
+    tracker_sigma_ang: float | None = None
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -115,7 +118,10 @@ def simulate(cfg, seed, record=False):
     sensor_rng = named_stream(ss, "sensor:radar0")
     clutter_rng = named_stream(ss, "clutter:radar0")
 
-    sensor = RadarSensor(cfg.sigma_r, cfg.sigma_ang, cfg.sigma_ang)
+    sensor = RadarSensor(cfg.sigma_r, cfg.sigma_ang, cfg.sigma_ang)  # generates the data
+    t_r = cfg.sigma_r if cfg.tracker_sigma_r is None else cfg.tracker_sigma_r
+    t_ang = cfg.sigma_ang if cfg.tracker_sigma_ang is None else cfg.tracker_sigma_ang
+    model = RadarSensor(t_r, t_ang, t_ang)  # what the tracker believes
     targets = simulate_scenario(
         cfg.n_targets,
         cfg.n_steps,
@@ -129,7 +135,7 @@ def simulate(cfg, seed, record=False):
 
     P0 = np.diag([50.0**2] * 3 + [100.0**2] * 3)
     tracker = Tracker(
-        sensor,
+        model,
         cv_F(cfg.dt),
         cv_Q(cfg.dt, _tracker_q(cfg)),
         make_imm_factory(cfg.imm, cfg.dt, cfg.filter_cls) if cfg.imm else cfg.filter_cls,
@@ -137,7 +143,7 @@ def simulate(cfg, seed, record=False):
         P0=P0,
         n_confirm=cfg.n_confirm,
         max_miss_confirmed=cfg.max_miss_confirmed,
-        initiator=_make_initiator(cfg, sensor),
+        initiator=_make_initiator(cfg, model),
         gnn_cost=cfg.gnn_cost,
     )
 

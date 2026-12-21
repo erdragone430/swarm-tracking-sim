@@ -67,3 +67,24 @@ def test_tracker_q_defaults_to_truth_q():
     cfg = Config(n_steps=40)
     assert run_once(Config(n_steps=40, tracker_q=cfg.q), 2) == run_once(cfg, 2)
     assert run_once(Config(n_steps=40, tracker_q=5.0), 2) != run_once(cfg, 2)
+
+
+def test_tracker_params_default_to_truth():
+    from swarmtrack.experiments.runner import run_once
+
+    cfg = Config(n_steps=40)
+    same = Config(
+        n_steps=40, tracker_q=cfg.q, tracker_sigma_r=cfg.sigma_r, tracker_sigma_ang=cfg.sigma_ang
+    )
+    assert run_once(same, 3) == run_once(cfg, 3)
+
+
+def test_r_mismatch_moves_nees_the_expected_way():
+    from swarmtrack.experiments.runner import run_many, summarize
+
+    def nees(**kw):
+        return summarize(run_many(Config(n_steps=40, **kw), 20, 5))["nees"][0]
+
+    matched = nees()
+    assert nees(tracker_sigma_r=10.0, tracker_sigma_ang=0.0025) > matched  # R too small
+    assert nees(tracker_sigma_r=40.0, tracker_sigma_ang=0.01) < matched  # R too large
