@@ -1,0 +1,35 @@
+{
+  "command": "uv run python examples/bench_scaling.py",
+  "git": "c03e24f",
+  "seed": 0,
+  "rows": [
+    {
+      "n_targets": 10,
+      "reference_ms_per_step": 27.00194860978915,
+      "fast_ms_per_step": 10.57568717074102,
+      "speedup": 2.553209845738768,
+      "identical_metrics": true
+    },
+    {
+      "n_targets": 50,
+      "reference_ms_per_step": 103.05730051217458,
+      "fast_ms_per_step": 25.541658414667616,
+      "speedup": 4.034871144192917,
+      "identical_metrics": true
+    },
+    {
+      "n_targets": 100,
+      "reference_ms_per_step": 282.113481390275,
+      "fast_ms_per_step": 48.316986780486246,
+      "speedup": 5.838805359944591,
+      "identical_metrics": true
+    },
+    {
+      "n_targets": 300,
+      "reference_ms_per_step": 1906.732615512205,
+      "fast_ms_per_step": 136.928196073158,
+      "speedup": 13.925054665099625,
+      "identical_metrics": true
+    }
+  ]
+}
