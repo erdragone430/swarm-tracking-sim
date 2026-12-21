@@ -19,6 +19,7 @@ from swarmtrack.metrics.tracking_metrics import (
 )
 from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import generate_scan
+from swarmtrack.tracking.initiation import TwoPointInitiator
 from swarmtrack.tracking.tracker import Tracker
 from swarmtrack.world.targets import simulate_scenario
 
@@ -39,6 +40,8 @@ class Config:
     r_min: float = 500.0
     birth_pos: tuple = (4000, 3000, 1500)
     birth_vel: tuple = (60, 40, 0)
+    init: str = "single"  # "single" (zero velocity, fixed P0) or "two_point"
+    v_max: float = 200.0  # two-point init: max implied speed [m/s] to pair two measurements
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -72,6 +75,14 @@ def summarize(results):
     return {key: mean_ci([r[key] for r in results])[:2] for key in results[0]}
 
 
+def _make_initiator(cfg, sensor):
+    if cfg.init == "single":
+        return None
+    if cfg.init == "two_point":
+        return TwoPointInitiator(sensor, cfg.dt, cfg.q, v_max=cfg.v_max)
+    raise ValueError(f"unknown init {cfg.init!r}; expected 'single' or 'two_point'")
+
+
 def run_once(cfg, seed):
     """One simulation run; returns a dict of per-run metrics.
 
@@ -99,6 +110,7 @@ def run_once(cfg, seed):
         P0=P0,
         n_confirm=cfg.n_confirm,
         max_miss_confirmed=cfg.max_miss_confirmed,
+        initiator=_make_initiator(cfg, sensor),
     )
 
     ospa_values, alive_hist, match_hist, errors = [], [], [], []

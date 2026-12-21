@@ -1,9 +1,10 @@
 class Track:
-    def __init__(self, track_id, kf):
+    def __init__(self, track_id, kf, hits=1):
+        """hits: measurements already used to create the track (2 for two-point init)."""
         self.id = track_id
         self.kf = kf
         self.status = "tentative"
-        self.hits = 1
+        self.hits = hits
         self.misses = 0
 
     def register_hit(self, n_confirm):
