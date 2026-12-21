@@ -1,7 +1,8 @@
 """Grid-tune the CV baseline and IMM variant A on TUNING seeds (>= 1000).
 
 Objective: mean OSPA on the maneuvering scenario. The grid was widened once after a
-first pass (q up to 20, p_stay >= 0.9, q_ct <= 5) put the optimum on its edge. The
+first pass (q up to 20, p_stay >= 0.9, q_ct <= 5) put the optimum on its edge, then
+again for q_ct (up to 50) and CV q (up to 200). The
 tuned values are then evaluated on fresh seeds by examples/compare_imm.py; tuning seeds
 are never used for reporting.
 
@@ -26,10 +27,11 @@ base = load_config("configs/maneuvering.toml")
 BANKS = {"A3": (0.1, -0.1), "A7": (0.05, -0.05, 0.1, -0.1, 0.15, -0.15)}
 
 candidates = [
-    ("CV", {"tracker_q": q}, replace(base, tracker_q=q)) for q in (0.5, 1.0, 2.0, 5.0, 10.0, 20.0)
+    ("CV", {"tracker_q": q}, replace(base, tracker_q=q))
+    for q in (0.5, 1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0, 200.0)
 ]
 for family, omegas in BANKS.items():
-    grid = itertools.product((0.8, 0.9, 0.95), (0.1, 0.5), (2.0, 5.0, 10.0, 20.0))
+    grid = itertools.product((0.8, 0.9, 0.95), (0.1, 0.5), (2.0, 5.0, 10.0, 20.0, 50.0))
     for p_stay, q_cv, q_ct in grid:
         imm = ImmConfig(omegas=omegas, p_stay=p_stay, q_cv=q_cv, q_ct=q_ct)
         params = {"p_stay": p_stay, "q_cv": q_cv, "q_ct": q_ct}
