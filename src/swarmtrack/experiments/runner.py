@@ -159,6 +159,8 @@ def simulate(cfg, seed, record=False):
     ``tracks`` [(id, status, x, P)] and ``match`` {truth id: track id}.
     Recording only reads state, so the metrics are identical either way.
     """
+    if cfg.imm is not None and cfg.association == "jpda":
+        raise ValueError("JPDA with the IMM is not supported (the IMM has no single gain)")
     ss = seed if isinstance(seed, np.random.SeedSequence) else np.random.SeedSequence(seed)
     truth_rng = named_stream(ss, "truth")
 

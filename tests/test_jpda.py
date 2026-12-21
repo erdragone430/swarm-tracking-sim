@@ -120,3 +120,10 @@ def test_run_once_jpda_and_lr_end_to_end(kw):
     assert np.isfinite(r["ospa"]) and 0.0 <= r["jpda_fallback"] <= 1.0
     if kw.get("association") == "jpda":
         assert r != run_once(Config(n_steps=40, clutter_rate=10.0), 0)
+
+
+def test_jpda_with_imm_raises_clearly():
+    from swarmtrack.estimation.imm import ImmConfig
+
+    with pytest.raises(ValueError, match="IMM"):
+        run_once(Config(n_steps=40, association="jpda", imm=ImmConfig()), 0)
