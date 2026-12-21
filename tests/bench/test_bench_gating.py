@@ -18,3 +18,25 @@ def test_fast_path_is_faster_at_100_targets():
         times[name] = time.perf_counter() - t0
     print(times)
     assert times["fast"] < times["reference"]
+
+
+@pytest.mark.bench
+def test_batched_kernels_beat_the_loop_at_300_tracks():
+    import numpy as np
+
+    from swarmtrack.association import kernels
+
+    rng = np.random.default_rng(0)
+    Z, z_pred = rng.normal(0, 1, (330, 3)), rng.normal(0, 1, (300, 3))
+    S = np.stack([np.eye(3)] * 300)
+    times = {}
+    for name in ["python", "numpy"] + (["cpp"] if kernels.HAVE_CPP else []):
+        fn = kernels.BACKENDS[name]
+        fn(Z, z_pred, S, (1,))
+        t0 = time.perf_counter()
+        fn(Z, z_pred, S, (1,))
+        times[name] = time.perf_counter() - t0
+    print(times)
+    assert times["numpy"] < times["python"]
+    if "cpp" in times:
+        assert times["cpp"] < times["numpy"]
