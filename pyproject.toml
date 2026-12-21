@@ -3,6 +3,8 @@ name = "swarmtrack"
 version = "0.1.0"
 description = "Multi-target tracking and sensor management for drone swarms (sense, decide, act)"
 readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     { name = "Fabio.Tommaselli", email = "s323889@studenti.polito.it" }
 ]
