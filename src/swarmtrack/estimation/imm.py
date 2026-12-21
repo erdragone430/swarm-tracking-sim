@@ -7,7 +7,7 @@ re-weighted by how well each one predicted it.
 
 Variant A (``ImmConfig.estimate_omega=False``): CV plus coordinated turns at fixed
 rates, all linear and 6-D. Variant B (``estimate_omega=True``): CV plus one turn model
-whose rate omega is part of a 7-D state (not implemented yet).
+whose rate omega is part of a 7-D state; see ``CTOmegaModel``.
 """
 
 from dataclasses import dataclass
@@ -15,6 +15,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from swarmtrack.estimation.models import ct_F, cv_F, cv_Q
+from swarmtrack.estimation.ukf import UnscentedKalmanFilter, sigma_points
 
 
 @dataclass(frozen=True)
@@ -47,6 +48,103 @@ class LinearModel:
 
     def predict(self, filt):
         filt.predict(self.F, self.Q)
+
+
+def _ab(omega, T):
+    """a = sin(wT)/w, b = (1 - cos wT)/w and their derivatives in w; series near w = 0."""
+    wT = omega * T
+    if abs(wT) < 1e-3:  # series: no 0/0 and no cancellation in 1 - cos
+        a = T * (1 - wT**2 / 6)
+        b = omega * T**2 / 2 * (1 - wT**2 / 12)
+        da = -omega * T**3 / 3
+        db = T**2 / 2 - omega**2 * T**4 / 8
+    else:
+        s, c = np.sin(wT), np.cos(wT)
+        a, b = s / omega, (1 - c) / omega
+        da = (T * c * omega - s) / omega**2
+        db = (T * s * omega - (1 - c)) / omega**2
+    return a, b, da, db
+
+
+def ct7_f(x, dt):
+    """Coordinated turn with the rate in the state: x = [p (3), v (3), omega]."""
+    omega = x[6]
+    a, b, _, _ = _ab(omega, dt)
+    s, c = np.sin(omega * dt), np.cos(omega * dt)
+    vx, vy = x[3], x[4]
+    return np.array(
+        [
+            x[0] + a * vx - b * vy,
+            x[1] + b * vx + a * vy,
+            x[2] + dt * x[5],
+            c * vx - s * vy,
+            s * vx + c * vy,
+            x[5],
+            omega,
+        ]
+    )
+
+
+def ct7_jacobian(x, dt):
+    """d ct7_f / dx (7 x 7), analytic, valid at omega = 0."""
+    omega, vx, vy = x[6], x[3], x[4]
+    a, b, da, db = _ab(omega, dt)
+    s, c = np.sin(omega * dt), np.cos(omega * dt)
+    J = np.zeros((7, 7))
+    J[:6, :6] = cv_F(dt)
+    J[0, 3], J[0, 4] = a, -b
+    J[1, 3], J[1, 4] = b, a
+    J[3, 3], J[3, 4] = c, -s
+    J[4, 3], J[4, 4] = s, c
+    J[0, 6] = da * vx - db * vy
+    J[1, 6] = db * vx + da * vy
+    J[3, 6] = -dt * (s * vx + c * vy)
+    J[4, 6] = dt * (c * vx - s * vy)
+    J[6, 6] = 1.0
+    return J
+
+
+class CTOmegaModel:
+    """Nearly-coordinated turn, 7-D state with omega as a random walk.
+
+    Prediction is nonlinear: linearized (EKF mode filters) or unscented (UKF ones).
+    """
+
+    def __init__(self, dt, q, sigma_omega):
+        self.dt = dt
+        self.Q = np.zeros((7, 7))
+        self.Q[:6, :6] = cv_Q(dt, q)
+        self.Q[6, 6] = sigma_omega**2 * dt
+
+    def predict(self, filt):
+        if isinstance(filt, UnscentedKalmanFilter):
+            X = sigma_points(filt.x, filt.P, filt.lam)
+            Y = np.array([ct7_f(p, self.dt) for p in X])
+            x = filt.Wm @ Y
+            d = Y - x
+            filt.x, filt.P = x, (d.T * filt.Wc) @ d + self.Q
+        else:
+            J = ct7_jacobian(filt.x, self.dt)
+            filt.x = ct7_f(filt.x, self.dt)
+            filt.P = J @ filt.P @ J.T + self.Q
+
+
+class PaddedSensor:
+    """A sensor seen from a state with extra trailing components (e.g. omega).
+
+    h only reads the position, so it is unchanged; the Jacobian gets zero columns.
+    """
+
+    def __init__(self, sensor, n):
+        self.sensor, self.n, self.R = sensor, n, sensor.R
+
+    def h(self, x):
+        return self.sensor.h(x)
+
+    def jacobian(self, x):
+        H = np.zeros((self.sensor.R.shape[0], self.n))
+        H[:, :6] = self.sensor.jacobian(x)
+        return H
 
 
 class IMMFilter:
@@ -84,7 +182,7 @@ class IMMFilter:
         return self._combined()[1][:6, :6]
 
     def _sensor(self, sensor):
-        return sensor
+        return sensor if self.n == 6 else PaddedSensor(sensor, self.n)
 
     def predict(self, F=None, Q=None):
         """Mix, then predict every mode with its own model."""
@@ -126,10 +224,15 @@ class IMMFilter:
 def make_imm_factory(cfg, dt, base_cls):
     """Callable (x0, P0) -> IMMFilter for the Tracker, built from an ImmConfig."""
     if cfg.estimate_omega:
-        raise NotImplementedError("variant B (omega in the state) is not implemented yet")
-    models = [LinearModel(cv_F(dt), cv_Q(dt, cfg.q_cv))]
-    models += [LinearModel(ct_F(dt, w), cv_Q(dt, cfg.q_ct)) for w in cfg.omegas]
-    pad_var = None
+        F7, Q7 = np.zeros((7, 7)), np.zeros((7, 7))
+        F7[:6, :6], Q7[:6, :6] = cv_F(dt), cv_Q(dt, cfg.q_cv)
+        Q7[6, 6] = cfg.omega0_std**2  # CV mode: omega reset to 0 +- omega0_std each step
+        models = [LinearModel(F7, Q7), CTOmegaModel(dt, cfg.q_ct, cfg.sigma_omega)]
+        pad_var = cfg.omega0_std**2
+    else:
+        models = [LinearModel(cv_F(dt), cv_Q(dt, cfg.q_cv))]
+        models += [LinearModel(ct_F(dt, w), cv_Q(dt, cfg.q_ct)) for w in cfg.omegas]
+        pad_var = None
     M = len(models)
     PI = np.full((M, M), (1 - cfg.p_stay) / (M - 1)) if M > 1 else np.ones((1, 1))
     np.fill_diagonal(PI, cfg.p_stay if M > 1 else 1.0)
