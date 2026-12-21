@@ -1,12 +1,12 @@
 # Track initialization (single-point vs. two-point)
 
-**Code:** `src/swarmtrack/tracking/initiation.py` (`TwoPointInitiator`, `two_point_state`, `cartesian_cov`, `velocity_process_var`); selected with `Config.init` (`"single"` default, `"two_point"`) and wired in `Tracker(initiator=...)`.
+**Code:** `src/swarmtrack/tracking/initiation.py` (`TwoPointInitiator`, `two_point_state`, `cartesian_cov`, `velocity_process_var`); selected with `Config.init` (`"two_point"`, the default since T02d, or `"single"`) and wired in `Tracker(initiator=...)`.
 
 ## What it is
 How a new track gets its first state $x_0$ and covariance $P_0$ from measurements that no existing track claimed.
 
-- **Single-point (default).** One measurement gives the position. The velocity is unknown and set to 0, with a broad prior: $P_0 = \operatorname{diag}(50^2 I, 100^2 I)$.
-- **Two-point.** A free measurement $z_1$ becomes a *candidate*. If a free measurement $z_2$ appears at one of the next two scans, and the speed it implies is below $v_{max}$ (200 m/s by default), the pair starts a track with velocity *measured* from the displacement. Candidates and measurements are paired with Hungarian on the implied speed.
+- **Single-point** (`init="single"`, the default until T02d). One measurement gives the position. The velocity is unknown and set to 0, with a broad prior: $P_0 = \operatorname{diag}(50^2 I, 100^2 I)$.
+- **Two-point** (the default). A free measurement $z_1$ becomes a *candidate*. If a free measurement $z_2$ appears at one of the next two scans, and the speed it implies is below $v_{max}$ (200 m/s by default), the pair starts a track with velocity *measured* from the displacement. Candidates and measurements are paired with Hungarian on the implied speed.
 
 ## Why we need it
 A zero-velocity guess for a target moving at 72 m/s is wrong by 72 m/s. The broad $P_0$ makes the gate at the next scan very large (σ ≈ 112 m per axis), and large gates are where clutter and neighbouring targets get in, causing wrong associations and ID switches. Two-point init starts with a velocity error of a few tens of m/s and a covariance that fits it.
@@ -31,3 +31,23 @@ Two noisy points define a line, and its slope (the velocity) is uncertain by abo
 - **Crossing or nearby births.** Candidates from several targets can be paired the wrong way round. Hungarian on implied speed resolves most cases but not all.
 - **Non-invertible sensors.** A bearing-only camera has no `to_cartesian`, so it cannot start tracks this way. It needs triangulation from two cameras (task T06).
 - **Linearized $R^c$.** At long range the polar-to-Cartesian conversion is curved ("banana" shaped), and $J R J^\top$ underestimates the spread.
+
+## Finding: where the ID switches came from
+This project's first tracker averaged about 1 ID switch per run in a scenario with only 3 well-separated targets. Ablation experiments traced the cause:
+
+1. **Zero-velocity start → huge predicted uncertainty.** A single-point track predicts its next position with σ ≈ 112 m per axis, so its innovation covariance $S$ is large.
+2. **Huge $S$ → the track steals detections.** GNN assigned on $d^2 = y^\top S^{-1} y$ alone. A large $S$ makes *every* measurement look close, so a fresh track (often seeded by clutter) can win the detection of an established track, which then misses and breaks.
+3. **Two fixes for the same cause.**
+   - *Two-point init* removes the huge $S$: velocity is measured, so the first gate is small.
+   - *NLL cost* $d^2 + \ln|2\pi S|$ (see `gnn.md`) penalizes a huge $S$ instead of rewarding it.
+4. **They are redundant.** Once two-point init is on, adding the NLL cost changes no metric measurably. Two-point init is also the stronger of the two in clutter, because it also prevents false tracks. It became the default; NLL is kept as an option.
+
+Numbers (1000 paired runs, seed 0, mean difference ± 95% CI; data in `docs/results/init_*` and `docs/results/gnn_cost_*`, produced by `examples/compare_init.py` and `examples/compare_gnn_cost.py`):
+
+| change | ID switches / run | OSPA [m], clutter 3 | OSPA [m], clutter 30 |
+|---|---|---|---|
+| two-point vs. single init | 1.016 → 0.057 (−0.96 ± 0.10) | −1.46 ± 0.13 | −8.38 ± 0.29 |
+| NLL vs. d² cost, single init | −0.93 ± 0.09 | −1.32 ± 0.13 | −0.52 ± 0.15 |
+| NLL vs. d² cost, two-point init | −0.01 ± 0.02 | −0.01 ± 0.03 | −0.01 ± 0.03 |
+
+The lesson generalizes: **a filter's covariance is used for decisions (gating, assignment), not only for error bars.** A badly calibrated or simply huge covariance at birth corrupts those decisions even if the state estimate itself is fine.

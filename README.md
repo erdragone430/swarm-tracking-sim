@@ -1,5 +1,59 @@
 # swarm-tracking-sim
 
+> **Draft.** This README grows with the project. Every number in it comes from a committed result file in `docs/results/`, and the command that produced it is given.
+
+A simulator of a drone swarm that **senses** targets with noisy sensors, **decides** whom to follow, and **acts** by moving to see better. The current stage (Level 1) is the multi-target tracking core: radar measurements with missed detections and clutter, Kalman-family filters, gating, global-nearest-neighbour association, track management, and Monte Carlo evaluation with paired comparisons and confidence intervals.
+
+## Quick start
+
+```bash
+uv sync
+uv run pytest                                   # fast default suite
+uv run pytest -m slow                           # long statistical tests
+uv run python examples/demo_tracker.py          # one run, prints metrics, saves docs/ospa_demo.png
+uv run python examples/compare_init.py 1000 0   # paired study, writes docs/results/init_*
+```
+
+## Pipeline
+
+`world` (targets: birth, death, CV motion) → `sensing` (radar [range, azimuth, elevation], P_d, Poisson clutter) → `tracking` (predict → Mahalanobis gate → GNN/Hungarian → EKF/UKF update → track birth/confirmation/deletion) → `metrics` (OSPA, ID switches, continuity, RMSE, false tracks, confirmation delay, NEES) → `experiments` (SeedSequence-seeded Monte Carlo, common random numbers, paired differences with 95% CI).
+
+Each component has a short learning note in [docs/notes/](docs/notes/README.md): what it is, why it is needed, the key equations and how it fails.
+
+## Findings so far
+
+**1. Where the ID switches came from.** The first version of the tracker averaged about 1 ID switch per run on just 3 well-separated targets. The chain of causes was:
+- New tracks started with zero velocity, which gives a huge predicted uncertainty.
+- The assignment cost (squared Mahalanobis distance) *rewards* huge uncertainty, so fresh tracks stole detections from established ones.
+
+Two independent fixes address the same cause: **two-point initialization** (velocity measured from two scans) and a **Gaussian-likelihood assignment cost** (d² + ln|2πS|). Each alone removes most of the switches. Once two-point initialization is in place, the likelihood cost adds nothing measurable. Two-point initialization is now the default. Details: [docs/notes/track_initialization.md](docs/notes/track_initialization.md).
+
+1000 paired runs, seed 0, mean difference ± 95% CI:
+
+| change | ID switches / run | OSPA [m], clutter 3/scan | OSPA [m], clutter 30/scan |
+|---|---|---|---|
+| two-point vs. single-point init | 1.016 → 0.057 (−0.96 ± 0.10) | −1.46 ± 0.13 | −8.38 ± 0.29 |
+| likelihood vs. Mahalanobis cost (single-point init) | −0.93 ± 0.09 | −1.32 ± 0.13 | −0.52 ± 0.15 |
+| likelihood vs. Mahalanobis cost (two-point init) | −0.01 ± 0.02 | −0.01 ± 0.03 | −0.01 ± 0.03 |
+
+Commands: `uv run python examples/compare_init.py 1000 0` and `uv run python examples/compare_gnn_cost.py 1000 0`. Data: `docs/results/init_*`, `docs/results/gnn_cost_*`.
+
+**Current baseline** (`Config()`: EKF, two-point init, 3 targets, P_d = 0.9, 3 clutter points per scan; 200 runs, seed 0): OSPA 28.05 ± 0.59 m, RMSE 27.94 ± 0.41 m\*, ID switches 0.070 ± 0.045, continuity 0.944 ± 0.002, false tracks 0.113 ± 0.003 per step, track NEES 6.13 ± 0.13 (6 = consistent). Command: `uv run python examples/baseline.py 200 0`; data: `docs/results/baseline_*`.
+
+\* RMSE counts only truth–track pairs matched within 100 m, so a tracker that loses targets can show a lower RMSE. Always read it together with OSPA and continuity.
+
+## Design choices
+
+- **Reproducibility.** Each Monte Carlo run gets its own `SeedSequence` child, split into named streams (truth, each sensor, clutter). Adding a sensor never changes the targets or the other sensors' measurements, so comparisons use common random numbers and paired differences.
+- **Statistics.** Results are reported as mean ± 1.96·s/√n. Many-cell studies are exploratory and use Bonferroni-corrected intervals for any "A beats B" claim.
+- **Regression guard.** A test pins the baseline to 1e-6. When a default changes on purpose (as above), the old configuration keeps its own test.
+
+## Limitations (current)
+
+- Sensor and drone positions are known perfectly, and communication timing is ideal.
+- Clutter is uniform in range/azimuth/elevation, so it is denser near the radar.
+- Targets fly nearly constant-velocity paths; maneuvers are planned next.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).
