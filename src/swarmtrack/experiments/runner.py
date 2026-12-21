@@ -257,7 +257,7 @@ def simulate(cfg, seed, record=False):
         confirmed = {tr.id: tr for tr in tracker.confirmed()}
         truth_pos = {i: x[:3] for i, x in truth.items()}
         track_pos = {i: tr.kf.x[:3] for i, tr in confirmed.items()}
-        m = match_truth_to_tracks(truth_pos, track_pos, d_max=100.0)
+        m = match_truth_to_tracks(truth_pos, track_pos, d_max=100.0, fast=cfg.fast)
 
         alive_hist.append(set(truth_pos))
         match_hist.append(m)
