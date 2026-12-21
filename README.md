@@ -1,6 +1,6 @@
 # swarm-tracking-sim
 
-> **v0.1, Level 1: the tracking core.** Every number in this README comes from a committed result file in `docs/results/` (a JSON file records the command, git revision and seed), and the command is given next to it. Sensor management, mobile drones and decentralized tracking are the next levels.
+> **v0.1, Level 1: the tracking core.** Every number in this README comes from a committed result file in `docs/results/` (a JSON file records the command, git revision and seed), and the command is given next to it. Level 2 (sensor management) has started: see finding 11. Mobile drones and decentralized tracking are the next levels.
 
 A simulator of a drone swarm that **senses** targets with noisy sensors, **decides** whom to follow, and **acts** by moving to see better. Level 1 is the multi-target tracking core: radar and camera measurements with missed detections and clutter, Kalman-family and IMM filters, gating, GNN and JPDA association, track management, multi-sensor fusion, a fast path for hundreds of targets, and Monte Carlo evaluation with paired comparisons and confidence intervals.
 
@@ -102,6 +102,10 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 **9. Hundreds of targets.** An opt-in fast path (`Config.fast`) uses a KD-tree pre-gate, vectorized gating, per-component assignment and vectorized matching. It runs 13.9× faster than the reference loops at 300 targets (137 vs. 1907 ms per scan; one run, seed 0) and makes the same associations at every scan, checked on 200 seeded runs. The loops stay the default so earlier results remain bitwise reproducible. Details: [docs/notes/scaling.md](docs/notes/scaling.md). Command: `uv run python examples/bench_scaling.py`.
 
 **10. C++ helps the kernel, not the tracker.** An optional nanobind extension (`cpp/`, `uv sync --group cpp`) gates all tracks against all measurements in one call. It matches the Python reference to 1e-12 and runs 6–7.7× faster than the batched NumPy version (32.6 vs. 195 ms for 1000 × 1030 pairs). End to end at 300 targets it gains only 3–12% over NumPy across three runs (last run 70.4 vs. 79.6 ms per scan): batching gives the gain, and the remaining time is per-track Python work. Without a compiler the package falls back to NumPy automatically. Details: [docs/notes/cpp_acceleration.md](docs/notes/cpp_acceleration.md). Command: `uv run python examples/bench_kernels.py`.
+
+**11. Point the beams where the information is.** With steerable sensors (one beam each) and more targets than beams, assigning beams to tracks by expected information gain, Pd·(ln det S − ln det R), beats every simple rule. Against round robin it gives −2.34 ± 0.23 m OSPA and 20% less position uncertainty; against random, −3.28 ± 0.26 m; "nearest first" is worst (+10.1 m). The solver hardly matters: an ε-auction matches the Hungarian optimum, and greedy is within noise on OSPA. Round robin does keep slightly fewer ID switches (−0.10 ± 0.06), because the one-step gain is myopic. Scenario: a surveillance radar every 5 steps plus two precise one-beam radars, 6 targets; 200 paired runs, seed 14. Details: [docs/notes/sensor_management.md](docs/notes/sensor_management.md). Command: `uv run python examples/compare_policies.py 200 14`.
+
+![Beam-pointing policies](docs/figures/policies.png)
 
 **Current baseline** (`Config()`: EKF, two-point init, 3 targets, P_d = 0.9, 3 clutter points per scan; 200 runs, seed 0): OSPA 28.05 ± 0.59 m, RMSE 27.94 ± 0.41 m\*, ID switches 0.070 ± 0.045, continuity 0.944 ± 0.002, false tracks 0.113 ± 0.003 per step, track NEES 6.13 ± 0.13 (6 = consistent). Command: `uv run python examples/baseline.py 200 0`; data: `docs/results/baseline_*`.
 
