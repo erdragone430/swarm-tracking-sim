@@ -55,6 +55,10 @@ class CameraSensor:
         z = self.h(x) + np.sqrt(np.diag(self.R)) * rng.standard_normal(2)
         return wrap_components(z, self.angle_idx)
 
+    def clutter_density(self):
+        """False positives per unit image area (rad^2)."""
+        return self.fp_rate / (4 * self.half_fov[0] * self.half_fov[1])
+
     def in_fov(self, x):
         d = x[:3] - self.position
         if np.linalg.norm(d) > self.max_range:

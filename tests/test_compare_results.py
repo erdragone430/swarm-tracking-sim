@@ -5,7 +5,9 @@ import numpy as np
 from swarmtrack.estimation.ukf import UnscentedKalmanFilter
 from swarmtrack.experiments.compare import paired, paired_diff
 from swarmtrack.experiments.results import load_results, save_results
-from swarmtrack.experiments.runner import Config, run_many
+from swarmtrack.experiments.runner import Config, run_many, run_once
+
+N_METRICS = len(run_once(Config(n_steps=40), 0))  # every metric counts in Bonferroni
 
 
 def test_paired_ci_formula():
@@ -62,7 +64,7 @@ def test_paired_study_writes_files(tmp_path, capsys):
     cases = {"s": (cfg, Config(n_steps=40, init="two_point"))}
     paired_study(cases, 3, 0, str(tmp_path / "x"), labels=("p", "q"), n_jobs=1)
     _, meta = load_results(tmp_path / "x_s_q")
-    assert meta["n_comparisons"] == 7 and "paired_diff_q_minus_p" in meta
+    assert meta["n_comparisons"] == N_METRICS and "paired_diff_q_minus_p" in meta
     assert "Bonferroni" in capsys.readouterr().out
 
 
@@ -76,7 +78,7 @@ def test_multi_study_pairs_match_paired(tmp_path):
     _, _, direct = paired(cfgs["a"], cfgs["b"], 3, 2)
     assert out[("a", "b")]["ospa"] == direct["ospa"]
     meta = json.loads((tmp_path / "m_pairs.json").read_text())
-    assert meta["n_comparisons"] == 7 and len(meta["pairs"]) == 7
+    assert meta["n_comparisons"] == N_METRICS and len(meta["pairs"]) == N_METRICS
 
 
 def test_save_results_keeps_dots_in_the_stem(tmp_path):

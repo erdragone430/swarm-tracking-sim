@@ -5,12 +5,18 @@ from swarmtrack.estimation.kalman import KalmanFilter
 
 
 class ExtendedKalmanFilter(KalmanFilter):
-    def update(self, z, sensor):
+    def gain(self, sensor):
+        """Predicted measurement, innovation covariance S and Kalman gain K."""
         H = sensor.jacobian(self.x)
-        y = z - sensor.h(self.x)
-        wrap_components(y, sensor.angle_idx)
         S = H @ self.P @ H.T + sensor.R
         K = self.P @ H.T @ np.linalg.inv(S)
+        return sensor.h(self.x), S, K
+
+    def update(self, z, sensor):
+        H = sensor.jacobian(self.x)
+        z_pred, S, K = self.gain(sensor)
+        y = z - z_pred
+        wrap_components(y, sensor.angle_idx)
         self.x = self.x + K @ y
         A = np.eye(len(self.x)) - K @ H
         self.P = A @ self.P @ A.T + K @ sensor.R @ K.T

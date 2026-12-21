@@ -29,6 +29,11 @@ class RadarSensor:
         self.R = np.diag([sigma_r**2, sigma_az**2, sigma_el**2])
         self.pd, self.clutter_rate, self.bounds, self.id = pd, clutter_rate, bounds, id
 
+    def clutter_density(self):
+        """False alarms per unit measurement volume (m rad^2), as the tracker assumes."""
+        r_min, r_max, el_min, el_max = self.bounds
+        return self.clutter_rate / ((r_max - r_min) * 2 * np.pi * (el_max - el_min))
+
     def in_fov(self, x):
         return True
 

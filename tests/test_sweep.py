@@ -1,7 +1,7 @@
 import math
 
 from swarmtrack.experiments.compare import bonferroni_z
-from swarmtrack.experiments.runner import Config, run_many
+from swarmtrack.experiments.runner import Config, run_many, run_once
 from swarmtrack.experiments.sweep import save_table, sweep, sweep_table
 from swarmtrack.viz import plots
 
@@ -25,12 +25,12 @@ def test_sweep_table_reference_and_bonferroni_ci_wider():
     cells = sweep(BASE, GRID, n_runs=4, seed=0, n_jobs=1)
     ref = {"n_confirm": 3, "max_miss_confirmed": 5}
     rows = sweep_table(cells, reference=ref)
-    assert len(rows) == 4 * 7
+    assert len(rows) == 4 * len(run_once(Config(n_steps=40), 0))
     for r in rows:
         if {k: r[k] for k in ref} == ref:
             assert r["diff"] == 0.0
         elif not math.isnan(r["diff_ci"]) and r["diff_ci"] > 0:
-            z = bonferroni_z(3 * 7)
+            z = bonferroni_z(3 * len(run_once(Config(n_steps=40), 0)))
             assert math.isclose(r["diff_ci_bonf"], r["diff_ci"] * z / 1.96)
             assert r["diff_ci_bonf"] > r["diff_ci"]
 

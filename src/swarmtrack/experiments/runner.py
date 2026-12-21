@@ -75,6 +75,9 @@ class Config:
     tracker_sigma_r: float | None = None
     tracker_sigma_ang: float | None = None
     sensors: tuple | None = None  # tuple of SensorConfig; None = one radar at the origin
+    association: str = "gnn"  # "gnn" or "jpda" (exact per gate cluster)
+    jpda_cap: int = 10_000  # max joint events per cluster before falling back to GNN
+    tracker_pd: float | None = None  # Pd the tracker assumes (lr cost, JPDA); None = truth
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -168,7 +171,9 @@ def simulate(cfg, seed, record=False):
         s_ang = cfg.sigma_ang if sc.sigma_ang is None else sc.sigma_ang
         t_ang = s_ang if cfg.tracker_sigma_ang is None else cfg.tracker_sigma_ang
         pd = cfg.pd if sc.pd is None else sc.pd
+        t_pd = pd if cfg.tracker_pd is None else cfg.tracker_pd
         rate = cfg.clutter_rate if sc.clutter_rate is None else sc.clutter_rate
+        bounds = (cfg.r_min, 8000.0, 0.0, 1.0)  # clutter region around a radar
         if sc.kind == "radar":
             s_r = cfg.sigma_r if sc.sigma_r is None else sc.sigma_r
             t_r = s_r if cfg.tracker_sigma_r is None else cfg.tracker_sigma_r
@@ -179,14 +184,23 @@ def simulate(cfg, seed, record=False):
                 position=sc.position,
                 pd=pd,
                 clutter_rate=rate,
-                bounds=(cfg.r_min, 8000.0, 0.0, 1.0),  # clutter region around the radar
+                bounds=bounds,
                 id=sid,
             )
-            model = RadarSensor(t_r, t_ang, t_ang, position=sc.position, id=sid)
+            model = RadarSensor(
+                t_r,
+                t_ang,
+                t_ang,
+                position=sc.position,
+                pd=t_pd,
+                clutter_rate=rate,
+                bounds=bounds,
+                id=sid,
+            )
         elif sc.kind == "camera":
             fov = {"boresight": sc.boresight, "half_fov": sc.half_fov, "max_range": sc.max_range}
             sensor = CameraSensor(s_ang, sc.position, pd=pd, fp_rate=rate, id=sid, **fov)
-            model = CameraSensor(t_ang, sc.position, id=sid, **fov)
+            model = CameraSensor(t_ang, sc.position, pd=t_pd, fp_rate=rate, id=sid, **fov)
         else:
             raise ValueError(f"unknown sensor kind {sc.kind!r}; expected 'radar' or 'camera'")
         streams = named_stream(ss, f"sensor:{sid}"), named_stream(ss, f"clutter:{sid}")
@@ -215,6 +229,8 @@ def simulate(cfg, seed, record=False):
         initiator=_make_initiators(cfg, radars),
         gnn_cost=cfg.gnn_cost,
         motion=lambda dt: (cv_F(dt), cv_Q(dt, _tracker_q(cfg))),
+        association=cfg.association,
+        jpda_cap=cfg.jpda_cap,
     )
 
     ospa_values, alive_hist, match_hist, errors = [], [], [], []
@@ -271,5 +287,8 @@ def simulate(cfg, seed, record=False):
         "confirmation_delay": float(np.mean(delays)) if delays else float("nan"),
         # 6-D state NEES over matched truth/track pairs; about 6 if the tracker is consistent
         "nees": float(np.mean(nees_values)) if nees_values else float("nan"),
+        # JPDA: fraction of gate clusters resolved by the GNN fallback (0 with GNN, where
+        # there are no JPDA clusters; not NaN, so equal runs still compare equal)
+        "jpda_fallback": tracker.stats["fallbacks"] / max(tracker.stats["clusters"], 1),
     }
     return metrics, history

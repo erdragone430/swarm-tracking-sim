@@ -10,6 +10,15 @@ class UnscentedKalmanFilter(KalmanFilter):
         self.lam, self.Wm, self.Wc = ut_weights(len(x0), alpha, beta, kappa)
 
     def update(self, z, sensor):
+        z_mean, S, K = self.gain(sensor)
+        y = z - z_mean
+        wrap_components(y, sensor.angle_idx)
+        self.x = self.x + K @ y
+        self.P = self.P - K @ S @ K.T
+        return y, S
+
+    def gain(self, sensor):
+        """Predicted measurement, innovation covariance S and gain K (unscented)."""
         X = sigma_points(self.x, self.P, self.lam)
         Z = np.array([sensor.h(p) for p in X])
 
@@ -25,12 +34,7 @@ class UnscentedKalmanFilter(KalmanFilter):
         S = (dz.T * self.Wc) @ dz + sensor.R
         Pxz = (dx.T * self.Wc) @ dz
         K = Pxz @ np.linalg.inv(S)
-
-        y = z - z_mean
-        wrap_components(y, sensor.angle_idx)
-        self.x = self.x + K @ y
-        self.P = self.P - K @ S @ K.T
-        return y, S
+        return z_mean, S, K
 
     def predict_measurement(self, sensor):
         X = sigma_points(self.x, self.P, self.lam)

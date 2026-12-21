@@ -2,7 +2,8 @@ import numpy as np
 from scipy.stats import chi2
 
 from swarmtrack.association.gating import gate
-from swarmtrack.association.gnn import associate
+from swarmtrack.association.gnn import associate, associate_with_miss
+from swarmtrack.association.jpda import jpda_betas, pda_update
 from swarmtrack.estimation.imm import IMMFilter
 from swarmtrack.tracking.track import Track
 
@@ -22,6 +23,8 @@ class Tracker:
         initiator=None,
         gnn_cost="d2",
         motion=None,
+        association="gnn",
+        jpda_cap=10_000,
     ):
         """filter_cls: a class or any callable (x0, P0) -> filter, e.g. an IMM factory.
         gamma: gate threshold on d2; None uses chi2(0.99, dim_z) of each scan's sensor.
@@ -31,12 +34,19 @@ class Tracker:
         A dict {sensor id: initiator} gives each sensor its own (multi-sensor); a sensor
         missing from the dict falls back to single-point births if it has to_cartesian.
         gnn_cost: "d2" assigns on the squared Mahalanobis distance; "nll" on the Gaussian
-        negative log-likelihood d2 + ln|2 pi S| (penalizes uncertain tracks).
+        negative log-likelihood d2 + ln|2 pi S| (penalizes uncertain tracks); "lr" on
+        the log-likelihood ratio against "track missed + measurement is clutter", using
+        the sensor's pd and clutter_density() (pairs are only made when they beat that).
+        association: "gnn" (one measurement per track) or "jpda" (exact per gate cluster;
+        clusters with more than jpda_cap joint events fall back to GNN, counted in
+        ``stats``). JPDA needs filters with ``gain`` (EKF/UKF, not the IMM).
         motion: callable dt -> (F, Q) for timestamped scans (``step(..., t=...)``); without
         it only the fixed F, Q are available.
         """
-        if gnn_cost not in ("d2", "nll"):
-            raise ValueError(f"unknown gnn_cost {gnn_cost!r}; expected 'd2' or 'nll'")
+        if gnn_cost not in ("d2", "nll", "lr"):
+            raise ValueError(f"unknown gnn_cost {gnn_cost!r}; expected 'd2', 'nll' or 'lr'")
+        if association not in ("gnn", "jpda"):
+            raise ValueError(f"unknown association {association!r}; expected 'gnn' or 'jpda'")
 
         self.sensor, self.F, self.Q = sensor, F, Q
         self.filter_cls, self.gamma, self.P0 = filter_cls, gamma, P0
@@ -45,6 +55,8 @@ class Tracker:
         self.initiator = initiator
         self.gnn_cost = gnn_cost
         self.motion = motion
+        self.association, self.jpda_cap = association, jpda_cap
+        self.stats = {"clusters": 0, "fallbacks": 0}  # JPDA clusters with measurements
         self.tracks = []
         self.next_id = 0
         self.t = None  # time of the last processed scan (timestamped mode)
@@ -93,15 +105,46 @@ class Tracker:
             log_det[i] = np.linalg.slogdet(2 * np.pi * S)[1]
 
         cost = d2 + log_det[:, None] if self.gnn_cost == "nll" else d2
-        pairs, free_tracks, free_meas = associate(cost, mask)
+        if self.gnn_cost == "lr" or self.association == "jpda":
+            log_g = -0.5 * d2 - 0.5 * log_det[:, None]  # log N(y; 0, S)
+        if self.association == "jpda":
+            beta, n_c, n_f = jpda_betas(
+                log_g,
+                mask,
+                sensor.pd,
+                sensor.clutter_density(),
+                cap=self.jpda_cap,
+                fallback_cost=cost,
+            )
+            self.stats["clusters"] += n_c
+            self.stats["fallbacks"] += n_f
+            # hard decisions for track management and initiation
+            for i, t in enumerate(self.tracks):
+                pda_update(t.kf, sensor, Z, beta[i])
+                if beta[i, 0] < 0.5:
+                    t.register_hit(self.n_confirm)
+                elif sensor.in_fov(t.kf.x):
+                    t.register_miss()
+            free_meas = [j for j in range(M) if beta[:, 1 + j].sum() < 0.5]
+        else:
+            if self.gnn_cost == "lr":
+                log_lr = (
+                    np.log(sensor.pd)
+                    + log_g
+                    - np.log(max(sensor.clutter_density(), 1e-300))
+                    - np.log(max(1.0 - sensor.pd * 0.99, 1e-300))
+                )
+                pairs, free_tracks, free_meas = associate_with_miss(-log_lr, mask)
+            else:
+                pairs, free_tracks, free_meas = associate(cost, mask)
 
-        for i, j in pairs:
-            self.tracks[i].kf.update(Z[j], sensor)
-            self.tracks[i].register_hit(self.n_confirm)
+            for i, j in pairs:
+                self.tracks[i].kf.update(Z[j], sensor)
+                self.tracks[i].register_hit(self.n_confirm)
 
-        for i in free_tracks:
-            if sensor.in_fov(self.tracks[i].kf.x):
-                self.tracks[i].register_miss()
+            for i in free_tracks:
+                if sensor.in_fov(self.tracks[i].kf.x):
+                    self.tracks[i].register_miss()
 
         self.tracks = [t for t in self.tracks if not t.is_dead(self.max_miss_t, self.max_miss_c)]
 
