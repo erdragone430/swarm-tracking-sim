@@ -1,4 +1,5 @@
 {
+  "command": "python3 examples/robustness.py 1000 8",
   "git": "7dd6f28",
   "seed": 8,
   "n_runs": 1000,

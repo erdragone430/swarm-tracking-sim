@@ -1,4 +1,5 @@
 {
+  "command": "python3 examples/compare_sensors.py 1000 9",
   "git": "7f4b227",
   "seed": 9,
   "n_runs": 1000,

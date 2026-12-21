@@ -1,4 +1,5 @@
 {
+  "command": "python3 examples/compare_jpda.py 200 11 1000 12",
   "git": "8dc4d1b-dirty",
   "seed": 11,
   "n_runs": 200,

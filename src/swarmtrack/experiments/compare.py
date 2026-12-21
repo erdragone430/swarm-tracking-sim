@@ -1,5 +1,8 @@
 """Paired Monte Carlo comparison of two configurations on common random numbers."""
 
+import sys
+from pathlib import Path
+
 import numpy as np
 from scipy.stats import norm
 
@@ -124,6 +127,7 @@ def multi_study(
                     flush=True,
                 )
     meta = {
+        "command": " ".join([Path(sys.executable).name, *sys.argv]),
         "git": git_revision(),
         "seed": seed,
         "n_runs": n_runs,

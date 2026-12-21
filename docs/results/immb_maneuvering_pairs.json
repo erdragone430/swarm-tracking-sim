@@ -1,4 +1,5 @@
 {
+  "command": "python3 examples/compare_imm_b.py 1000 7",
   "git": "f2141c6",
   "seed": 7,
   "n_runs": 1000,

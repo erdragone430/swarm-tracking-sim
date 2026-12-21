@@ -1,4 +1,5 @@
 {
+  "command": "python3 examples/compare_camera.py 1000 10",
   "git": "760b0c4",
   "seed": 10,
   "n_runs": 1000,
