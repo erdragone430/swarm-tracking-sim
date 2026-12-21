@@ -49,6 +49,9 @@ class ManeuverConfig:
     velocity otherwise. Process noise q is added on top in every segment.
     An acceleration segment stops accelerating (continues at constant velocity) once the
     speed leaves ``speed_range``, so braking never stops or reverses a target.
+    ``fraction``: probability that a target maneuvers at all; the others fly the
+    nearly-constant-velocity generator (mixed scenarios). With 1.0 no extra random
+    number is drawn, so maneuvering scenarios stay bitwise reproducible.
     """
 
     p_turn: float = 0.5
@@ -57,6 +60,7 @@ class ManeuverConfig:
     omega_range: tuple = (0.05, 0.15)
     accel_range: tuple = (1.0, 4.0)
     speed_range: tuple = (20.0, 150.0)
+    fraction: float = 1.0  # probability that a target maneuvers (mixed scenarios)
 
 
 def simulate_maneuvering_target(x0, dt, n_steps, q, rng, m):
@@ -130,7 +134,7 @@ def simulate_scenario(
         pos = rng.normal(birth_pos, 300)
         vel = rng.normal(birth_vel, 10)
         x0 = np.concatenate([pos, vel])
-        if maneuver is None:
+        if maneuver is None or (maneuver.fraction < 1.0 and rng.random() >= maneuver.fraction):
             targets.append(TargetTruth(i, birth, simulate_cv_target(x0, dt, life, q, rng)))
         else:
             states, modes = simulate_maneuvering_target(x0, dt, life, q, rng, maneuver)

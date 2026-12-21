@@ -115,3 +115,24 @@ def test_braking_never_stops_or_reverses():
         assert speed.min() > 20.0 - 4.0 - 1e-9  # at most one step past the lower bound
         assert speed.max() < 150.0 + 4.0 + 1e-9
         assert np.all(states[1:, 3:] @ X0[3:] > 0)  # never reverses
+
+
+def test_mixed_fraction_of_maneuvering_targets():
+    import numpy as np
+
+    from swarmtrack.world.targets import ManeuverConfig, simulate_scenario
+
+    def n_maneuvering(fraction, seed):
+        ts = simulate_scenario(
+            40,
+            60,
+            1.0,
+            0.5,
+            np.random.default_rng(seed),
+            maneuver=ManeuverConfig(fraction=fraction),
+        )
+        return sum(t.modes is not None for t in ts)
+
+    assert n_maneuvering(1.0, 0) == 40
+    assert n_maneuvering(0.0, 0) == 0
+    assert 10 < n_maneuvering(0.5, 0) < 30
