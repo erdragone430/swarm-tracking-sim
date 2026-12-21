@@ -4,6 +4,7 @@ import numpy as np
 from joblib import Parallel, delayed
 
 from swarmtrack.core.rng import named_stream
+from swarmtrack.decision.policy import Policy
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
 from swarmtrack.estimation.imm import ImmConfig, make_imm_factory
 from swarmtrack.estimation.models import cv_F, cv_Q
@@ -18,7 +19,7 @@ from swarmtrack.metrics.tracking_metrics import (
     rmse,
 )
 from swarmtrack.sensing.camera import CameraSensor
-from swarmtrack.sensing.platform import Platform
+from swarmtrack.sensing.platform import Platform, SteerableSensor
 from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import Scan, generate_scan
 from swarmtrack.tracking.initiation import TriangulationInitiator, TwoPointInitiator
@@ -48,6 +49,8 @@ class SensorConfig:
     boresight: tuple = (0.0, 0.0)
     half_fov: tuple = (np.pi / 3, np.pi / 4)
     max_range: float = 15000.0
+    capacity: int | None = None  # steerable: beams per scan, aimed by Config.policy
+    beam_half_width: float = 0.05  # steerable: beam half-width [rad]
 
 
 @dataclass(frozen=True)
@@ -94,6 +97,8 @@ class Config:
     birth_spread: float = 300.0  # std of the birth positions around birth_pos [m]
     gate_kernel: str | None = None  # batched gating: None, "auto", "numpy", "cpp" (T09)
     platforms: tuple | None = None  # tuple of PlatformConfig; alternative to ``sensors``
+    policy: str = "hungarian"  # beam pointing for steerable sensors (decision/policy.py)
+    auction_eps: float = 1e-3  # epsilon of the auction policy [nats]
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -168,6 +173,10 @@ def run_once(cfg, seed):
     return simulate(cfg, seed)[0]
 
 
+def _scans_at(sc, k):
+    return k >= sc.offset and (k - sc.offset) % sc.period == 0
+
+
 def simulate(cfg, seed, record=False):
     """Like ``run_once`` but returns ``(metrics, history)``.
 
@@ -229,6 +238,9 @@ def simulate(cfg, seed, record=False):
             model = CameraSensor(t_ang, sc.position, pd=t_pd, fp_rate=rate, id=sid, **fov)
         else:
             raise ValueError(f"unknown sensor kind {sc.kind!r}; expected 'radar' or 'camera'")
+        if sc.capacity is not None:
+            sensor = SteerableSensor(sensor, sc.capacity, sc.beam_half_width)
+            model = SteerableSensor(model, sc.capacity, sc.beam_half_width)
         streams = named_stream(ss, f"sensor:{sid}"), named_stream(ss, f"clutter:{sid}")
         radars.append((sc, sensor, model, *streams))
     i = 0
@@ -267,13 +279,21 @@ def simulate(cfg, seed, record=False):
         gate_kernel=cfg.gate_kernel,
     )
 
+    policy = Policy(cfg.policy, named_stream(ss, "policy"), cfg.auction_eps)
+    trace_values = []
     ospa_values, alive_hist, match_hist, errors = [], [], [], []
     n_confirmed_hist, nees_values, history = [], [], []
     for k in range(cfg.n_steps + 1):
         t = k * cfg.dt
         scans = []
+        steer = [r for r in radars if r[0].capacity is not None and _scans_at(r[0], k)]
+        if steer:  # aim the beams at the tracks predicted to t, then copy to the truth side
+            tracker.advance(t)
+            policy.point([r[2] for r in steer], tracker.tracks)
+            for r in steer:
+                r[1].axes = r[2].axes
         for sc, sensor, model, sensor_rng, clutter_rng in radars:
-            if k >= sc.offset and (k - sc.offset) % sc.period == 0:
+            if _scans_at(sc, k):
                 Z, origin = generate_scan(sensor, targets, k, sensor_rng, clutter_rng)
                 scans.append(Scan(sensor.id, t, Z, origin))
                 tracker.step(Z, sensor=model, t=t)
@@ -290,6 +310,7 @@ def simulate(cfg, seed, record=False):
         n_confirmed_hist.append(len(confirmed))
         errors += [np.linalg.norm(truth_pos[a] - track_pos[b]) for a, b in m.items()]
         nees_values += [nees(truth[a], confirmed[b].kf.x, confirmed[b].kf.P) for a, b in m.items()]
+        trace_values += [np.trace(tr.kf.P[:3, :3]) for tr in confirmed.values()]
 
         X = np.array(list(truth_pos.values())).reshape(-1, 3)
         Y = np.array(list(track_pos.values())).reshape(-1, 3)
@@ -324,5 +345,7 @@ def simulate(cfg, seed, record=False):
         # JPDA: fraction of gate clusters resolved by the GNN fallback (0 with GNN, where
         # there are no JPDA clusters; not NaN, so equal runs still compare equal)
         "jpda_fallback": tracker.stats["fallbacks"] / max(tracker.stats["clusters"], 1),
+        # mean trace of the position covariance of confirmed tracks [m^2] (sensor management)
+        "trace_p": float(np.mean(trace_values)) if trace_values else float("nan"),
     }
     return metrics, history

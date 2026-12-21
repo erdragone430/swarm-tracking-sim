@@ -1,0 +1,23 @@
+# T12b sensor management: a slow surveillance radar starts tracks, two precise
+# steerable radars (one beam each) refine them; Config.policy aims the beams.
+n_targets = 6
+birth_spread = 1000.0
+policy = "hungarian"
+
+[[sensors]]
+kind = "radar"
+period = 5
+
+[[sensors]]
+kind = "radar"
+position = [8000.0, 0.0, 0.0]
+sigma_r = 5.0
+sigma_ang = 0.001
+capacity = 1
+
+[[sensors]]
+kind = "radar"
+position = [0.0, 8000.0, 0.0]
+sigma_r = 5.0
+sigma_ang = 0.001
+capacity = 1
