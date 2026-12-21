@@ -1,0 +1,157 @@
+{
+  "git": "8dc4d1b",
+  "seed": 11,
+  "n_runs": 200,
+  "configs": [
+    "gnn",
+    "gnn_lr",
+    "jpda"
+  ],
+  "n_comparisons": 64,
+  "pairs": [
+    {
+      "a": "gnn",
+      "b": "jpda",
+      "metric": "ospa",
+      "mean": -0.016897947844009966,
+      "ci95": 0.022111738068124536,
+      "ci95_bonferroni": 0.037898545657726615,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "jpda",
+      "metric": "rmse",
+      "mean": -0.023514213202268673,
+      "ci95": 0.030525673475111512,
+      "ci95_bonferroni": 0.05231966055156384,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "jpda",
+      "metric": "id_switches",
+      "mean": -0.02,
+      "ci95": 0.02764885342066442,
+      "ci95_bonferroni": 0.04738891762006646,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "jpda",
+      "metric": "continuity",
+      "mean": 0.0,
+      "ci95": 0.0,
+      "ci95_bonferroni": 0.0,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "jpda",
+      "metric": "false_tracks",
+      "mean": -4.950495049504955e-05,
+      "ci95": 0.000575434849973627,
+      "ci95_bonferroni": 0.00098627000137137,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "jpda",
+      "metric": "confirmation_delay",
+      "mean": 0.0,
+      "ci95": 0.0,
+      "ci95_bonferroni": 0.0,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "jpda",
+      "metric": "nees",
+      "mean": -0.011156989665313618,
+      "ci95": 0.01110665976827504,
+      "ci95_bonferroni": 0.01903632591142162,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "jpda",
+      "metric": "jpda_fallback",
+      "mean": 0.0,
+      "ci95": 0.0,
+      "ci95_bonferroni": 0.0,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "gnn_lr",
+      "metric": "ospa",
+      "mean": -0.022066821124348445,
+      "ci95": 0.027843425382926924,
+      "ci95_bonferroni": 0.047722405398042136,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "gnn_lr",
+      "metric": "rmse",
+      "mean": -0.02103697022098004,
+      "ci95": 0.02610070646888771,
+      "ci95_bonferroni": 0.0447354618964135,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "gnn_lr",
+      "metric": "id_switches",
+      "mean": -0.025,
+      "ci95": 0.02576029822855552,
+      "ci95_bonferroni": 0.04415201715775258,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "gnn_lr",
+      "metric": "continuity",
+      "mean": 0.0,
+      "ci95": 0.0,
+      "ci95_bonferroni": 0.0,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "gnn_lr",
+      "metric": "false_tracks",
+      "mean": -0.0004455445544554454,
+      "ci95": 0.00041946067644931814,
+      "ci95_bonferroni": 0.0007189371341618698,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "gnn_lr",
+      "metric": "confirmation_delay",
+      "mean": 0.0,
+      "ci95": 0.0,
+      "ci95_bonferroni": 0.0,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "gnn_lr",
+      "metric": "nees",
+      "mean": -0.007306457080220241,
+      "ci95": 0.0079472892070832,
+      "ci95_bonferroni": 0.013621303849650152,
+      "n": 200
+    },
+    {
+      "a": "gnn",
+      "b": "gnn_lr",
+      "metric": "jpda_fallback",
+      "mean": 0.0,
+      "ci95": 0.0,
+      "ci95_bonferroni": 0.0,
+      "n": 200
+    }
+  ]
+}
