@@ -31,7 +31,8 @@ def test_summarize_single_value():
 
 def test_summarize_on_real_runs():
     s = summarize(run_many(Config(n_steps=40), n_runs=3, seed=0))
-    assert set(s) == {"ospa", "rmse", "id_switches", "continuity"}
+    assert {"ospa", "rmse", "id_switches", "continuity", "false_tracks"} <= set(s)
+    assert np.isfinite(s["confirmation_delay"][0]) and np.isfinite(s["nees"][0])
     assert all(np.isfinite(m) for m, _ in s.values())
 
 

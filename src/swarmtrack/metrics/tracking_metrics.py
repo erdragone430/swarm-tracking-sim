@@ -27,3 +27,29 @@ def id_switches(matches):
 
 def rmse(errors):
     return float(np.sqrt(np.mean(np.square(errors)))) if len(errors) else float("nan")
+
+
+def false_tracks(n_confirmed, matches):
+    """Mean over steps of confirmed tracks not matched to any truth.
+
+    n_confirmed: list of the number of confirmed tracks per step;
+    matches: list of dicts {truth_id: track_id} per step.
+    """
+    if not n_confirmed:
+        return float("nan")
+    return float(np.mean([n - len(m) for n, m in zip(n_confirmed, matches, strict=True)]))
+
+
+def confirmation_delay(alive, matches):
+    """{truth_id: steps from the first step the target is alive to the first step it is
+    matched to a confirmed track}, NaN if it is never matched.
+
+    With n_confirm = 3 and detections every scan the minimum delay is 2 steps.
+    """
+    first_alive, first_match = {}, {}
+    for k, (ids, m) in enumerate(zip(alive, matches, strict=True)):
+        for i in ids:
+            first_alive.setdefault(i, k)
+        for i in m:
+            first_match.setdefault(i, k)
+    return {i: first_match.get(i, np.nan) - k0 for i, k0 in first_alive.items()}

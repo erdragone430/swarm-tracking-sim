@@ -7,9 +7,16 @@ from scipy.stats import chi2
 from swarmtrack.core.rng import named_stream
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
 from swarmtrack.estimation.models import cv_F, cv_Q
+from swarmtrack.metrics.consistency import nees
 from swarmtrack.metrics.matching import match_truth_to_tracks
 from swarmtrack.metrics.ospa import ospa
-from swarmtrack.metrics.tracking_metrics import continuity, id_switches, rmse
+from swarmtrack.metrics.tracking_metrics import (
+    confirmation_delay,
+    continuity,
+    false_tracks,
+    id_switches,
+    rmse,
+)
 from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import generate_scan
 from swarmtrack.tracking.tracker import Tracker
@@ -95,6 +102,7 @@ def run_once(cfg, seed):
     )
 
     ospa_values, alive_hist, match_hist, errors = [], [], [], []
+    n_confirmed_hist, nees_values = [], []
     for k in range(cfg.n_steps + 1):
         Z, _ = generate_scan(
             sensor,
@@ -108,22 +116,32 @@ def run_once(cfg, seed):
         )
         tracker.step(Z)
 
-        truth_pos = {t.id: t.state_at(k)[:3] for t in targets if t.state_at(k) is not None}
-        track_pos = {tr.id: tr.kf.x[:3] for tr in tracker.confirmed()}
+        truth = {t.id: t.state_at(k) for t in targets if t.state_at(k) is not None}
+        confirmed = {tr.id: tr for tr in tracker.confirmed()}
+        truth_pos = {i: x[:3] for i, x in truth.items()}
+        track_pos = {i: tr.kf.x[:3] for i, tr in confirmed.items()}
         m = match_truth_to_tracks(truth_pos, track_pos, d_max=100.0)
 
         alive_hist.append(set(truth_pos))
         match_hist.append(m)
+        n_confirmed_hist.append(len(confirmed))
         errors += [np.linalg.norm(truth_pos[a] - track_pos[b]) for a, b in m.items()]
+        nees_values += [nees(truth[a], confirmed[b].kf.x, confirmed[b].kf.P) for a, b in m.items()]
 
         X = np.array(list(truth_pos.values())).reshape(-1, 3)
         Y = np.array(list(track_pos.values())).reshape(-1, 3)
         ospa_values.append(ospa(X, Y, c=100.0, p=1))
 
     cont = continuity(alive_hist, match_hist)
+    delays = [d for d in confirmation_delay(alive_hist, match_hist).values() if np.isfinite(d)]
     return {
         "ospa": float(np.mean(ospa_values)),
         "rmse": rmse(errors),
         "id_switches": id_switches(match_hist),
         "continuity": float(np.mean(list(cont.values()))) if cont else float("nan"),
+        "false_tracks": false_tracks(n_confirmed_hist, match_hist),
+        # mean over targets that were ever matched; never-matched targets show up in continuity
+        "confirmation_delay": float(np.mean(delays)) if delays else float("nan"),
+        # 6-D state NEES over matched truth/track pairs; about 6 if the tracker is consistent
+        "nees": float(np.mean(nees_values)) if nees_values else float("nan"),
     }
