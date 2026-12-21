@@ -159,6 +159,7 @@ class Config:
     decentralized: DecentralizedConfig | None = None  # None = one central tracker (T14)
     policy: str = "hungarian"  # beam pointing for steerable sensors (decision/policy.py)
     auction_eps: float = 1e-3  # epsilon of the auction policy [nats]
+    lookahead_horizon: int = 5  # steps the "lookahead" policy plans ahead
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -622,15 +623,20 @@ def _make_tracker(cfg, radars, P0):
     )
 
 
+def _make_policy(cfg, rng):
+    motion = (cv_F(cfg.dt), cv_Q(cfg.dt, _tracker_q(cfg)))
+    return Policy(cfg.policy, rng, cfg.auction_eps, motion, cfg.lookahead_horizon)
+
+
 def _make_nodes(cfg, ss, radars, platforms, P0):
     """One node with every sensor (centralized), or one node per platform."""
     if cfg.decentralized is None:
-        policy = Policy(cfg.policy, named_stream(ss, "policy"), cfg.auction_eps)
+        policy = _make_policy(cfg, named_stream(ss, "policy"))
         return [_Node(0, radars, _make_tracker(cfg, radars, P0), policy)]
     if not platforms:
         raise ValueError("decentralized tracking needs platforms (one node per platform)")
     nodes = []
     for i, (pc, _, _, rs) in enumerate(platforms):
-        policy = Policy(cfg.policy, named_stream(ss, f"policy:{pc.id}"), cfg.auction_eps)
+        policy = _make_policy(cfg, named_stream(ss, f"policy:{pc.id}"))
         nodes.append(_Node(i, rs, _make_tracker(cfg, rs, P0), policy))
     return nodes

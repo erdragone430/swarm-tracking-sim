@@ -10,7 +10,7 @@ import numpy as np
 
 from swarmtrack.decision.assignment import auction, greedy, hungarian
 
-POLICIES = ("hungarian", "auction", "greedy", "random", "nearest", "round_robin")
+POLICIES = ("hungarian", "auction", "greedy", "random", "nearest", "round_robin", "lookahead")
 
 
 def info_gain(P, H, R, pd=1.0):
@@ -24,12 +24,16 @@ def info_gain(P, H, R, pd=1.0):
 
 
 class Policy:
-    """name: one of POLICIES. rng: drives "random". eps: auction epsilon."""
+    """name: one of POLICIES. rng: drives "random". eps: auction epsilon.
+    motion: (F, Q) of one step and horizon: steps, for "lookahead"."""
 
-    def __init__(self, name, rng=None, eps=1e-3):
+    def __init__(self, name, rng=None, eps=1e-3, motion=None, horizon=5):
         if name not in POLICIES:
             raise ValueError(f"unknown policy {name!r}; expected one of {POLICIES}")
+        if name == "lookahead" and motion is None:
+            raise ValueError("the lookahead policy needs motion=(F, Q)")
         self.name, self.rng, self.eps = name, rng, eps
+        self.motion, self.horizon = motion, horizon
         self.last_id = -1  # round robin: id of the last track served
 
     def gains(self, slots, tracks):
@@ -45,6 +49,10 @@ class Policy:
         """slots: list of steerable sensors, one entry per beam. Returns (slot, track) pairs."""
         if not slots or not tracks:
             return []
+        if self.name == "lookahead":
+            from swarmtrack.decision.lookahead import lookahead_assign
+
+            return lookahead_assign(slots, tracks, *self.motion, horizon=self.horizon)
         if self.name in ("hungarian", "auction", "greedy"):
             G = self.gains(slots, tracks)
             solve = {"hungarian": hungarian, "greedy": greedy}.get(self.name)

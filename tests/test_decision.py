@@ -109,3 +109,47 @@ def test_unknown_policy():
 def test_run_once_every_policy_end_to_end(name):
     m = run_once(replace(BEAMS, policy=name, n_steps=40), 0)
     assert np.isfinite(m["ospa"]) and np.isfinite(m["trace_p"])
+
+
+def test_lookahead_candidates_are_valid_and_include_hungarian():
+    from swarmtrack.decision.lookahead import candidates
+
+    G = np.random.default_rng(3).uniform(0, 1, (2, 6))
+    cands = candidates(G, top_m=3)
+    assert tuple(sorted(hungarian(G))) in cands
+    for c in cands:
+        assert len({j for _, j in c}) == len(c) and len({i for i, _ in c}) == len(c)
+
+
+def test_lookahead_rollout_matches_brute_force_on_one_step():
+    """With horizon 1 the planner minimizes sum ln det P after the expected update:
+    check it against all assignments."""
+    import itertools
+
+    from swarmtrack.decision.lookahead import _expected_update, lookahead_assign
+
+    tracks = _tracks(4)
+    for i, t in enumerate(tracks):
+        t.kf.P = t.kf.P * (1 + 3 * i)
+    slots = [_beam(), _beam()]
+    F, Q = np.eye(6), np.zeros((6, 6))
+    best = lookahead_assign(slots, tracks, F, Q, horizon=1, top_m=4)
+
+    def cost(pairs):
+        Ps = [t.kf.P for t in tracks]
+        for i, j in pairs:
+            Ps[j] = _expected_update(Ps[j], slots[i].jacobian(tracks[j].kf.x), slots[i].R, 0.9)
+        return sum(np.linalg.slogdet(P)[1] for P in Ps)
+
+    brute = min(
+        (sorted(zip((0, 1), js, strict=True)) for js in itertools.permutations(range(4), 2)),
+        key=cost,
+    )
+    assert cost(best) == pytest.approx(cost(brute))
+
+
+def test_lookahead_policy_end_to_end():
+    m = run_once(replace(BEAMS, policy="lookahead", n_steps=40), 0)
+    assert np.isfinite(m["ospa"])
+    with pytest.raises(ValueError):
+        Policy("lookahead")  # needs the motion model
