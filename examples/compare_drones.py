@@ -54,11 +54,16 @@ stress = replace(
     ),
 )
 runs = run_many(stress, n_runs, seed_stress, n_jobs=-1)
-save_results("docs/results/drones_stress", runs, stress, seed_stress)
 sep = np.array([r["min_separation"] for r in runs])
-d_min = uav.drone.d_min
+d_min, d_act = uav.drone.d_min, uav.drone.d_act
+extra = {
+    "closest_approach_m": float(sep.min()),
+    "median_min_separation_m": float(np.median(sep)),
+    "runs_below_d_min": int((sep < d_min).sum()),
+    "runs_in_repulsion_range": int((sep < d_act).sum()),
+}
+save_results("docs/results/drones_stress", runs, stress, seed_stress, extra=extra)
 print(f"stress: closest approach over {n_runs} runs = {sep.min():.1f} m (d_min {d_min:.0f} m);")
 print(f"  median {np.median(sep):.1f} m; runs below d_min: {(sep < d_min).sum()};")
-d_act = uav.drone.d_act
 print(f"  runs that entered the repulsion range ({d_act:.0f} m): {(sep < d_act).sum()}")
 print(json.dumps({k: v[0] for k, v in summarize(runs).items()}, indent=1))

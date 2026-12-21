@@ -31,14 +31,14 @@ A `PlatformConfig(drone=DroneConfig(...))` moves its platform every step before 
 
 Every `replan_period` steps (5), each drone samples 16 candidate positions on a horizontal circle it can reach before the next replan (radius v_max · 5 s = 750 m), plus staying put. It scores each candidate by the **expected information gain** of its sensors on the tracks its beams are assigned to, the same quantity the beam policy uses ([sensor_management.md](sensor_management.md)):
 
-$$ 	ext{score}(c) = \sum_{t} P_d\,ig(\ln\det(H_c P_t H_c^	op + R) - \ln\det Rig), $$
+$$ \text{score}(c) = \sum_{t} P_d\,\big(\ln\det(H_c P_t H_c^\top + R) - \ln\det R\big), $$
 
 where H_c is the sensor Jacobian evaluated as if the sensor were at c. Candidates closer than a 1500 m standoff to any track are excluded. The drone flies to the best one. For a radar, the gain grows as it gets closer, because cross-range error is range × angle error; for bearing-only sensors, geometry (the crossing angle between sensors) would matter more.
 
 ## Collision avoidance
 A repulsive velocity from every other drone closer than d_act:
 
-$$ v_{	ext{rep}} = k_{	ext{rep}}\Big(rac{1}{d - d_{\min}} - rac{1}{d_{	ext{act}} - d_{\min}}\Big)\,\hat u $$
+$$ v_{\text{rep}} = k_{\text{rep}}\Big(\frac{1}{d - d_{\min}} - \frac{1}{d_{\text{act}} - d_{\min}}\Big)\,\hat u $$
 
 It is zero at d_act and unbounded as d → d_min. It is added to the saturated goal velocity before the velocity loop saturates again, so near d_min it overrides the goal. Sizing matters. Two drones closing head-on at 2·v_max need 2 · v_max²/(2 a_max) = 180 m to stop, so the term must exceed ~2 v_max that far out. With k_rep = 2000 m²/s, two drones head-on at 30 m/s closed to **41 m** (below d_min = 50 m). With 10 000 m²/s they stop 105 m apart. Tests: head-on, near-miss and a four-way crossing through a common centre.
 
