@@ -1,0 +1,2 @@
+# Pre-T02d default: single-point initialization (zero velocity, fixed P0).
+init = "single"

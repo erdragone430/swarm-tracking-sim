@@ -14,6 +14,14 @@ uv run python examples/demo_tracker.py          # one run, prints metrics, saves
 uv run python examples/compare_init.py 1000 0   # paired study, writes docs/results/init_*
 ```
 
+Run any configuration from a TOML file in `configs/` (keys are `Config` fields; unknown keys are an error):
+
+```bash
+uv run swarmtrack run configs/baseline.toml --runs 200 --seed 0 --jobs -1 --out results/baseline
+```
+
+It prints mean ± 95% CI per metric and writes `<out>.csv` (one row per run) and `<out>.json` (command, git revision, seed, config, summary).
+
 ## Pipeline
 
 `world` (targets: birth, death, CV motion) → `sensing` (radar [range, azimuth, elevation], P_d, Poisson clutter) → `tracking` (predict → Mahalanobis gate → GNN/Hungarian → EKF/UKF update → track birth/confirmation/deletion) → `metrics` (OSPA, ID switches, continuity, RMSE, false tracks, confirmation delay, NEES) → `experiments` (SeedSequence-seeded Monte Carlo, common random numbers, paired differences with 95% CI).

@@ -1,0 +1,39 @@
+"""Load a ``Config`` from a TOML file (stdlib ``tomllib``)."""
+
+import dataclasses
+import tomllib
+from pathlib import Path
+
+from swarmtrack.estimation.ekf import ExtendedKalmanFilter
+from swarmtrack.estimation.ukf import UnscentedKalmanFilter
+from swarmtrack.experiments.runner import Config
+
+# Names usable for ``filter_cls`` in config files. Class names are accepted too.
+FILTERS = {"ekf": ExtendedKalmanFilter, "ukf": UnscentedKalmanFilter}
+
+
+def config_from_dict(values):
+    """Build a Config from plain values; unknown keys raise ValueError."""
+    fields = {f.name: f for f in dataclasses.fields(Config)}
+    unknown = sorted(set(values) - set(fields))
+    if unknown:
+        raise ValueError(f"unknown config keys {unknown}; valid keys: {sorted(fields)}")
+    kwargs = {}
+    for key, value in values.items():
+        if key == "filter_cls":
+            by_name = FILTERS | {cls.__name__: cls for cls in FILTERS.values()}
+            if value not in by_name:
+                raise ValueError(f"unknown filter {value!r}; expected one of {sorted(by_name)}")
+            value = by_name[value]
+        elif isinstance(value, list):
+            value = tuple(value)
+        elif fields[key].type is float and isinstance(value, int):
+            value = float(value)
+        kwargs[key] = value
+    return Config(**kwargs)
+
+
+def load_config(path):
+    """Config from a TOML file whose top-level keys are Config fields."""
+    with open(Path(path), "rb") as f:
+        return config_from_dict(tomllib.load(f))

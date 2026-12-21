@@ -1,0 +1,14 @@
+# Reference configuration (equal to Config() defaults; listed for readability).
+filter_cls = "ekf"
+init = "two_point"
+n_targets = 3
+n_steps = 100
+dt = 1.0
+q = 0.5
+pd = 0.9
+clutter_rate = 3.0
+sigma_r = 20.0
+sigma_ang = 0.005
+n_confirm = 3
+max_miss_confirmed = 5
+gnn_cost = "d2"

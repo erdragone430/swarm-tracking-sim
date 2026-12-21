@@ -11,6 +11,8 @@
 - `experiments/compare.py`: `paired(cfg_a, cfg_b, n, seed)` runs both configurations on the same seeds and returns the per-metric difference `b − a` as `(mean, ci, n)`. A pair is dropped if either side is NaN.
 - `experiments/results.py`: `save_results(stem, runs, cfg, seed)` writes `stem.csv` (one row per run) and `stem.json` (command, git revision, seed, config, summary). This is enough to reproduce or re-analyse any reported number. `load_results` reads them back.
 
+- `experiments/config_io.py` + `swarmtrack run <file.toml>` (`src/swarmtrack/cli.py`): configs as TOML files in `configs/`, loaded with the stdlib `tomllib`. Filters are named `"ekf"` / `"ukf"`, and unknown keys raise an error so a typo cannot silently fall back to a default.
+
 ## Why we need it
 A tracker's performance in a single run is mostly luck (where the clutter fell, which detections were missed). Only averages over many runs, *with an error bar*, support a claim such as "A is better than B".
 
