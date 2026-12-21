@@ -3,6 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 from joblib import Parallel, delayed
 
+from swarmtrack.control.drone import Drone, goto, orbit
 from swarmtrack.core.rng import named_stream
 from swarmtrack.decision.policy import Policy
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
@@ -54,14 +55,35 @@ class SensorConfig:
 
 
 @dataclass(frozen=True)
+class DroneConfig:
+    """Moves a platform: a double integrator with |v| <= v_max, |a| <= a_max.
+
+    controller: "hold" (stay at the start), "waypoint" (fly to ``waypoint``) or "orbit"
+    (circle ``center`` at ``radius`` and ``speed``). Integrated with ``substeps`` steps
+    per simulation step. The heading follows the horizontal velocity.
+    """
+
+    v_max: float = 30.0
+    a_max: float = 5.0
+    controller: str = "hold"
+    waypoint: tuple = (0.0, 0.0, 0.0)
+    center: tuple = (0.0, 0.0, 0.0)
+    radius: float = 500.0
+    speed: float = 20.0
+    substeps: int = 10
+
+
+@dataclass(frozen=True)
 class PlatformConfig:
-    """A static platform carrying sensors. The sensors' own ``position`` is ignored (they
-    sit at the platform); a camera's ``boresight`` azimuth is relative to ``heading``."""
+    """A platform carrying sensors, static or on a drone. The sensors' own ``position``
+    is ignored (they sit at the platform); a camera's ``boresight`` azimuth is relative
+    to ``heading``."""
 
     id: str = "platform0"
     position: tuple = (0.0, 0.0, 0.0)
     heading: float = 0.0
     sensors: tuple = (SensorConfig(),)
+    drone: DroneConfig | None = None
 
 
 @dataclass
@@ -173,6 +195,26 @@ def run_once(cfg, seed):
     return simulate(cfg, seed)[0]
 
 
+def _move_drones(platforms, dt):
+    """Fly every drone over one simulation step and carry its platform along."""
+    for pc, plat, drone in platforms:
+        if drone is None:
+            continue
+        dc, h = pc.drone, dt / pc.drone.substeps
+        for _ in range(dc.substeps):
+            if dc.controller == "hold":
+                a = goto(drone, pc.position)
+            elif dc.controller == "waypoint":
+                a = goto(drone, dc.waypoint)
+            elif dc.controller == "orbit":
+                a = orbit(drone, dc.center, dc.radius, dc.speed)
+            else:
+                raise ValueError(f"unknown controller {dc.controller!r}")
+            drone.step(a, h)
+        heading = drone.heading
+        plat.set_pose(drone.p, plat.heading if heading is None else heading)
+
+
 def _scans_at(sc, k):
     return k >= sc.offset and (k - sc.offset) % sc.period == 0
 
@@ -243,10 +285,14 @@ def simulate(cfg, seed, record=False):
             model = SteerableSensor(model, sc.capacity, sc.beam_half_width)
         streams = named_stream(ss, f"sensor:{sid}"), named_stream(ss, f"clutter:{sid}")
         radars.append((sc, sensor, model, *streams))
-    i = 0
-    for pc in cfg.platforms or ():  # the platform sets the pose of the sensors it carries
+    platforms, i = [], 0  # each platform sets the pose of the sensors it carries
+    for pc in cfg.platforms or ():
         members = radars[i : i + len(pc.sensors)]
-        Platform(pc.id, pc.position, pc.heading, [s for r in members for s in r[1:3]])
+        plat = Platform(pc.id, pc.position, pc.heading, [s for r in members for s in r[1:3]])
+        drone = None
+        if pc.drone is not None:
+            drone = Drone(pc.position, v_max=pc.drone.v_max, a_max=pc.drone.a_max)
+        platforms.append((pc, plat, drone))
         i += len(pc.sensors)
     targets = simulate_scenario(
         cfg.n_targets,
@@ -286,6 +332,8 @@ def simulate(cfg, seed, record=False):
     for k in range(cfg.n_steps + 1):
         t = k * cfg.dt
         scans = []
+        if k > 0:
+            _move_drones(platforms, cfg.dt)
         steer = [r for r in radars if r[0].capacity is not None and _scans_at(r[0], k)]
         if steer:  # aim the beams at the tracks predicted to t, then copy to the truth side
             tracker.advance(t)
@@ -327,6 +375,7 @@ def simulate(cfg, seed, record=False):
                     "scans": scans,
                     "tracks": tracks,
                     "match": m,
+                    "platforms": {p.id: p.position.copy() for _, p, _ in platforms},
                 }
             )
 
