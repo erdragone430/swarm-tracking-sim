@@ -77,3 +77,12 @@ def test_multi_study_pairs_match_paired(tmp_path):
     assert out[("a", "b")]["ospa"] == direct["ospa"]
     meta = json.loads((tmp_path / "m_pairs.json").read_text())
     assert meta["n_comparisons"] == 7 and len(meta["pairs"]) == 7
+
+
+def test_save_results_keeps_dots_in_the_stem(tmp_path):
+    from swarmtrack.experiments.results import load_results, save_results
+
+    runs = run_many(Config(n_steps=40), 2, 0)
+    csv_path, _ = save_results(tmp_path / "cell_q0.5", runs, Config(n_steps=40), 0)
+    assert csv_path.name == "cell_q0.5.csv"
+    assert load_results(tmp_path / "cell_q0.5")[0][0]["ospa"] == runs[0]["ospa"]

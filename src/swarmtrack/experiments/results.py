@@ -48,7 +48,8 @@ def save_results(stem, runs, cfg, seed, extra=None):
     """
     stem = Path(stem)
     stem.parent.mkdir(parents=True, exist_ok=True)
-    csv_path, json_path = stem.with_suffix(".csv"), stem.with_suffix(".json")
+    # not with_suffix: it would cut a stem like "run_q0.5" down to "run_q0"
+    csv_path, json_path = Path(f"{stem}.csv"), Path(f"{stem}.json")
 
     with open(csv_path, "w", newline="") as f:
         writer = csv.DictWriter(f, fieldnames=["run", *runs[0]])
@@ -73,8 +74,8 @@ def save_results(stem, runs, cfg, seed, extra=None):
 def load_results(stem):
     """Inverse of ``save_results``: returns ``(runs, meta)``."""
     stem = Path(stem)
-    with open(stem.with_suffix(".csv"), newline="") as f:
+    with open(f"{stem}.csv", newline="") as f:
         runs = [{k: float(v) for k, v in row.items() if k != "run"} for row in csv.DictReader(f)]
-    with open(stem.with_suffix(".json")) as f:
+    with open(f"{stem}.json") as f:
         meta = json.load(f)
     return runs, meta
