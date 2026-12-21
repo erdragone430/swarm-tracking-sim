@@ -1,12 +1,12 @@
 # swarm-tracking-sim
 
-> **Draft.** This README grows with the project. Every number in it comes from a committed result file in `docs/results/`, and the command that produced it is given.
+> **v0.1, Level 1: the tracking core.** Every number in this README comes from a committed result file in `docs/results/` (a JSON file records the command, git revision and seed), and the command is given next to it. Sensor management, mobile drones and decentralized tracking are the next levels.
 
-A simulator of a drone swarm that **senses** targets with noisy sensors, **decides** whom to follow, and **acts** by moving to see better. The current stage (Level 1) is the multi-target tracking core: radar measurements with missed detections and clutter, Kalman-family filters, gating, global-nearest-neighbour association, track management, and Monte Carlo evaluation with paired comparisons and confidence intervals.
+A simulator of a drone swarm that **senses** targets with noisy sensors, **decides** whom to follow, and **acts** by moving to see better. Level 1 is the multi-target tracking core: radar and camera measurements with missed detections and clutter, Kalman-family and IMM filters, gating, GNN and JPDA association, track management, multi-sensor fusion, a fast path for hundreds of targets, and Monte Carlo evaluation with paired comparisons and confidence intervals.
 
 ![Tracking maneuvering targets (seed 0)](docs/media/tracking_maneuvering.gif)
 
-*A CV-model tracker on maneuvering targets: coloured lines are true paths, black dots detections, grey crosses clutter, squares with ellipses confirmed tracks (2σ). In this run the tracker breaks and restarts tracks in the turns (10 ID switches, OSPA 55.6 m), which is the motivation for the IMM filter. `uv run python examples/animate_demo.py 0`.*
+*A CV-model tracker on maneuvering targets: coloured lines are true paths, black dots detections, grey crosses clutter, squares with ellipses confirmed tracks (2σ). In this run the tracker breaks and restarts tracks in the turns, which is the motivation for the IMM filter (finding 4). `uv run python examples/animate_demo.py 0` (prints the run's metrics).*
 
 ## Quick start
 
@@ -28,9 +28,23 @@ uv run swarmtrack run configs/baseline.toml --runs 200 --seed 0 --jobs -1 --out 
 
 It prints mean ± 95% CI per metric and writes `<out>.csv` (one row per run) and `<out>.json` (command, git revision, seed, config, summary).
 
-## Pipeline
+## Architecture
 
-`world` (targets: birth, death, CV motion) → `sensing` (radar [range, azimuth, elevation], P_d, Poisson clutter) → `tracking` (predict → Mahalanobis gate → GNN/Hungarian → EKF/UKF update → track birth/confirmation/deletion) → `metrics` (OSPA, ID switches, continuity, RMSE, false tracks, confirmation delay, NEES) → `experiments` (SeedSequence-seeded Monte Carlo, common random numbers, paired differences with 95% CI).
+```mermaid
+flowchart LR
+    W["world<br/>targets: birth, death,<br/>CV / turn / acceleration"] --> S["sensing<br/>radar [r, az, el], camera [az, el]<br/>P_d, Poisson clutter, scan times"]
+    S --> TR
+    subgraph TR["tracking (one Tracker per scenario)"]
+        direction TB
+        P["predict<br/>estimation: KF, EKF, UKF, IMM"] --> G["gate<br/>Mahalanobis, χ² threshold"]
+        G --> A["associate<br/>association: GNN (Hungarian), JPDA"]
+        A --> U["update + track management<br/>birth (two-point, triangulation),<br/>confirmation, deletion"]
+    end
+    TR --> M["metrics<br/>OSPA, RMSE, ID switches, continuity,<br/>false tracks, confirmation delay, NEES"]
+    M --> E["experiments<br/>SeedSequence Monte Carlo,<br/>common random numbers, paired 95% CIs"]
+```
+
+Package layout follows the boxes: `src/swarmtrack/{world,sensing,estimation,association,tracking,metrics,experiments,viz}`. Gating and assignment have an opt-in fast path (`association/fast.py`) and a batched kernel with an optional C++ backend (`association/kernels.py`, `cpp/`); the plain loops stay the reference.
 
 Each component has a short learning note in [docs/notes/](docs/notes/README.md): what it is, why it is needed, the key equations and how it fails.
 
@@ -72,18 +86,18 @@ Details: [docs/notes/track_management.md](docs/notes/track_management.md). Figur
 | IMM A: CV + turns at ±0.1 rad/s | **31.6** | **33.7** | 0.25 |
 
 - IMM A − tuned CV: OSPA −2.63 ± 0.11 m (seed 6).
-- The price on straight flight: IMM A − CV is +1.32 ± 0.07 m OSPA (+4.7%) and +2.25 m RMSE (+8.2%). That is mostly a tuning artifact. Re-tuned on a mix of straight and maneuvering targets, the cost drops to +0.53 ± 0.05 m OSPA (+1.9%) and +0.93 ± 0.07 m RMSE (+3.3%), while the gain over tuned CV on maneuvering targets stays at −2.78 ± 0.15 m (seed 13).
+- The price on straight flight: IMM A − CV is +1.32 ± 0.07 m OSPA (+4.7% of CV's mean) and +2.25 m RMSE (+8.2%). That is mostly a tuning artifact. Re-tuned on a mix of straight and maneuvering targets, the cost drops to +0.53 ± 0.05 m OSPA (+1.9%) and +0.93 ± 0.07 m RMSE (+3.3%), while the gain over tuned CV on maneuvering targets stays at −2.78 ± 0.15 m (seed 13).
 - IMM B estimates the turn rate in the state (7-D, nonlinear prediction). It is **not** better than A: B − A is −0.04 ± 0.06 m OSPA on maneuvering targets and +0.12 ± 0.02 m on straight flight (seed 7). With the large process noise the tuner prefers for the turn mode, the exact rate stops mattering. B is ahead only at low process noise, where both are worse overall.
 
-Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Commands: `examples/tune_imm.py`, `examples/compare_imm.py`, `examples/compare_imm_b.py`.
+Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Commands: `uv run python examples/compare_imm.py 1000 6`, `uv run python examples/compare_imm_b.py 1000 7`, `uv run python examples/compare_imm_mixed.py 1000 13`; tuning (seeds ≥ 1000) with `examples/tune_imm.py`.
 
-**5. More sensors help, unless the motion model is wrong.** A second radar at (8000, 0, 0), scanning in sync, cuts OSPA by 10.4 ± 0.2 m on straight flight. With the CV filter on maneuvering targets it also cuts OSPA (−13.3 m), but it *raises* ID switches (+0.65 ± 0.08) and NEES (+8). Twice the data makes the filter more confident, while its model error stays the same. Two radars alternating at half rate improve RMSE but confirm tracks about a step later, because each radar's initiator waits for two of its own scans. Details: [docs/notes/multi_sensor_fusion.md](docs/notes/multi_sensor_fusion.md) (seed 9).
+**5. More sensors help, unless the motion model is wrong.** A second radar at (8000, 0, 0), scanning in sync, cuts OSPA by 10.4 ± 0.2 m on straight flight. With the CV filter on maneuvering targets it also cuts OSPA (−13.3 m), but it *raises* ID switches (+0.65 ± 0.08) and NEES (+8). Twice the data makes the filter more confident, while its model error stays the same. Two radars alternating at half rate improve RMSE but confirm tracks about a step later, because each radar's initiator waits for two of its own scans. Details: [docs/notes/multi_sensor_fusion.md](docs/notes/multi_sensor_fusion.md). Command: `uv run python examples/compare_sensors.py 1000 9`.
 
-**6. A wrong R hurts much more than a wrong q, and only in one direction.** Telling the tracker the measurement noise is half its true variance costs +5.7 m OSPA and +2.4 ID switches per run. Doubling it slightly *helps* (−0.2 m, fewer ID switches), because wider gates lose fewer true detections. A factor of 2 on q costs at most 0.3 m. Details: [docs/notes/consistency.md](docs/notes/consistency.md) (seed 8).
+**6. A wrong R hurts much more than a wrong q, and only in one direction.** Telling the tracker the measurement noise is half its true variance costs +5.7 m OSPA and +2.4 ID switches per run. Doubling it slightly *helps* (−0.2 m, fewer ID switches), because wider gates lose fewer true detections. A factor of 2 on q costs at most 0.3 m. Details: [docs/notes/consistency.md](docs/notes/consistency.md). Command: `uv run python examples/robustness.py 1000 8`.
 
-**7. Cameras: precise angles, no range.** A bearing-only camera (1 mrad) cannot start a track alone, but it sharpens radar tracks: radar + one camera cuts OSPA by 11.6 ± 0.2 m. Two cameras triangulating on their own reach 7.9 m RMSE, 3.5× better than the radar. Adding the radar to them mostly buys faster confirmation (−1.1 steps). Ghost intersections between wrong bearing pairs are mostly rejected by a ray-miss gate; false tracks grow about linearly with the number of targets (up to 8 tested). Details: [docs/notes/camera_sensor.md](docs/notes/camera_sensor.md) (seed 10).
+**7. Cameras: precise angles, no range.** A bearing-only camera (1 mrad) cannot start a track alone, but it sharpens radar tracks: radar + one camera cuts OSPA by 11.6 ± 0.2 m. Two cameras triangulating on their own reach 7.9 m RMSE, 3.5× better than the radar. Adding the radar to them mostly buys faster confirmation (−1.1 steps). Ghost intersections between wrong bearing pairs are mostly rejected by a ray-miss gate; false tracks grow about linearly with the number of targets (up to 8 tested). Details: [docs/notes/camera_sensor.md](docs/notes/camera_sensor.md). Command: `uv run python examples/compare_camera.py 1000 10`.
 
-**8. JPDA does not help here.** Exact JPDA (enumeration per gate cluster) makes no difference at 3–60 clutter points per scan. The radar is so precise that a gate almost never contains a false alarm: 0.08% of clusters held more than one measurement. In a deliberately crowded, noisy scenario (8 targets, 4× the angle noise) it is *worse* than GNN, with +0.52 ± 0.10 ID switches per run, consistent with track coalescence. A likelihood-ratio GNN cost, which prices "missed + clutter" against each pairing, slightly reduces ID switches there (−0.07 ± 0.03). Details: [docs/notes/jpda.md](docs/notes/jpda.md) (seeds 11, 12).
+**8. JPDA does not help here.** Exact JPDA (enumeration per gate cluster) makes no difference at 3–60 clutter points per scan. The radar is so precise that a gate almost never contains a false alarm: 0.08% of clusters held more than one measurement. In a deliberately crowded, noisy scenario (8 targets, 4× the angle noise) it is *worse* than GNN, with +0.52 ± 0.10 ID switches per run, consistent with track coalescence. A likelihood-ratio GNN cost, which prices "missed + clutter" against each pairing, slightly reduces ID switches there (−0.07 ± 0.03). Details: [docs/notes/jpda.md](docs/notes/jpda.md). Command: `uv run python examples/compare_jpda.py 200 11 1000 12` (200 runs per clutter level on seed 11, 1000 crowded runs on seed 12).
 
 **9. Hundreds of targets.** An opt-in fast path (`Config.fast`) uses a KD-tree pre-gate, vectorized gating, per-component assignment and vectorized matching. It runs 14.2× faster than the reference loops at 300 targets (138 vs. 1955 ms per scan) and makes the same associations at every scan, checked on 200 seeded runs. The loops stay the default so earlier results remain bitwise reproducible. Details: [docs/notes/scaling.md](docs/notes/scaling.md).
 
@@ -106,6 +120,10 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 - Clutter is uniform in range/azimuth/elevation, so it is denser near the radar.
 - Maneuvers are coordinated turns and along-track accelerations in the horizontal plane; there is no climb or dive.
 - The IMM still costs ~2% OSPA on straight flight, even when tuned on a mixed scenario.
+- JPDA works with EKF/UKF tracks only, not with the IMM.
+- Association is single-scan (GNN or JPDA); there is no multi-hypothesis tracking.
+- The fast path and the batched kernel are opt-in: the default loops are slow beyond ~100 targets.
+- Benchmarks are single runs on one machine; treat small timing differences as noise.
 
 ## License
 
