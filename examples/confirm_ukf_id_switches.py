@@ -29,7 +29,7 @@ conditions = {
 z = bonferroni_z(len(conditions))
 for name, cfg in conditions.items():
     cfg_ukf = replace(cfg, filter_cls=UnscentedKalmanFilter)
-    runs_e, runs_u, diff = paired(cfg, cfg_ukf, n_runs, seed, n_jobs=-1)
+    runs_e, runs_u, diff = paired(cfg, cfg_ukf, n_runs, seed, n_jobs=-3)
     mean, ci, n = diff["id_switches"]
     ci_b = ci * z / 1.96
     verdict = "CONFIRMED" if mean + ci_b < 0 else "NOT CONFIRMED"

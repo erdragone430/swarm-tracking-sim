@@ -15,7 +15,9 @@ def main(argv=None):
     run.add_argument("config", help="TOML file with Config fields")
     run.add_argument("--runs", type=int, default=200)
     run.add_argument("--seed", type=int, default=0)
-    run.add_argument("--jobs", type=int, default=-1, help="worker processes (-1 = all)")
+    run.add_argument(
+        "--jobs", type=int, default=-3, help="worker processes (-1 = all, -3 = all but two)"
+    )
     run.add_argument("--out", help="output stem (default: results/<config name>)")
     args = parser.parse_args(argv)
 

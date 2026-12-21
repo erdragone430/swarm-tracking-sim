@@ -137,7 +137,8 @@ class Config:
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
     """``n_runs`` independent runs; run i uses child i of ``SeedSequence(seed)``.
 
-    ``n_jobs`` > 1 (or -1 for all cores) runs them in worker processes with joblib.
+    ``n_jobs`` > 1 (or -1 for all cores, -3 for all but two) runs them in worker
+    processes with joblib.
     Each run depends only on its own SeedSequence, so the results are bitwise
     identical to the serial ones and come back in the same order.
     """

@@ -53,7 +53,7 @@ stress = replace(
         *(replace(uav, id=f"uav{i}", position=(8000.0, 400.0 * i, 500.0)) for i in range(3)),
     ),
 )
-runs = run_many(stress, n_runs, seed_stress, n_jobs=-1)
+runs = run_many(stress, n_runs, seed_stress, n_jobs=-3)
 sep = np.array([r["min_separation"] for r in runs])
 d_min, d_act = uav.drone.d_min, uav.drone.d_act
 extra = {

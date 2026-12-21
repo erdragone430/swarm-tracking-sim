@@ -62,7 +62,7 @@ candidates = [c for c in candidates if c[0] in families]
 
 rows = []
 for family, params, cfg in candidates:
-    s = summarize(run_many(cfg, n_runs, seed, n_jobs=-1))
+    s = summarize(run_many(cfg, n_runs, seed, n_jobs=-3))
     row = {"family": family, **params, **{k: m for k, (m, _) in s.items()}, "ospa_ci": s["ospa"][1]}
     rows.append(row)
     print(

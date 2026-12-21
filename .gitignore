@@ -8,7 +8,7 @@ __pycache__/
 build/
 dist/
 
-# Test e linter
+# Tests and linters
 .pytest_cache/
 .ruff_cache/
 
@@ -34,5 +34,4 @@ cpp/build/
 # Local working files (never commit)
 TODO.md
 REPORT.md
-# C++ extension build trees
-cpp/build/
+DECISIONS_TO_REVIEW.md

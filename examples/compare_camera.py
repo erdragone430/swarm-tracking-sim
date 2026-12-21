@@ -59,7 +59,7 @@ multi_study(
 print("=== exploratory: two cameras vs. number of targets (no CI comparisons)")
 for n in (1, 3, 5, 8):
     cfg = replace(configs["cams"], n_targets=n)
-    runs = run_many(cfg, n_runs, seed, n_jobs=-1)
+    runs = run_many(cfg, n_runs, seed, n_jobs=-3)
     save_results(f"docs/results/camera_cams_n{n}", runs, cfg, seed)
     s = summarize(runs)
     print(

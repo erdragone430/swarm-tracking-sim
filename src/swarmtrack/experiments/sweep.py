@@ -9,7 +9,7 @@ from swarmtrack.experiments.compare import bonferroni_z, paired_diff
 from swarmtrack.experiments.runner import mean_ci, run_many
 
 
-def sweep(base_cfg, grid, n_runs, seed=0, n_jobs=-1):
+def sweep(base_cfg, grid, n_runs, seed=0, n_jobs=-3):
     """Run every combination of ``grid`` ({field: [values]}) on the same seeds.
 
     Every cell uses runs ``SeedSequence(seed).spawn(n_runs)``, so any two cells can be

@@ -13,7 +13,7 @@ from swarmtrack.experiments.runner import Config, run_many, summarize
 n_runs = int(sys.argv[1]) if len(sys.argv) > 1 else 200
 seed = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 for cfg in (Config(), Config(init="single")):
-    runs = run_many(cfg, n_runs, seed, n_jobs=-1)
+    runs = run_many(cfg, n_runs, seed, n_jobs=-3)
     save_results(f"docs/results/baseline_{cfg.init}", runs, cfg, seed)
     print(f"init={cfg.init}, {n_runs} runs, seed {seed}")
     for key, (mean, ci) in summarize(runs).items():

@@ -39,7 +39,7 @@ def bonferroni_z(n_comparisons, level=0.95):
     return float(norm.ppf(1 - (1 - level) / 2 / n_comparisons))
 
 
-def paired_study(cases, n_runs, seed, out_prefix, labels=("a", "b"), n_jobs=-1):
+def paired_study(cases, n_runs, seed, out_prefix, labels=("a", "b"), n_jobs=-3):
     """Run several paired comparisons, save every run, and print b - a with CIs.
 
     cases: {name: (cfg_a, cfg_b)}. Results go to ``<out_prefix>_<name>_<label>.{csv,json}``;
@@ -82,7 +82,7 @@ def paired_study(cases, n_runs, seed, out_prefix, labels=("a", "b"), n_jobs=-1):
 
 
 def multi_study(
-    configs, pairs, n_runs, seed, out_prefix, n_jobs=-1, metrics=None, n_comparisons=None
+    configs, pairs, n_runs, seed, out_prefix, n_jobs=-3, metrics=None, n_comparisons=None
 ):
     """Run each named config once on the same seeds, then compare the listed pairs.
 
