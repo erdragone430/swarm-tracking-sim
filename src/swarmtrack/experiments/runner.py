@@ -19,10 +19,26 @@ from swarmtrack.metrics.tracking_metrics import (
     rmse,
 )
 from swarmtrack.sensing.radar_sensor import RadarSensor
-from swarmtrack.sensing.scan import generate_scan
+from swarmtrack.sensing.scan import Scan, generate_scan
 from swarmtrack.tracking.initiation import TwoPointInitiator
 from swarmtrack.tracking.tracker import Tracker
 from swarmtrack.world.targets import ManeuverConfig, simulate_scenario
+
+
+@dataclass(frozen=True)
+class SensorConfig:
+    """One radar. None fields take the Config value (sigma_r, sigma_ang, pd, clutter_rate).
+
+    It scans at steps k = offset, offset + period, ...; position is in metres.
+    """
+
+    position: tuple = (0.0, 0.0, 0.0)
+    period: int = 1
+    offset: int = 0
+    sigma_r: float | None = None
+    sigma_ang: float | None = None
+    pd: float | None = None
+    clutter_rate: float | None = None
 
 
 @dataclass
@@ -50,6 +66,7 @@ class Config:
     # Noise std the tracker assumes (R mismatch study); None = the true sigma_r / sigma_ang
     tracker_sigma_r: float | None = None
     tracker_sigma_ang: float | None = None
+    sensors: tuple | None = None  # tuple of SensorConfig; None = one radar at the origin
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -87,11 +104,11 @@ def _tracker_q(cfg):
     return cfg.q if cfg.tracker_q is None else cfg.tracker_q
 
 
-def _make_initiator(cfg, sensor):
+def _make_initiator(cfg, sensor, dt):
     if cfg.init == "single":
         return None
     if cfg.init == "two_point":
-        return TwoPointInitiator(sensor, cfg.dt, _tracker_q(cfg), v_max=cfg.v_max)
+        return TwoPointInitiator(sensor, dt, _tracker_q(cfg), v_max=cfg.v_max)
     raise ValueError(f"unknown init {cfg.init!r}; expected 'single' or 'two_point'")
 
 
@@ -109,27 +126,37 @@ def simulate(cfg, seed, record=False):
     """Like ``run_once`` but returns ``(metrics, history)``.
 
     With ``record=True`` the history is a list with one dict per step:
-    ``k``, ``truth`` {target id: state}, ``Z`` (measurements), ``origin`` (target id or
-    -1 for clutter), ``tracks`` [(id, status, x, P)] and ``match`` {truth id: track id}.
+    ``k``, ``truth`` {target id: state}, ``Z`` (radar0 measurements), ``origin`` (target id
+    or -1 for clutter), ``scans`` (every ``Scan`` of the step, in processing order),
+    ``tracks`` [(id, status, x, P)] and ``match`` {truth id: track id}.
     Recording only reads state, so the metrics are identical either way.
     """
     ss = seed if isinstance(seed, np.random.SeedSequence) else np.random.SeedSequence(seed)
     truth_rng = named_stream(ss, "truth")
-    sensor_rng = named_stream(ss, "sensor:radar0")
-    clutter_rng = named_stream(ss, "clutter:radar0")
 
-    bounds = (cfg.r_min, 8000.0, 0.0, 1.0)  # clutter region
-    sensor = RadarSensor(  # generates the data
-        cfg.sigma_r,
-        cfg.sigma_ang,
-        cfg.sigma_ang,
-        pd=cfg.pd,
-        clutter_rate=cfg.clutter_rate,
-        bounds=bounds,
-    )
-    t_r = cfg.sigma_r if cfg.tracker_sigma_r is None else cfg.tracker_sigma_r
-    t_ang = cfg.sigma_ang if cfg.tracker_sigma_ang is None else cfg.tracker_sigma_ang
-    model = RadarSensor(t_r, t_ang, t_ang)  # what the tracker believes
+    # Per radar i: the sensor that generates the data, the model the tracker believes
+    # (tracker_sigma_* mismatch), and its own RNG streams "sensor:radar<i>" and
+    # "clutter:radar<i>", so adding a radar leaves the others' measurements unchanged.
+    radars = []
+    for i, sc in enumerate(cfg.sensors or (SensorConfig(),)):
+        sid = f"radar{i}"
+        s_r = cfg.sigma_r if sc.sigma_r is None else sc.sigma_r
+        s_ang = cfg.sigma_ang if sc.sigma_ang is None else sc.sigma_ang
+        sensor = RadarSensor(
+            s_r,
+            s_ang,
+            s_ang,
+            position=sc.position,
+            pd=cfg.pd if sc.pd is None else sc.pd,
+            clutter_rate=cfg.clutter_rate if sc.clutter_rate is None else sc.clutter_rate,
+            bounds=(cfg.r_min, 8000.0, 0.0, 1.0),  # clutter region around the radar
+            id=sid,
+        )
+        t_r = s_r if cfg.tracker_sigma_r is None else cfg.tracker_sigma_r
+        t_ang = s_ang if cfg.tracker_sigma_ang is None else cfg.tracker_sigma_ang
+        model = RadarSensor(t_r, t_ang, t_ang, position=sc.position, id=sid)
+        streams = named_stream(ss, f"sensor:{sid}"), named_stream(ss, f"clutter:{sid}")
+        radars.append((sc, sensor, model, *streams))
     targets = simulate_scenario(
         cfg.n_targets,
         cfg.n_steps,
@@ -143,23 +170,30 @@ def simulate(cfg, seed, record=False):
 
     P0 = np.diag([50.0**2] * 3 + [100.0**2] * 3)
     tracker = Tracker(
-        model,
+        radars[0][2],
         cv_F(cfg.dt),
         cv_Q(cfg.dt, _tracker_q(cfg)),
         make_imm_factory(cfg.imm, cfg.dt, cfg.filter_cls) if cfg.imm else cfg.filter_cls,
-        gamma=chi2.ppf(0.99, model.dim_z),
+        gamma=chi2.ppf(0.99, radars[0][2].dim_z),
         P0=P0,
         n_confirm=cfg.n_confirm,
         max_miss_confirmed=cfg.max_miss_confirmed,
-        initiator=_make_initiator(cfg, model),
+        initiator={m.id: _make_initiator(cfg, m, cfg.dt * sc.period) for sc, _, m, _, _ in radars},
         gnn_cost=cfg.gnn_cost,
+        motion=lambda dt: (cv_F(dt), cv_Q(dt, _tracker_q(cfg))),
     )
 
     ospa_values, alive_hist, match_hist, errors = [], [], [], []
     n_confirmed_hist, nees_values, history = [], [], []
     for k in range(cfg.n_steps + 1):
-        Z, origin = generate_scan(sensor, targets, k, rng=sensor_rng, clutter_rng=clutter_rng)
-        tracker.step(Z)
+        t = k * cfg.dt
+        scans = []
+        for sc, sensor, model, sensor_rng, clutter_rng in radars:
+            if k >= sc.offset and (k - sc.offset) % sc.period == 0:
+                Z, origin = generate_scan(sensor, targets, k, sensor_rng, clutter_rng)
+                scans.append(Scan(sensor.id, t, Z, origin))
+                tracker.step(Z, sensor=model, t=t)
+        tracker.advance(t)  # no-op if a sensor scanned at t
 
         truth = {t.id: t.state_at(k) for t in targets if t.state_at(k) is not None}
         confirmed = {tr.id: tr for tr in tracker.confirmed()}
@@ -178,8 +212,17 @@ def simulate(cfg, seed, record=False):
         ospa_values.append(ospa(X, Y, c=100.0, p=1))
         if record:
             tracks = [(t.id, t.status, t.kf.x.copy(), t.kf.P.copy()) for t in tracker.tracks]
+            first = scans[0] if scans and scans[0].sensor_id == "radar0" else None
             history.append(
-                {"k": k, "truth": truth, "Z": Z, "origin": origin, "tracks": tracks, "match": m}
+                {
+                    "k": k,
+                    "truth": truth,
+                    "Z": first.Z if first else np.empty((0, 3)),  # radar0 only (animation)
+                    "origin": first.origin if first else np.empty(0, int),
+                    "scans": scans,
+                    "tracks": tracks,
+                    "match": m,
+                }
             )
 
     cont = continuity(alive_hist, match_hist)

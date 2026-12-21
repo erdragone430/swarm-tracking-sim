@@ -1,4 +1,15 @@
+from typing import NamedTuple
+
 import numpy as np
+
+
+class Scan(NamedTuple):
+    """One sensor's measurements at time t; origin: target id per row, -1 for clutter."""
+
+    sensor_id: str
+    t: float
+    Z: np.ndarray
+    origin: np.ndarray
 
 
 def generate_scan(sensor, targets, k, rng, clutter_rng=None):
