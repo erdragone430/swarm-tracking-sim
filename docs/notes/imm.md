@@ -42,8 +42,25 @@ Paired differences:
 - On non-maneuvering targets, IMM A3 − CV(0.5): **OSPA +1.32 ± 0.07 (+4.7%), RMSE +2.25 ± 0.10 (+8.2%)**. This is the price of the IMM: its turn modes have q_ct = 20, and some probability always leaks to them. Its NEES of 3.6 says it is underconfident on straight flight.
 - A larger bank (7 vs. 3 models) helps a little on maneuvering targets (−0.28 ± 0.06 OSPA) and hurts on straight flight (+1.20 ± 0.04). Each extra mode adds probability mass on wrong models.
 
+## Variant B: the turn rate in the state
+Variant B replaces the two fixed-rate turns with **one** turn model whose rate ω is estimated: state $[p, v, \omega]$, ω a random walk with std σ_ω per √s, prediction via `ct7_f` (see `ct_model.md`). The prediction is linearized (EKF modes) or unscented (UKF modes). To mix a 6-D CV mode with a 7-D CT mode, the CV mode is padded to 7-D. Its ω is reset each step to 0 ± `omega0_std` (`Q[6,6] = omega0_std²`), so after mixing the CT mode gets back a sensible, uncertain ω. The radar does not see ω, so its Jacobian gets a zero column (`PaddedSensor`).
+
+Tuned on seed 1000 (`docs/results/tuning_imm_B.csv`; a follow-up check past the edges confirmed an interior optimum): p_stay 0.95, q_cv 0.1, q_ct 20, σ_ω 0.03. On fresh seed 7, 1000 paired runs, Bonferroni over 28 comparisons per scenario (data: `docs/results/immb_*`):
+
+| scenario | CV | CV tuned | IMM A3 | IMM B (EKF) | IMM B (UKF) |
+|---|---|---|---|---|---|
+| maneuvering, OSPA [m] | 42.15 | 34.64 | 31.94 | 31.90 | 31.81 |
+| non-maneuvering, OSPA [m] | 28.15 | 35.23 | 29.50 | 29.62 | 29.57 |
+
+- **B does not beat A.** On maneuvering targets B − A3 = −0.044 ± 0.057 m OSPA: no difference. On straight flight B is slightly worse: +0.124 ± 0.023.
+- B − tuned CV on maneuvering targets: OSPA −2.75 ± 0.10, the same gain as A.
+- UKF modes for B help a little: −0.086 ± 0.031 OSPA on maneuvering targets. The turn prediction is mildly nonlinear in ω.
+
+**Why B doesn't help here** (exploratory, from the tuning table at p_stay 0.95 and q_cv 0.1): at small turn-mode noise, B *does* beat A3. At q_ct = 2, OSPA is 32.44 vs 32.81; at q_ct = 5, 31.82 vs 32.04. The rate matters when the model has to be right on its own. But both variants are best at q_ct = 20. That much process noise absorbs any turn-rate mismatch (and the along-track accelerations neither model has), and then B's advantage is gone. B's NEES at small q_ct (10–17) shows the same thing: the unmodelled accelerations make it overconfident unless q_ct is large.
+
 ## Failure modes
 - **Tuning objective decides the trade-off.** These parameters were tuned for maneuvering targets only. A combined objective would trade some turn performance for straight-flight accuracy.
-- **Fixed turn rates** (variant A) only roughly match turns at 0.05 or 0.15 rad/s; the large q_ct absorbs the difference. Variant B estimates ω instead.
+- **Fixed turn rates** (variant A) only roughly match turns at 0.05 or 0.15 rad/s; the large q_ct absorbs the difference. Variant B estimates ω instead, but here that does not pay off (see above).
+- **Fixed step.** Models and PI are built for one dt; `IMMFilter.predict` raises for any other dt (a second scan at the same time skips the prediction entirely).
 - **Cost.** M mode filters means about M times the work per track. In this scenario the IMM was still faster overall, because it loses fewer tracks and so keeps fewer tentative ones.
 - **Mode probabilities are not the truth.** μ tells you which model explains the data best right now, not what the target is "really" doing.

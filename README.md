@@ -61,6 +61,20 @@ Details: [docs/notes/track_management.md](docs/notes/track_management.md). Figur
 
 **3. EKF vs. UKF: no difference once initialization is right.** On 1000 paired runs per scenario the two filters are statistically equivalent at the default sensor noise. A UKF advantage in ID switches at high angle noise was confirmed on fresh seeds with the old zero-velocity initialization (−0.073 ± 0.031 per run), but **not** with two-point initialization (−0.008 ± 0.017). Details: [docs/notes/ukf.md](docs/notes/ukf.md).
 
+**4. Maneuvering targets: an IMM pays off, and a smarter turn model does not add much.** Targets that turn at 0.05–0.15 rad/s and accelerate at up to 4 m/s² break a constant-velocity filter: OSPA rises from 28 to 42 m and ID switches from 0.06 to 6.9 per run. All filters were tuned on separate seeds (seed 1000), including the CV filter's own q, so the baseline is fair. On fresh seeds (1000 paired runs each):
+
+| maneuvering targets | OSPA [m] | RMSE\* [m] | ID switches |
+|---|---|---|---|
+| CV, q = truth | 41.5 | 42.4 | 6.84 |
+| CV, tuned q (100) | 34.2 | 37.7 | 0.16 |
+| IMM A: CV + turns at ±0.1 rad/s | **31.6** | **33.7** | 0.25 |
+
+- IMM A − tuned CV: OSPA −2.63 ± 0.11 m (seed 6).
+- The price on straight flight: IMM A − CV is +1.32 ± 0.07 m OSPA (+4.7%) and +2.25 m RMSE (+8.2%).
+- IMM B estimates the turn rate in the state (7-D, nonlinear prediction). It is **not** better than A: B − A is −0.04 ± 0.06 m OSPA on maneuvering targets and +0.12 ± 0.02 m on straight flight (seed 7). With the large process noise the tuner prefers for the turn mode, the exact rate stops mattering. B is ahead only at low process noise, where both are worse overall.
+
+Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Commands: `examples/tune_imm.py`, `examples/compare_imm.py`, `examples/compare_imm_b.py`.
+
 **Current baseline** (`Config()`: EKF, two-point init, 3 targets, P_d = 0.9, 3 clutter points per scan; 200 runs, seed 0): OSPA 28.05 ± 0.59 m, RMSE 27.94 ± 0.41 m\*, ID switches 0.070 ± 0.045, continuity 0.944 ± 0.002, false tracks 0.113 ± 0.003 per step, track NEES 6.13 ± 0.13 (6 = consistent). Command: `uv run python examples/baseline.py 200 0`; data: `docs/results/baseline_*`.
 
 \* RMSE counts only truth–track pairs matched within 100 m, so a tracker that loses targets can show a lower RMSE. Always read it together with OSPA and continuity.
@@ -75,7 +89,8 @@ Details: [docs/notes/track_management.md](docs/notes/track_management.md). Figur
 
 - Sensor and drone positions are known perfectly, and communication timing is ideal.
 - Clutter is uniform in range/azimuth/elevation, so it is denser near the radar.
-- Targets fly nearly constant-velocity paths; maneuvers are planned next.
+- Maneuvers are coordinated turns and along-track accelerations in the horizontal plane; there is no climb or dive.
+- The IMM was tuned for maneuvering targets only, so it costs some accuracy on straight flight.
 
 ## License
 
