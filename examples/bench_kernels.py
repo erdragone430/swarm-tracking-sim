@@ -7,10 +7,12 @@ End-to-end: run_once at 300 targets (seed 0, 40 steps, clutter 30, spread 2 km) 
 the T08 fast path, with and without the batched kernel.
 
 Usage: uv sync --group cpp --group bench; uv run python examples/bench_kernels.py
-Writes docs/results/kernel_bench.csv and docs/results/kernel_bench_e2e.csv.
+Writes docs/results/kernel_bench.{csv,json} and docs/results/kernel_bench_e2e.csv.
 """
 
 import csv
+import json
+import sys
 import time
 from dataclasses import replace
 
@@ -124,3 +126,12 @@ with open("docs/results/kernel_bench_e2e.csv", "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=list(e2e[0]))
     w.writeheader()
     w.writerows(e2e)
+meta = {
+    "command": "uv run python " + " ".join(sys.argv),
+    "git": rev,
+    "seed": 0,
+    "kernel": rows,
+    "end_to_end": e2e,
+}
+with open("docs/results/kernel_bench.json", "w") as f:
+    json.dump(meta, f, indent=2)

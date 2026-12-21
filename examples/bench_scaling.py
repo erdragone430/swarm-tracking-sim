@@ -5,12 +5,13 @@ single process. Reports the mean wall time per scan step and checks that both pa
 give identical metrics. Also profiles the fast path at the largest size.
 
 Usage: uv run python examples/bench_scaling.py [sizes]   (default "10,50,100,300")
-Writes docs/results/scaling_bench.csv.
+Writes docs/results/scaling_bench.{csv,json}.
 """
 
 import cProfile
 import csv
 import io
+import json
 import pstats
 import sys
 import time
@@ -43,10 +44,14 @@ for n in sizes:
     )
     print(rows[-1], flush=True)
 
+rev = git_revision()
 with open("docs/results/scaling_bench.csv", "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=[*rows[0], "git"])
     w.writeheader()
-    w.writerows({**r, "git": git_revision()} for r in rows)
+    w.writerows({**r, "git": rev} for r in rows)
+meta = {"command": "uv run python " + " ".join(sys.argv), "git": rev, "seed": 0, "rows": rows}
+with open("docs/results/scaling_bench.json", "w") as f:
+    json.dump(meta, f, indent=2)
 
 prof = cProfile.Profile()
 big = Config(n_targets=sizes[-1], n_steps=40, clutter_rate=30.0, birth_spread=2000.0, fast=True)
