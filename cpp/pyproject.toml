@@ -1,0 +1,15 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "nanobind>=2.0"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "swarmtrack-cpp"
+version = "0.1.0"
+description = "Optional C++ gating kernel for swarmtrack (nanobind)"
+license = "MIT"
+requires-python = ">=3.12"
+
+[tool.scikit-build]
+minimum-version = "build-system.requires"
+cmake.build-type = "Release"
+wheel.packages = ["src/swarmtrack_cpp"]

@@ -1,6 +1,7 @@
 import numpy as np
 from scipy.stats import chi2
 
+from swarmtrack.association import kernels
 from swarmtrack.association.fast import KDTreePregate, batch_gate, component_assignment
 from swarmtrack.association.gating import gate
 from swarmtrack.association.gnn import associate, associate_with_miss
@@ -27,6 +28,7 @@ class Tracker:
         association="gnn",
         jpda_cap=10_000,
         fast=False,
+        gate_kernel=None,
     ):
         """filter_cls: a class or any callable (x0, P0) -> filter, e.g. an IMM factory.
         gamma: gate threshold on d2; None uses chi2(0.99, dim_z) of each scan's sensor.
@@ -44,6 +46,9 @@ class Tracker:
         ``stats``). JPDA needs filters with ``gain`` (EKF/UKF, not the IMM).
         fast: KD-tree pre-gate (sensors with to_cartesian), vectorized gating and
         per-component assignment (``association/fast.py``); the loops are the reference.
+        gate_kernel: None (per-track gating as above) or a batched kernel from
+        ``association/kernels.py`` ("auto", "numpy", "cpp", "python") that gates all
+        tracks against all measurements in one call.
         motion: callable dt -> (F, Q) for timestamped scans (``step(..., t=...)``); without
         it only the fixed F, Q are available.
         """
@@ -60,6 +65,7 @@ class Tracker:
         self.gnn_cost = gnn_cost
         self.motion = motion
         self.association, self.jpda_cap, self.fast = association, jpda_cap, fast
+        self.gate_kernel = None if gate_kernel is None else kernels.resolve(gate_kernel)
         self.stats = {"clusters": 0, "fallbacks": 0}  # JPDA clusters with measurements
         self.tracks = []
         self.next_id = 0
@@ -103,8 +109,19 @@ class Tracker:
         d2 = np.zeros((T, M))
         mask = np.zeros((T, M), dtype=bool)
         log_det = np.zeros(T)
-        pre = KDTreePregate(sensor, Z) if self.fast and hasattr(sensor, "to_cartesian") else None
-        for i, t in enumerate(self.tracks):
+        pre = None
+        if self.gate_kernel is not None and T:
+            preds = [t.kf.predict_measurement(sensor) for t in self.tracks]
+            d2, log_det = self.gate_kernel(
+                Z,
+                np.array([p[0] for p in preds]),
+                np.array([p[1] for p in preds]),
+                sensor.angle_idx,
+            )
+            mask = d2 < gamma
+        elif self.fast and hasattr(sensor, "to_cartesian"):
+            pre = KDTreePregate(sensor, Z)
+        for i, t in enumerate(self.tracks if self.gate_kernel is None else []):
             z_pred, S = t.kf.predict_measurement(sensor)
             if self.fast:
                 cand = None if pre is None else pre.candidates(z_pred, S, gamma)

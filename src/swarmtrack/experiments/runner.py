@@ -80,6 +80,7 @@ class Config:
     tracker_pd: float | None = None  # Pd the tracker assumes (lr cost, JPDA); None = truth
     fast: bool = False  # vectorized gating / KD-tree / per-component assignment (T08)
     birth_spread: float = 300.0  # std of the birth positions around birth_pos [m]
+    gate_kernel: str | None = None  # batched gating: None, "auto", "numpy", "cpp" (T09)
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -239,6 +240,7 @@ def simulate(cfg, seed, record=False):
         association=cfg.association,
         jpda_cap=cfg.jpda_cap,
         fast=cfg.fast,
+        gate_kernel=cfg.gate_kernel,
     )
 
     ospa_values, alive_hist, match_hist, errors = [], [], [], []

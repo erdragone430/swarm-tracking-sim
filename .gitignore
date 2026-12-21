@@ -34,3 +34,5 @@ cpp/build/
 # Local working files (never commit)
 TODO.md
 REPORT.md
+# C++ extension build trees
+cpp/build/
