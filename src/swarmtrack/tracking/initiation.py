@@ -3,6 +3,8 @@
 import numpy as np
 from scipy.optimize import linear_sum_assignment
 
+from swarmtrack.sensing.camera import triangulate, triangulation_cov
+
 
 def cartesian_cov(sensor, z, eps=1e-6):
     """Covariance of ``sensor.to_cartesian(z)``: J R J^T, J by central differences.
@@ -59,9 +61,14 @@ class TwoPointInitiator:
         self.candidates = []  # (scan index, position, cartesian covariance)
         self.k = 0
 
-    def step(self, Z_free):
+    def step(self, Z_free, sensor=None):
         """Process this scan's free measurements; return a list of new (x0, P0)."""
         pos = [self.sensor.to_cartesian(z) for z in Z_free]
+        covs = [cartesian_cov(self.sensor, z) for z in Z_free]
+        return self.step_points(pos, covs)
+
+    def step_points(self, pos, covs):
+        """Like ``step`` for Cartesian points with covariances (e.g. triangulated)."""
         new_states, used = [], set()
 
         if self.candidates and pos:
@@ -79,9 +86,8 @@ class TwoPointInitiator:
                     continue
                 k1, p1, R1 = self.candidates[i]
                 n = self.k - k1
-                R2 = cartesian_cov(self.sensor, Z_free[j])
                 var_v = velocity_process_var(n, self.dt, self.q)
-                new_states.append(two_point_state(p1, R1, pos[j], R2, n * self.dt, var_v))
+                new_states.append(two_point_state(p1, R1, pos[j], covs[j], n * self.dt, var_v))
                 matched.add(i)
                 used.add(j)
             self.candidates = [c for i, c in enumerate(self.candidates) if i not in matched]
@@ -89,7 +95,56 @@ class TwoPointInitiator:
         self.k += 1
         # keep candidates that can still be paired at the next scan
         self.candidates = [c for c in self.candidates if self.k - c[0] <= self.max_age]
-        for j, z in enumerate(Z_free):
+        for j, p in enumerate(pos):
             if j not in used:
-                self.candidates.append((self.k - 1, pos[j], cartesian_cov(self.sensor, z)))
+                self.candidates.append((self.k - 1, p, covs[j]))
         return new_states
+
+
+class TriangulationInitiator:
+    """Starts tracks from two cameras: cross-camera pairs -> triangulated points ->
+    two-point velocity, as in ``TwoPointInitiator`` (see camera_sensor.md).
+
+    Both cameras must scan at the same times, camera a first. Each frame's free
+    bearings of camera a are kept until camera b's frame at the same time. A pair
+    (one bearing from each) is a candidate if its rays pass close to each other,
+    normalized miss^2 / (s^2 sigma_a^2 + t^2 sigma_b^2) < gamma (s, t: depths), both
+    depths are positive and the point lies in both fields of view. Candidates are
+    assigned with Hungarian on that normalized miss, so each bearing is used once.
+    Wrong pairs that still intersect (ghosts) pass this test; they must be weeded out
+    by the two-point speed gate and by track confirmation.
+    """
+
+    def __init__(self, cam_a, cam_b, dt, q, v_max=200.0, gamma=6.63):
+        self.cam_a, self.cam_b, self.gamma = cam_a, cam_b, gamma
+        self.points = TwoPointInitiator(None, dt, q, v_max=v_max)
+        self.pending = None  # camera a's free bearings of the current frame
+
+    def pair(self, Za, Zb):
+        """Indices (i, j) of camera-a / camera-b bearings that form a plausible point."""
+        if len(Za) == 0 or len(Zb) == 0:
+            return []
+        cost = np.full((len(Za), len(Zb)), np.inf)
+        for i, za in enumerate(Za):
+            for j, zb in enumerate(Zb):
+                p, miss, s, t = triangulate(self.cam_a, za, self.cam_b, zb)
+                if not (s > 0 and t > 0):
+                    continue
+                if not (self.cam_a.in_fov(p) and self.cam_b.in_fov(p)):
+                    continue
+                var = s**2 * self.cam_a.R[0, 0] + t**2 * self.cam_b.R[0, 0]
+                cost[i, j] = miss**2 / var
+        ok = cost < self.gamma
+        rows, cols = linear_sum_assignment(np.where(ok, cost, 1e9))
+        return [(i, j) for i, j in zip(rows, cols, strict=True) if ok[i, j]]
+
+    def step(self, Z_free, sensor):
+        if sensor.id == self.cam_a.id:
+            self.pending = Z_free
+            return []
+        Za, self.pending = self.pending, None
+        Za = np.empty((0, 2)) if Za is None else Za
+        pairs = self.pair(Za, Z_free)
+        pos = [triangulate(self.cam_a, Za[i], self.cam_b, Z_free[j])[0] for i, j in pairs]
+        covs = [triangulation_cov(self.cam_a, Za[i], self.cam_b, Z_free[j]) for i, j in pairs]
+        return self.points.step_points(pos, covs)

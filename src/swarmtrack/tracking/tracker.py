@@ -26,7 +26,8 @@ class Tracker:
         initiator: None starts a track from every unassociated measurement at its
         position with zero velocity and covariance P0 (single-point init); otherwise an
         object whose ``step(Z_free)`` returns new (x0, P0) pairs, e.g. TwoPointInitiator.
-        A dict {sensor id: initiator} gives each sensor its own (multi-sensor).
+        A dict {sensor id: initiator} gives each sensor its own (multi-sensor); a sensor
+        missing from the dict falls back to single-point births if it has to_cartesian.
         gnn_cost: "d2" assigns on the squared Mahalanobis distance; "nll" on the Gaussian
         negative log-likelihood d2 + ln|2 pi S| (penalizes uncertain tracks).
         motion: callable dt -> (F, Q) for timestamped scans (``step(..., t=...)``); without
@@ -101,18 +102,16 @@ class Tracker:
 
         self.tracks = [t for t in self.tracks if not t.is_dead(self.max_miss_t, self.max_miss_c)]
 
-        if not hasattr(sensor, "to_cartesian"):
-            return  # e.g. bearing-only: cannot start a track alone
         initiator = self.initiator
         if isinstance(initiator, dict):
-            initiator = initiator[sensor.id]
-        if initiator is None:
+            initiator = initiator.get(sensor.id)
+        if initiator is not None:
+            for x0, P0 in initiator.step(Z[free_meas], sensor=sensor):
+                self._add_track(x0, P0, hits=2)
+        elif hasattr(sensor, "to_cartesian"):  # bearing-only sensors cannot start alone
             for j in free_meas:
                 x0 = np.concatenate([sensor.to_cartesian(Z[j]), np.zeros(3)])
                 self._add_track(x0, self.P0.copy(), hits=1)
-        else:
-            for x0, P0 in initiator.step(Z[free_meas]):
-                self._add_track(x0, P0, hits=2)
 
     def _add_track(self, x0, P0, hits):
         track = Track(self.next_id, self.filter_cls(x0, P0), hits=hits)
