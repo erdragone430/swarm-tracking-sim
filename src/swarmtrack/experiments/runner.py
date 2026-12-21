@@ -92,6 +92,17 @@ def run_once(cfg, seed):
     "truth" (target trajectories), "sensor:radar0" (detections and noise) and
     "clutter:radar0" (false alarms). See ``named_stream``.
     """
+    return simulate(cfg, seed)[0]
+
+
+def simulate(cfg, seed, record=False):
+    """Like ``run_once`` but returns ``(metrics, history)``.
+
+    With ``record=True`` the history is a list with one dict per step:
+    ``k``, ``truth`` {target id: state}, ``Z`` (measurements), ``origin`` (target id or
+    -1 for clutter), ``tracks`` [(id, status, x, P)] and ``match`` {truth id: track id}.
+    Recording only reads state, so the metrics are identical either way.
+    """
     ss = seed if isinstance(seed, np.random.SeedSequence) else np.random.SeedSequence(seed)
     truth_rng = named_stream(ss, "truth")
     sensor_rng = named_stream(ss, "sensor:radar0")
@@ -124,9 +135,9 @@ def run_once(cfg, seed):
     )
 
     ospa_values, alive_hist, match_hist, errors = [], [], [], []
-    n_confirmed_hist, nees_values = [], []
+    n_confirmed_hist, nees_values, history = [], [], []
     for k in range(cfg.n_steps + 1):
-        Z, _ = generate_scan(
+        Z, origin = generate_scan(
             sensor,
             targets,
             k,
@@ -153,10 +164,15 @@ def run_once(cfg, seed):
         X = np.array(list(truth_pos.values())).reshape(-1, 3)
         Y = np.array(list(track_pos.values())).reshape(-1, 3)
         ospa_values.append(ospa(X, Y, c=100.0, p=1))
+        if record:
+            tracks = [(t.id, t.status, t.kf.x.copy(), t.kf.P.copy()) for t in tracker.tracks]
+            history.append(
+                {"k": k, "truth": truth, "Z": Z, "origin": origin, "tracks": tracks, "match": m}
+            )
 
     cont = continuity(alive_hist, match_hist)
     delays = [d for d in confirmation_delay(alive_hist, match_hist).values() if np.isfinite(d)]
-    return {
+    metrics = {
         "ospa": float(np.mean(ospa_values)),
         "rmse": rmse(errors),
         "id_switches": id_switches(match_hist),
@@ -167,3 +183,4 @@ def run_once(cfg, seed):
         # 6-D state NEES over matched truth/track pairs; about 6 if the tracker is consistent
         "nees": float(np.mean(nees_values)) if nees_values else float("nan"),
     }
+    return metrics, history
