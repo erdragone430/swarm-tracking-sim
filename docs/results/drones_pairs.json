@@ -1,0 +1,103 @@
+{
+  "command": "python3 examples/compare_drones.py 100 15 16",
+  "git": "fa327c8",
+  "seed": 15,
+  "n_runs": 100,
+  "configs": [
+    "hold",
+    "info"
+  ],
+  "n_comparisons": 10,
+  "pairs": [
+    {
+      "a": "hold",
+      "b": "info",
+      "metric": "ospa",
+      "mean": -0.3026919475623323,
+      "ci95": 0.1533512751205468,
+      "ci95_bonferroni": 0.21962357534793725,
+      "n": 100
+    },
+    {
+      "a": "hold",
+      "b": "info",
+      "metric": "rmse",
+      "mean": -0.4820736997128919,
+      "ci95": 0.13134306579265903,
+      "ci95_bonferroni": 0.18810429638663098,
+      "n": 100
+    },
+    {
+      "a": "hold",
+      "b": "info",
+      "metric": "id_switches",
+      "mean": 0.02,
+      "ci95": 0.07360057092444353,
+      "ci95_bonferroni": 0.10540779997668195,
+      "n": 100
+    },
+    {
+      "a": "hold",
+      "b": "info",
+      "metric": "continuity",
+      "mean": -0.0025055697809788415,
+      "ci95": 0.00276842565100138,
+      "ci95_bonferroni": 0.003964828718117383,
+      "n": 100
+    },
+    {
+      "a": "hold",
+      "b": "info",
+      "metric": "false_tracks",
+      "mean": -0.00029702970297030006,
+      "ci95": 0.004883370765970415,
+      "ci95_bonferroni": 0.006993768695623437,
+      "n": 100
+    },
+    {
+      "a": "hold",
+      "b": "info",
+      "metric": "confirmation_delay",
+      "mean": -0.014333333333333372,
+      "ci95": 0.053046620767582466,
+      "ci95_bonferroni": 0.07597125295465922,
+      "n": 100
+    },
+    {
+      "a": "hold",
+      "b": "info",
+      "metric": "nees",
+      "mean": 0.007602782406645723,
+      "ci95": 0.055338743167461034,
+      "ci95_bonferroni": 0.07925393916773903,
+      "n": 100
+    },
+    {
+      "a": "hold",
+      "b": "info",
+      "metric": "jpda_fallback",
+      "mean": 0.0,
+      "ci95": 0.0,
+      "ci95_bonferroni": 0.0,
+      "n": 100
+    },
+    {
+      "a": "hold",
+      "b": "info",
+      "metric": "trace_p",
+      "mean": -10.059784729762345,
+      "ci95": 1.4732613484311599,
+      "ci95_bonferroni": 2.109946099307144,
+      "n": 100
+    },
+    {
+      "a": "hold",
+      "b": "info",
+      "metric": "min_separation",
+      "mean": -2946.43360896304,
+      "ci95": 60.65654479027124,
+      "ci95_bonferroni": 86.86988239660725,
+      "n": 100
+    }
+  ]
+}
