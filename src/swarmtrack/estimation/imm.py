@@ -157,7 +157,7 @@ class IMMFilter:
     the F, Q passed by the Tracker: each mode uses its own model.
     """
 
-    def __init__(self, x0, P0, models, PI, base_cls, mu0, pad_var=None):
+    def __init__(self, x0, P0, models, PI, base_cls, mu0, pad_var=None, dt=None):
         n = len(x0) + (0 if pad_var is None else 1)
         x, P = np.zeros(n), np.zeros((n, n))
         x[: len(x0)], P[: len(x0), : len(x0)] = x0, P0
@@ -166,6 +166,7 @@ class IMMFilter:
         self.n, self.models, self.PI = n, models, np.asarray(PI, float)
         self.filters = [base_cls(x, P) for _ in models]
         self.mu = np.asarray(mu0, float)
+        self.dt = dt  # the step the models were built for
 
     def _combined(self):
         xs = np.array([f.x for f in self.filters])
@@ -187,8 +188,14 @@ class IMMFilter:
     def _sensor(self, sensor):
         return sensor if self.n == 6 else PaddedSensor(sensor, self.n)
 
-    def predict(self, F=None, Q=None):
-        """Mix, then predict every mode with its own model."""
+    def predict(self, F=None, Q=None, dt=None):
+        """Mix, then predict every mode with its own model (F, Q are ignored).
+
+        ponytail: models and PI are built for one step dt; another dt raises. Rebuild
+        the models per dt (and use PI^(dt/step)) if irregular scan times are needed.
+        """
+        if dt is not None and self.dt is not None and not np.isclose(dt, self.dt):
+            raise NotImplementedError(f"IMM built for dt={self.dt}, got dt={dt}")
         c = self.PI.T @ self.mu  # predicted mode probabilities
         W = self.PI * self.mu[:, None] / np.where(c > 0, c, 1.0)[None, :]  # W[i, j] = mu_i|j
         xs = np.array([f.x for f in self.filters])
@@ -242,6 +249,6 @@ def make_imm_factory(cfg, dt, base_cls):
     mu0 = np.full(M, 1.0 / M)
 
     def factory(x0, P0):
-        return IMMFilter(x0, P0, models, PI, base_cls, mu0, pad_var)
+        return IMMFilter(x0, P0, models, PI, base_cls, mu0, pad_var, dt)
 
     return factory
