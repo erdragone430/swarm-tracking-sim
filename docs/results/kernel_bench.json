@@ -1,0 +1,87 @@
+{
+  "command": "uv run python examples/bench_kernels.py",
+  "git": "87e3b3b",
+  "seed": 0,
+  "kernel": [
+    {
+      "n_tracks": 10,
+      "n_meas": 40,
+      "python_ms": 13.183748998926603,
+      "numpy_ms": 0.16094000056909863,
+      "numba_ms": 0.029887998607591726,
+      "cpp_ms": 0.021907000700593926,
+      "numpy_speedup_vs_python": 81.91716759231798,
+      "numba_speedup_vs_python": 441.1051128588401,
+      "cpp_speedup_vs_python": 601.8052940752029,
+      "cpp_speedup_vs_numpy": 7.346510038899818
+    },
+    {
+      "n_tracks": 30,
+      "n_meas": 60,
+      "python_ms": 59.14803099949495,
+      "numpy_ms": 0.4114879993721843,
+      "numba_ms": 0.09643900011724327,
+      "cpp_ms": 0.060632999520748854,
+      "numpy_speedup_vs_python": 143.74181285903433,
+      "numba_speedup_vs_python": 613.3206579038276,
+      "cpp_speedup_vs_python": 975.5089054971503,
+      "cpp_speedup_vs_numpy": 6.786535428308663
+    },
+    {
+      "n_tracks": 100,
+      "n_meas": 130,
+      "python_ms": 423.15202099962335,
+      "numpy_ms": 2.3517449990322348,
+      "numba_ms": 0.6203139982972061,
+      "cpp_ms": 0.36083400118513964,
+      "numpy_speedup_vs_python": 179.93108146238404,
+      "numba_speedup_vs_python": 682.1577816415517,
+      "cpp_speedup_vs_python": 1172.7055089315406,
+      "cpp_speedup_vs_numpy": 6.517526040528487
+    },
+    {
+      "n_tracks": 300,
+      "n_meas": 330,
+      "python_ms": 3227.334056999098,
+      "numpy_ms": 21.221422999587958,
+      "numba_ms": 4.606249000062235,
+      "cpp_ms": 2.7626620012597414,
+      "numpy_speedup_vs_python": 152.07905978132385,
+      "numba_speedup_vs_python": 700.6425525314619,
+      "cpp_speedup_vs_python": 1168.1972154130588,
+      "cpp_speedup_vs_numpy": 7.681512609907125
+    },
+    {
+      "n_tracks": 1000,
+      "n_meas": 1030,
+      "python_ms": 33966.75439199862,
+      "numpy_ms": 195.23803799893358,
+      "numba_ms": 48.873574000026565,
+      "cpp_ms": 32.647871999870404,
+      "numpy_speedup_vs_python": 173.97611008662233,
+      "numba_speedup_vs_python": 694.992234289642,
+      "cpp_speedup_vs_python": 1040.3971931810272,
+      "cpp_speedup_vs_numpy": 5.980115273660365
+    }
+  ],
+  "end_to_end": [
+    {
+      "config": "fast (T08)",
+      "ms_per_step": 137.67033836586228,
+      "identical_metrics": true,
+      "git": "87e3b3b"
+    },
+    {
+      "config": "fast + numpy kernel",
+      "ms_per_step": 79.61683270731578,
+      "identical_metrics": true,
+      "git": "87e3b3b"
+    },
+    {
+      "config": "fast + cpp kernel",
+      "ms_per_step": 70.40062680487874,
+      "identical_metrics": true,
+      "git": "87e3b3b"
+    }
+  ]
+}

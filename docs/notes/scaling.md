@@ -15,14 +15,16 @@ The tracker's inner loops grow with tracks × measurements: gating computes a Ma
 The loops stay the **default and the reference**. The fast path is equal up to rounding, *not* bitwise: `norm(axis=-1)` and a per-vector `norm` differ in the last bit. Keeping it opt-in keeps every earlier result bitwise reproducible. Parity tests check identical behaviour: the same track IDs and statuses, the same truth matches at every scan, and states equal to 1e-9 relative, on 4 scenarios × 50 seeds (`slow` marker; 5 seeds in the default suite).
 
 ## Measured
-One run per size, seed 0, 40 steps, 30 clutter points per scan, birth spread 2 km, single process (`uv run python examples/bench_scaling.py`, git 47d0ad8, `docs/results/scaling_bench.csv`). Identical metrics in every cell.
+One run per size, seed 0, 40 steps, 30 clutter points per scan, birth spread 2 km, single process (`uv run python examples/bench_scaling.py`, git c03e24f, `docs/results/scaling_bench.{csv,json}`). Identical metrics in every cell.
 
 | targets | reference [ms/step] | fast [ms/step] | speed-up |
 |---|---|---|---|
-| 10 | 26.9 | 12.5 | 2.2× |
-| 50 | 102.7 | 26.2 | 3.9× |
-| 100 | 290.5 | 49.5 | 5.9× |
-| 300 | 1955.0 | 137.6 | **14.2×** |
+| 10 | 27.0 | 10.6 | 2.6× |
+| 50 | 103.1 | 25.5 | 4.0× |
+| 100 | 282.1 | 48.3 | 5.8× |
+| 300 | 1906.7 | 136.9 | **13.9×** |
+
+An earlier run of the same script (git 47d0ad8) gave 14.2× at 300 targets; single-run timings vary by a few percent.
 
 The speed-up grows with size because the reference is quadratic in the pair loops, while the fast path does near-linear work after the KD-tree. A first version without the vectorized matching reached only 5.35× at 300 targets. The profile showed that the *evaluation* (truth-to-track matching), not the tracker, took 18 of 26 s.
 

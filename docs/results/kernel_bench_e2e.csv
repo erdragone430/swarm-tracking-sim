@@ -1,4 +1,4 @@
 config,ms_per_step,identical_metrics,git
-fast (T08),136.6098246341674,True,f0a5061
-fast + numpy kernel,78.93692573168487,True,f0a5061
-fast + cpp kernel,76.50225619514325,True,f0a5061
+fast (T08),137.67033836586228,True,87e3b3b
+fast + numpy kernel,79.61683270731578,True,87e3b3b
+fast + cpp kernel,70.40062680487874,True,87e3b3b

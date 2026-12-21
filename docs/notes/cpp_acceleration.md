@@ -23,27 +23,29 @@ Install the extension with `uv sync --group cpp` (needs a C++17 compiler and CMa
 Against the Python loop: relative and absolute tolerance 1e-12 for d² and ln|2πS|. Test cases: random problems with azimuths straddling ±π; 2-D camera-like, 3-D with no angle, 3-D with two angles; empty measurement sets. Every benchmark size is checked again before timing. In the tracker, `run_once` with either kernel (alone or with `fast=True`) gives the same track IDs, statuses and matches at every scan, and identical metrics.
 
 ## Measured
-Kernel alone: T tracks × (T + 30) measurements, 3-D, best of 20 calls (3 for Python), single thread (`uv run python examples/bench_kernels.py`, git f0a5061, `docs/results/kernel_bench.csv`):
+Kernel alone: T tracks × (T + 30) measurements, 3-D, best of 20 calls (3 for Python), single thread (`uv run python examples/bench_kernels.py`, git 87e3b3b, `docs/results/kernel_bench.{csv,json}`):
 
 | tracks | Python [ms] | NumPy [ms] | Numba [ms] | C++ [ms] | C++ vs NumPy |
 |---|---|---|---|---|---|
-| 10 | 13.2 | 0.159 | 0.029 | 0.022 | 7.3× |
-| 30 | 59.3 | 0.413 | 0.097 | 0.061 | 6.8× |
-| 100 | 435 | 2.41 | 0.618 | 0.364 | 6.6× |
-| 300 | 3218 | 20.9 | 4.58 | 2.76 | 7.6× |
-| 1000 | 34086 | 194 | 49.2 | 31.5 | 6.2× |
+| 10 | 13.2 | 0.161 | 0.030 | 0.022 | 7.3× |
+| 30 | 59.1 | 0.411 | 0.096 | 0.061 | 6.8× |
+| 100 | 423 | 2.35 | 0.620 | 0.361 | 6.5× |
+| 300 | 3227 | 21.2 | 4.61 | 2.76 | 7.7× |
+| 1000 | 33967 | 195 | 48.9 | 32.6 | 6.0× |
 
 End to end, `run_once` at 300 targets (one run, seed 0, 40 steps, clutter 30, spread 2 km; `docs/results/kernel_bench_e2e.csv`), identical metrics in all three:
 
 | configuration | ms per scan |
 |---|---|
-| fast path (T08) | 136.6 |
-| fast + NumPy batched kernel | 78.9 |
-| fast + C++ batched kernel | 76.5 |
+| fast path (T08) | 137.7 |
+| fast + NumPy batched kernel | 79.6 |
+| fast + C++ batched kernel | 70.4 |
+
+Two earlier runs of the same script gave 78.9 vs. 76.5 and 78.4 vs. 71.7 ms (NumPy vs. C++), so the C++ advantage end to end is 3–12% depending on the run.
 
 ## Reading the result honestly
 - On the kernel alone, C++ is 6–7.5× faster than NumPy and ~1.6× faster than Numba. NumPy pays for temporaries (the T × M × n residual array) and for dispatch on tiny 3 × 3 matrices.
-- **End to end, C++ gains little over NumPy: 3%** (one run each, so within timing noise). Batching is what helps, and both kernels get it: one call instead of T calls cuts the fast path from 137 to ~77 ms per scan. After that, gating costs ~3 ms (C++) or ~21 ms (NumPy) of a 77 ms scan. The rest is per-track Python work: predicting the measurement for each track, the EKF update, initiation and bookkeeping.
+- **End to end, C++ gains little over NumPy: 3–12%** across three single runs. Batching is what helps, and both kernels get it: one call instead of T calls cuts the fast path from 137 to 70–80 ms per scan. After that, gating costs ~3 ms (C++) or ~21 ms (NumPy) of a ~75 ms scan. The rest is per-track Python work: predicting the measurement for each track, the EKF update, initiation and bookkeeping.
 - The kernel computes all T × M pairs, without the KD-tree pre-gate. At 1000 tracks that is 1 M pairs in 31 ms in C++. With many more measurements, pre-gating inside the kernel would be the next step.
 - A faster tracker would therefore need the filters themselves in batched form (all tracks' predict/update as arrays), not a faster gate.
 
