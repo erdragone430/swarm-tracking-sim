@@ -1,0 +1,116 @@
+{
+  "command": "python3 examples/compare_camera.py 1000 10",
+  "git": "760b0c4",
+  "seed": 10,
+  "n_runs": 1000,
+  "config": {
+    "n_targets": 3,
+    "n_steps": 100,
+    "dt": 1.0,
+    "q": 0.5,
+    "pd": 0.9,
+    "clutter_rate": 3.0,
+    "sigma_r": 20.0,
+    "sigma_ang": 0.005,
+    "n_confirm": 3,
+    "max_miss_confirmed": 5,
+    "filter_cls": "ExtendedKalmanFilter",
+    "r_min": 500.0,
+    "birth_pos": [
+      4000,
+      3000,
+      1500
+    ],
+    "birth_vel": [
+      60,
+      40,
+      0
+    ],
+    "init": "two_point",
+    "v_max": 200.0,
+    "gnn_cost": "d2",
+    "maneuver": null,
+    "tracker_q": null,
+    "imm": null,
+    "tracker_sigma_r": null,
+    "tracker_sigma_ang": null,
+    "sensors": [
+      {
+        "kind": "camera",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "period": 1,
+        "offset": 0,
+        "sigma_r": null,
+        "sigma_ang": 0.001,
+        "pd": null,
+        "clutter_rate": null,
+        "boresight": [
+          0.628796286415433,
+          0.21708857256442288
+        ],
+        "half_fov": [
+          1.0471975511965976,
+          0.7853981633974483
+        ],
+        "max_range": 15000.0
+      },
+      {
+        "kind": "camera",
+        "position": [
+          8000.0,
+          -2000.0,
+          0.0
+        ],
+        "period": 1,
+        "offset": 0,
+        "sigma_r": null,
+        "sigma_ang": 0.001,
+        "pd": null,
+        "clutter_rate": null,
+        "boresight": [
+          1.965587446494658,
+          0.22679884805388587
+        ],
+        "half_fov": [
+          1.0471975511965976,
+          0.7853981633974483
+        ],
+        "max_range": 15000.0
+      }
+    ]
+  },
+  "summary": {
+    "ospa": {
+      "mean": 12.92358855826455,
+      "ci95": 0.13028462676802408
+    },
+    "rmse": {
+      "mean": 7.873477989736968,
+      "ci95": 0.0796913217455986
+    },
+    "id_switches": {
+      "mean": 0.011,
+      "ci95": 0.008056505053289156
+    },
+    "continuity": {
+      "mean": 0.9363364286595156,
+      "ci95": 0.0015207256927393111
+    },
+    "false_tracks": {
+      "mean": 0.05614851485148517,
+      "ci95": 0.001474664248519115
+    },
+    "confirmation_delay": {
+      "mean": 2.598333333333333,
+      "ci95": 0.03846597550136057
+    },
+    "nees": {
+      "mean": 6.134349545774983,
+      "ci95": 0.044166378070197916
+    }
+  }
+}

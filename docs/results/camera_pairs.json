@@ -1,0 +1,140 @@
+{
+  "git": "760b0c4",
+  "seed": 10,
+  "n_runs": 1000,
+  "configs": [
+    "radar",
+    "radar_cam",
+    "cams",
+    "cams_radar"
+  ],
+  "n_comparisons": 14,
+  "pairs": [
+    {
+      "a": "radar",
+      "b": "radar_cam",
+      "metric": "ospa",
+      "mean": -11.574585403137368,
+      "ci95": 0.1605816192171447,
+      "ci95_bonferroni": 0.23871984191517234,
+      "n": 1000
+    },
+    {
+      "a": "radar",
+      "b": "radar_cam",
+      "metric": "rmse",
+      "mean": -9.914729926183405,
+      "ci95": 0.1586569698983624,
+      "ci95_bonferroni": 0.23585866774491712,
+      "n": 1000
+    },
+    {
+      "a": "radar",
+      "b": "radar_cam",
+      "metric": "id_switches",
+      "mean": -0.023,
+      "ci95": 0.02706373661266011,
+      "ci95_bonferroni": 0.040232817163661436,
+      "n": 1000
+    },
+    {
+      "a": "radar",
+      "b": "radar_cam",
+      "metric": "continuity",
+      "mean": 0.025012271766475386,
+      "ci95": 0.0007616412194504705,
+      "ci95_bonferroni": 0.0011322520746128043,
+      "n": 1000
+    },
+    {
+      "a": "radar",
+      "b": "radar_cam",
+      "metric": "false_tracks",
+      "mean": -0.05719801980198021,
+      "ci95": 0.0012370178785758757,
+      "ci95_bonferroni": 0.0018389446678860413,
+      "n": 1000
+    },
+    {
+      "a": "radar",
+      "b": "radar_cam",
+      "metric": "confirmation_delay",
+      "mean": -1.025,
+      "ci95": 0.02462638406517406,
+      "ci95_bonferroni": 0.03660946090617707,
+      "n": 1000
+    },
+    {
+      "a": "radar",
+      "b": "radar_cam",
+      "metric": "nees",
+      "mean": 0.001093162445394796,
+      "ci95": 0.0585506777916957,
+      "ci95_bonferroni": 0.0870411483867233,
+      "n": 1000
+    },
+    {
+      "a": "cams",
+      "b": "cams_radar",
+      "metric": "ospa",
+      "mean": -3.4868642544552975,
+      "ci95": 0.09037089821350049,
+      "ci95_bonferroni": 0.1343449308858113,
+      "n": 1000
+    },
+    {
+      "a": "cams",
+      "b": "cams_radar",
+      "metric": "rmse",
+      "mean": -0.26647359793794023,
+      "ci95": 0.06734699669810323,
+      "ci95_bonferroni": 0.100117712622469,
+      "n": 1000
+    },
+    {
+      "a": "cams",
+      "b": "cams_radar",
+      "metric": "id_switches",
+      "mean": 0.016,
+      "ci95": 0.01032899019451749,
+      "ci95_bonferroni": 0.015355025801828029,
+      "n": 1000
+    },
+    {
+      "a": "cams",
+      "b": "cams_radar",
+      "metric": "continuity",
+      "mean": 0.027936315846061297,
+      "ci95": 0.001192927739905709,
+      "ci95_bonferroni": 0.0017734004855277377,
+      "n": 1000
+    },
+    {
+      "a": "cams",
+      "b": "cams_radar",
+      "metric": "false_tracks",
+      "mean": -0.026524752475247534,
+      "ci95": 0.0014609498680965575,
+      "ci95_bonferroni": 0.0021718408573673576,
+      "n": 1000
+    },
+    {
+      "a": "cams",
+      "b": "cams_radar",
+      "metric": "confirmation_delay",
+      "mean": -1.123,
+      "ci95": 0.029846151132910916,
+      "ci95_bonferroni": 0.044369140845381023,
+      "n": 1000
+    },
+    {
+      "a": "cams",
+      "b": "cams_radar",
+      "metric": "nees",
+      "mean": 0.09954274963936699,
+      "ci95": 0.11410484320299895,
+      "ci95_bonferroni": 0.16962769627040367,
+      "n": 1000
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "command": "python3 examples/compare_camera.py 1000 10",
+  "git": "760b0c4",
+  "seed": 10,
+  "n_runs": 1000,
+  "config": {
+    "n_targets": 3,
+    "n_steps": 100,
+    "dt": 1.0,
+    "q": 0.5,
+    "pd": 0.9,
+    "clutter_rate": 3.0,
+    "sigma_r": 20.0,
+    "sigma_ang": 0.005,
+    "n_confirm": 3,
+    "max_miss_confirmed": 5,
+    "filter_cls": "ExtendedKalmanFilter",
+    "r_min": 500.0,
+    "birth_pos": [
+      4000,
+      3000,
+      1500
+    ],
+    "birth_vel": [
+      60,
+      40,
+      0
+    ],
+    "init": "two_point",
+    "v_max": 200.0,
+    "gnn_cost": "d2",
+    "maneuver": null,
+    "tracker_q": null,
+    "imm": null,
+    "tracker_sigma_r": null,
+    "tracker_sigma_ang": null,
+    "sensors": [
+      {
+        "kind": "radar",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "period": 1,
+        "offset": 0,
+        "sigma_r": null,
+        "sigma_ang": null,
+        "pd": null,
+        "clutter_rate": null,
+        "boresight": [
+          0.0,
+          0.0
+        ],
+        "half_fov": [
+          1.0471975511965976,
+          0.7853981633974483
+        ],
+        "max_range": 15000.0
+      }
+    ]
+  },
+  "summary": {
+    "ospa": {
+      "mean": 28.148516787845985,
+      "ci95": 0.2576954705154769
+    },
+    "rmse": {
+      "mean": 27.79085357975334,
+      "ci95": 0.18168795194905493
+    },
+    "id_switches": {
+      "mean": 0.069,
+      "ci95": 0.026326778033812677
+    },
+    "continuity": {
+      "mean": 0.9414797282324544,
+      "ci95": 0.0011285541818687845
+    },
+    "false_tracks": {
+      "mean": 0.11312871287128715,
+      "ci95": 0.0012876725462866695
+    },
+    "confirmation_delay": {
+      "mean": 2.379,
+      "ci95": 0.02726814049189797
+    },
+    "nees": {
+      "mean": 6.158399868509265,
+      "ci95": 0.07093488108029665
+    }
+  }
+}
