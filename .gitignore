@@ -30,3 +30,7 @@ cpp/build/
 .vscode/
 .idea/
 .DS_Store
+
+# Local working files (never commit)
+TODO.md
+REPORT.md
