@@ -42,6 +42,22 @@ Paired differences:
 - On non-maneuvering targets, IMM A3 − CV(0.5): **OSPA +1.32 ± 0.07 (+4.7%), RMSE +2.25 ± 0.10 (+8.2%)**. This is the price of the IMM: its turn modes have q_ct = 20, and some probability always leaks to them. Its NEES of 3.6 says it is underconfident on straight flight.
 - A larger bank (7 vs. 3 models) helps a little on maneuvering targets (−0.28 ± 0.06 OSPA) and hurts on straight flight (+1.20 ± 0.04). Each extra mode adds probability mass on wrong models.
 
+## Re-tuned on a mixed scenario (T07b)
+Is the straight-flight cost above real, or an artifact of tuning on maneuvering targets only? I re-tuned variant A3 and the CV q on a **mixed** scenario, where each target maneuvers with probability 0.5 (`configs/mixed.toml`; tuning seed 1001, `docs/results/tuning_imm_mixed.csv`). The result: p_stay 0.98, q_cv 0.5, q_ct 20 (an edge check up to p_stay 0.995 found nothing better), and CV q = 50. Evaluated on fresh seed 13, 1000 paired runs, Bonferroni over 24 per scenario (`docs/results/immmix_*`):
+
+| scenario | CV, q = truth | CV, mixed-tuned | IMM, T04b tuning | IMM, mixed tuning |
+|---|---|---|---|---|
+| straight, OSPA / RMSE [m] | 28.08 / 27.74 | 33.66 / 36.47 | 29.43 / 30.00 | **28.60 / 28.67** |
+| maneuvering, OSPA [m] (ID switches) | 42.28 (7.10) | 34.96 (0.66) | **31.86 (0.21)** | 32.18 (0.44) |
+| mixed, OSPA [m] | 34.91 | 34.08 | 30.55 | **30.32** |
+
+- **Mostly an artifact, but a real cost remains.** Against CV on straight flight, the mixed-tuned IMM costs +0.53 ± 0.05 m OSPA (+1.9%) and +0.93 ± 0.07 m RMSE (+3.3%), down from +4.7% / +8.2%. Paired directly, it is better than the T04b IMM there: −0.83 ± 0.04 OSPA, −1.33 ± 0.05 RMSE. The remaining cost is the price of always keeping some probability on the turn modes.
+- **The maneuvering gain shrinks a little but stays.** Against tuned CV: −2.78 ± 0.15 m OSPA, −0.23 ± 0.07 ID switches. Against the T04b IMM: +0.32 ± 0.04 m OSPA and +0.22 ± 0.03 ID switches. The higher p_stay (0.98) makes mode switches slower.
+- **On the mixed scenario itself** the mixed tuning wins, as it should: −0.22 ± 0.05 OSPA against the T04b IMM, −3.76 against mixed-tuned CV.
+- **What the tuner did:** it raised p_stay (0.95 → 0.98) and q_cv (0.1 → 0.5). Probability now leaks to the turn modes less often, and the CV mode itself absorbs small accelerations.
+
+Practical rule: tune on the traffic mix you expect. A maneuver-only objective overstates what the IMM costs on straight flight.
+
 ## Variant B: the turn rate in the state
 Variant B replaces the two fixed-rate turns with **one** turn model whose rate ω is estimated: state $[p, v, \omega]$, ω a random walk with std σ_ω per √s, prediction via `ct7_f` (see `ct_model.md`). The prediction is linearized (EKF modes) or unscented (UKF modes). To mix a 6-D CV mode with a 7-D CT mode, the CV mode is padded to 7-D. Its ω is reset each step to 0 ± `omega0_std` (`Q[6,6] = omega0_std²`), so after mixing the CT mode gets back a sensible, uncertain ω. The radar does not see ω, so its Jacobian gets a zero column (`PaddedSensor`).
 

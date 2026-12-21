@@ -70,7 +70,7 @@ Details: [docs/notes/track_management.md](docs/notes/track_management.md). Figur
 | IMM A: CV + turns at ±0.1 rad/s | **31.6** | **33.7** | 0.25 |
 
 - IMM A − tuned CV: OSPA −2.63 ± 0.11 m (seed 6).
-- The price on straight flight: IMM A − CV is +1.32 ± 0.07 m OSPA (+4.7%) and +2.25 m RMSE (+8.2%).
+- The price on straight flight: IMM A − CV is +1.32 ± 0.07 m OSPA (+4.7%) and +2.25 m RMSE (+8.2%). That is mostly a tuning artifact. Re-tuned on a mix of straight and maneuvering targets, the cost drops to +0.53 ± 0.05 m OSPA (+1.9%) and +0.93 ± 0.07 m RMSE (+3.3%), while the gain over tuned CV on maneuvering targets stays at −2.78 ± 0.15 m (seed 13).
 - IMM B estimates the turn rate in the state (7-D, nonlinear prediction). It is **not** better than A: B − A is −0.04 ± 0.06 m OSPA on maneuvering targets and +0.12 ± 0.02 m on straight flight (seed 7). With the large process noise the tuner prefers for the turn mode, the exact rate stops mattering. B is ahead only at low process noise, where both are worse overall.
 
 Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Commands: `examples/tune_imm.py`, `examples/compare_imm.py`, `examples/compare_imm_b.py`.
@@ -99,7 +99,7 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 - Triangulation needs the two cameras to take frames at the same time.
 - Clutter is uniform in range/azimuth/elevation, so it is denser near the radar.
 - Maneuvers are coordinated turns and along-track accelerations in the horizontal plane; there is no climb or dive.
-- The IMM was tuned for maneuvering targets only, so it costs some accuracy on straight flight.
+- The IMM still costs ~2% OSPA on straight flight, even when tuned on a mixed scenario.
 
 ## License
 
