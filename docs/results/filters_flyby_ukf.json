@@ -1,0 +1,108 @@
+{
+  "command": "python3 examples/compare_filters.py 1000 3",
+  "git": "59f65d0",
+  "seed": 3,
+  "n_runs": 1000,
+  "config": {
+    "n_targets": 3,
+    "n_steps": 100,
+    "dt": 1.0,
+    "q": 0.5,
+    "pd": 0.9,
+    "clutter_rate": 3.0,
+    "sigma_r": 20.0,
+    "sigma_ang": 0.005,
+    "n_confirm": 3,
+    "max_miss_confirmed": 5,
+    "filter_cls": "UnscentedKalmanFilter",
+    "r_min": 500.0,
+    "birth_pos": [
+      3000,
+      2000,
+      500
+    ],
+    "birth_vel": [
+      -60,
+      -40,
+      0
+    ],
+    "init": "two_point",
+    "v_max": 200.0,
+    "gnn_cost": "d2"
+  },
+  "summary": {
+    "ospa": {
+      "mean": 20.260460441984634,
+      "ci95": 0.1401541366626929
+    },
+    "rmse": {
+      "mean": 16.070192904963065,
+      "ci95": 0.12086435966821378
+    },
+    "id_switches": {
+      "mean": 0.109,
+      "ci95": 0.025045263336918932
+    },
+    "continuity": {
+      "mean": 0.9429514810649011,
+      "ci95": 0.0011702423246940476
+    },
+    "false_tracks": {
+      "mean": 0.11255445544554459,
+      "ci95": 0.0011235231711185939
+    },
+    "confirmation_delay": {
+      "mean": 2.393333333333333,
+      "ci95": 0.02856427960198351
+    },
+    "nees": {
+      "mean": 6.090241756979317,
+      "ci95": 0.0472065714545974
+    }
+  },
+  "paired_diff_ukf_minus_ekf": {
+    "ospa": {
+      "mean": -0.004765447879937165,
+      "ci95": 0.006991731519586718,
+      "ci95_bonferroni": 0.010837448916625062,
+      "n": 1000
+    },
+    "rmse": {
+      "mean": 0.0008212265243583996,
+      "ci95": 0.005471708497795702,
+      "ci95_bonferroni": 0.008481355607749274,
+      "n": 1000
+    },
+    "id_switches": {
+      "mean": -0.003,
+      "ci95": 0.00438093805231462,
+      "ci95_bonferroni": 0.006790620065409065,
+      "n": 1000
+    },
+    "continuity": {
+      "mean": 0.0,
+      "ci95": 0.0,
+      "ci95_bonferroni": 0.0,
+      "n": 1000
+    },
+    "false_tracks": {
+      "mean": -0.00013861386138613866,
+      "ci95": 0.00024697135263058317,
+      "ci95_bonferroni": 0.00038281495942824045,
+      "n": 1000
+    },
+    "confirmation_delay": {
+      "mean": 0.0,
+      "ci95": 0.0,
+      "ci95_bonferroni": 0.0,
+      "n": 1000
+    },
+    "nees": {
+      "mean": -0.09366106839128248,
+      "ci95": 0.1144659846678934,
+      "ci95_bonferroni": 0.17742661571804882,
+      "n": 1000
+    }
+  },
+  "n_comparisons": 21
+}

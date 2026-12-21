@@ -1,0 +1,72 @@
+{
+  "command": "python3 examples/confirm_ukf_id_switches.py 1000 4",
+  "git": "59f65d0",
+  "seed": 4,
+  "n_runs": 1000,
+  "config": {
+    "n_targets": 3,
+    "n_steps": 100,
+    "dt": 1.0,
+    "q": 0.5,
+    "pd": 0.9,
+    "clutter_rate": 3.0,
+    "sigma_r": 20.0,
+    "sigma_ang": 0.05,
+    "n_confirm": 3,
+    "max_miss_confirmed": 5,
+    "filter_cls": "UnscentedKalmanFilter",
+    "r_min": 500.0,
+    "birth_pos": [
+      4000,
+      3000,
+      1500
+    ],
+    "birth_vel": [
+      60,
+      40,
+      0
+    ],
+    "init": "single",
+    "v_max": 200.0,
+    "gnn_cost": "d2"
+  },
+  "summary": {
+    "ospa": {
+      "mean": 75.1507893287185,
+      "ci95": 0.7871506892969112
+    },
+    "rmse": {
+      "mean": 70.85939053276489,
+      "ci95": 0.5148191837783136
+    },
+    "id_switches": {
+      "mean": 0.191,
+      "ci95": 0.030285504819999323
+    },
+    "continuity": {
+      "mean": 0.13406136765052906,
+      "ci95": 0.005209934065809041
+    },
+    "false_tracks": {
+      "mean": 1.3339900990099012,
+      "ci95": 0.020077188505852963
+    },
+    "confirmation_delay": {
+      "mean": 9.478413654618475,
+      "ci95": 0.4357998589577301
+    },
+    "nees": {
+      "mean": 33.890822017437905,
+      "ci95": 2.248789586841914
+    }
+  },
+  "confirmatory_test": {
+    "metric": "id_switches",
+    "mean": -0.073,
+    "ci95": 0.026864076239323628,
+    "ci95_bonferroni": 0.03072102742724858,
+    "n": 1000,
+    "verdict": "CONFIRMED",
+    "hypothesis": "UKF - EKF id_switches < 0"
+  }
+}
