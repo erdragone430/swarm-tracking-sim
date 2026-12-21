@@ -78,13 +78,16 @@ def paired_study(cases, n_runs, seed, out_prefix, labels=("a", "b"), n_jobs=-1):
     return out
 
 
-def multi_study(configs, pairs, n_runs, seed, out_prefix, n_jobs=-1, metrics=None):
+def multi_study(
+    configs, pairs, n_runs, seed, out_prefix, n_jobs=-1, metrics=None, n_comparisons=None
+):
     """Run each named config once on the same seeds, then compare the listed pairs.
 
     configs: {name: cfg}; pairs: [(a, b), ...] reported as b - a. Every config's runs are
     saved to ``<out_prefix>_<name>.{csv,json}``; the paired differences (plain and
     Bonferroni over len(pairs) x number of metrics) go to ``<out_prefix>_pairs.json``.
-    ``metrics`` limits what is printed (all are saved). Returns {(a, b): diff}.
+    ``metrics`` limits what is printed (all are saved). ``n_comparisons`` overrides the
+    Bonferroni count, e.g. when several studies form one family. Returns {(a, b): diff}.
     """
     import json
 
@@ -95,7 +98,8 @@ def multi_study(configs, pairs, n_runs, seed, out_prefix, n_jobs=-1, metrics=Non
         runs[name] = run_many(cfg, n_runs, seed, n_jobs)
         save_results(f"{out_prefix}_{name}", runs[name], cfg, seed)
     n_metrics = len(next(iter(runs.values()))[0])
-    z = bonferroni_z(len(pairs) * n_metrics)
+    n_cmp = n_comparisons or len(pairs) * n_metrics
+    z = bonferroni_z(n_cmp)
     out, table = {}, []
     for a, b in pairs:
         diff = paired_diff(runs[a], runs[b])
@@ -124,11 +128,11 @@ def multi_study(configs, pairs, n_runs, seed, out_prefix, n_jobs=-1, metrics=Non
         "seed": seed,
         "n_runs": n_runs,
         "configs": list(configs),
-        "n_comparisons": len(pairs) * n_metrics,
+        "n_comparisons": n_cmp,
         "pairs": table,
     }
     with open(f"{out_prefix}_pairs.json", "w") as f:
         json.dump(meta, f, indent=2)
-    print(f"* = Bonferroni-corrected 95% CI excludes 0 ({len(pairs) * n_metrics} comparisons).")
+    print(f"* = Bonferroni-corrected 95% CI excludes 0 ({n_cmp} comparisons).")
     print("RMSE counts only truth-track pairs matched within 100 m.")
     return out

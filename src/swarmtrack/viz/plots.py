@@ -12,6 +12,9 @@ TEXT, TEXT_2, GRID = "#191919", "#666666", "#e5e5e5"
 SEQ = ["#cce3fd", "#9dc8f7", "#6aabf1", "#338ced", "#2370cd", "#1757ac", "#0e3d7e"]
 # Ordinal steps for ordered series (lightest still clears 2:1 on white).
 ORDINAL = ["#84b9f3", "#338ced", "#1b64be", "#0e3d7e"]
+# Categorical slots for identities (methods, sensors), in this fixed order; the first
+# three are the validated default slots (blue, orange, aqua) on white.
+CATEGORICAL = ["#257de0", "#f47230", "#00b894"]
 
 
 def _style(ax):
@@ -70,20 +73,25 @@ def heatmap(rows, x, y, metric, title=None, fmt="{:.2f}", ax=None):
     return ax
 
 
-def lines(rows, x, series, metric, title=None, ylabel=None, ax=None):
+def lines(rows, x, series, metric, title=None, ylabel=None, ax=None, colors=None):
     """``metric`` vs. ``x``, one line per value of the ordered ``series`` field, with
-    95% CI error bars, a legend and a direct label at each line end."""
+    95% CI error bars, a legend and a direct label at each line end.
+
+    colors: {series value: color} for categorical series (the color follows the entity);
+    default: the ordinal ramp for ordered series.
+    """
     sel = _select(rows, metric)
     levels = sorted({r[series] for r in sel})
     if len(levels) > len(ORDINAL):
         raise ValueError(f"at most {len(ORDINAL)} series; facet or fold the rest")
+    palette = [colors[v] for v in levels] if colors else ORDINAL
     if ax is None:
         _, ax = plt.subplots(figsize=(6.5, 3.6))
     ax.grid(axis="y", color=GRID, linewidth=0.8)
     ax.set_axisbelow(True)
     x_vals = sorted({r[x] for r in sel})
     dodge = 0.012 * (x_vals[-1] - x_vals[0] or 1)  # keep error bars of series apart
-    for idx, (level, color) in enumerate(zip(levels, ORDINAL, strict=False)):
+    for idx, (level, color) in enumerate(zip(levels, palette, strict=False)):
         pts = sorted((r[x], r["mean"], r["ci"]) for r in sel if r[series] == level)
         xs, ms, cs = map(np.array, zip(*pts, strict=True))
         xs = xs + (idx - (len(levels) - 1) / 2) * dodge
