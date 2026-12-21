@@ -10,10 +10,10 @@ def ospa(X, Y, c=100.0, p=1):
     if m == 0 or n == 0:
         return c
     if m > n:
-        X, Y, m, n = Y, X, n, m          
+        X, Y, m, n = Y, X, n, m
 
     D = np.linalg.norm(X[:, None, :] - Y[None, :, :], axis=2)
     D = np.minimum(D, c) ** p
     rows, cols = linear_sum_assignment(D)
-    total = D[rows, cols].sum() + c**p * (n-m)
+    total = D[rows, cols].sum() + c**p * (n - m)
     return (total / n) ** (1 / p)

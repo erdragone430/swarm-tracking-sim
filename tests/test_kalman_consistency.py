@@ -26,8 +26,8 @@ def run_monte_carlo(q_filter, seed=0):
             kf.predict(F, Q_f)
             z = sensor.measure(truth[k], rng)
             y, S = kf.update(z, sensor.H, sensor.R)
-            nees_all.append(nees(truth[k],kf.x,kf.P))
-            nis_all.append(nis(y,S))
+            nees_all.append(nees(truth[k], kf.x, kf.P))
+            nis_all.append(nis(y, S))
     return np.mean(nees_all), np.mean(nis_all)
 
 

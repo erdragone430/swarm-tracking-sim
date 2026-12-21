@@ -1,13 +1,10 @@
-import numpy as np
-
-
 class Track:
     def __init__(self, track_id, kf):
         self.id = track_id
-        self.kf = kf          
-        self.status = "tentative"     
-        self.hits = 1                 
-        self.misses = 0         
+        self.kf = kf
+        self.status = "tentative"
+        self.hits = 1
+        self.misses = 0
 
     def register_hit(self, n_confirm):
         self.hits += 1

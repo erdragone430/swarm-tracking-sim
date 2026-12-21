@@ -1,11 +1,11 @@
 import numpy as np
 
+
 class KalmanFilter:
     def __init__(self, x0, P0):
         self.x = x0.copy()
         self.P = P0.copy()
-    
-    
+
     def predict(self, F, Q):
         self.x = F @ self.x
         self.P = F @ self.P @ F.T + Q

@@ -17,10 +17,9 @@ def generate_scan(sensor, targets, k, pd, clutter_rate, bounds, rng):
     n_false = rng.poisson(clutter_rate)
     r_min, r_max, el_min, el_max = bounds
     for _ in range(n_false):
-        z = np.array([rng.uniform(r_min, r_max),
-                      rng.uniform(-np.pi, np.pi),
-                      rng.uniform(el_min, el_max)
-                      ])
+        z = np.array(
+            [rng.uniform(r_min, r_max), rng.uniform(-np.pi, np.pi), rng.uniform(el_min, el_max)]
+        )
         Z.append(z)
         origin.append(-1)
 

@@ -1,6 +1,7 @@
 import numpy as np
 
-from swarmtrack.metrics.matching import match_truth_to_tracks 
+from swarmtrack.metrics.matching import match_truth_to_tracks
+
 
 def test_matching_basic():
     truth = {0: np.array([0.0, 0, 0]), 1: np.array([1000.0, 0, 0])}

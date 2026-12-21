@@ -4,6 +4,7 @@ If a task changes these numbers on purpose, update them here and explain
 why in REPORT.md. The tolerance (rel 1e-6) allows only floating-point
 differences across platforms/BLAS builds; any logic change trips it.
 """
+
 import pytest
 
 from swarmtrack.experiments.runner import Config, run_many, summarize

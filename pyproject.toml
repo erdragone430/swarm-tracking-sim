@@ -40,3 +40,4 @@ target-version = "py312"
 
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "NPY"]
+ignore = ["E741"]  # `I` is the identity matrix in filter code

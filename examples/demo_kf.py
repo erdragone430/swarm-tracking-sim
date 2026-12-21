@@ -1,6 +1,7 @@
 import numpy as np
-from swarmtrack.estimation.models import cv_F, cv_Q
+
 from swarmtrack.estimation.kalman import KalmanFilter
+from swarmtrack.estimation.models import cv_F, cv_Q
 from swarmtrack.sensing.position_sensor import PositionSensor
 from swarmtrack.world.targets import simulate_cv_target
 
@@ -27,7 +28,11 @@ for k in range(1, n + 1):
         err_kf.append(np.linalg.norm(kf.x[:3] - truth[k, :3]))
         err_vel.append(np.linalg.norm(kf.x[3:] - truth[k, 3:]))
 
-rms = lambda e: np.sqrt(np.mean(np.square(e)))
+
+def rms(e):
+    return np.sqrt(np.mean(np.square(e)))
+
+
 print(f"RMSE posizione, misura grezza : {rms(err_meas):6.2f} m")
 print(f"RMSE posizione, Kalman Filter : {rms(err_kf):6.2f} m")
 print(f"RMSE velocità,  Kalman Filter : {rms(err_vel):6.2f} m/s")

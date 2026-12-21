@@ -46,6 +46,7 @@ class UnscentedKalmanFilter(KalmanFilter):
         S = (dz.T * self.Wc) @ dz + sensor.R
         return z_pred, S
 
+
 def sigma_points(x, P, lam=0.0):
     n = len(x)
     L = np.linalg.cholesky((n + lam) * P)
@@ -56,6 +57,7 @@ def sigma_points(x, P, lam=0.0):
         points[n + i + 1] = x - L[:, i]
     return points
 
+
 def ut_weights(n, alpha=1.0, beta=2.0, kappa=0.0):
     lam = alpha**2 * (n + kappa) - n
     w = 1.0 / (2 * (n + lam))
@@ -64,5 +66,3 @@ def ut_weights(n, alpha=1.0, beta=2.0, kappa=0.0):
     Wm[0] = lam / (n + lam)
     Wc[0] = Wm[0] + (1 - alpha**2 + beta)
     return lam, Wm, Wc
-
-

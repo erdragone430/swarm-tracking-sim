@@ -1,6 +1,9 @@
 from dataclasses import dataclass
+
 import numpy as np
+
 from swarmtrack.estimation.models import cv_F
+
 
 @dataclass
 class TargetTruth:
@@ -15,11 +18,12 @@ class TargetTruth:
             return self.states[i]
         return None
 
+
 def simulate_cv_target(x0, dt, n_steps, q, rng):
-    """ Real trajectory of target with constant velocity
-        and random acceleration 
-        
-        Return array (n_steps + 1, 6): state ad each moment
+    """Real trajectory of target with constant velocity
+    and random acceleration
+
+    Return array (n_steps + 1, 6): state ad each moment
     """
     F = cv_F(dt)
     states = np.empty((n_steps + 1, 6))
@@ -30,10 +34,13 @@ def simulate_cv_target(x0, dt, n_steps, q, rng):
         states[k + 1] = F @ states[k] + noise
     return states
 
-def simulate_scenario(n_targets, n_steps, dt, q, rng, birth_pos=(4000, 3000, 1500), birth_vel=(60, 40, 0)):
+
+def simulate_scenario(
+    n_targets, n_steps, dt, q, rng, birth_pos=(4000, 3000, 1500), birth_vel=(60, 40, 0)
+):
     targets = []
     for i in range(n_targets):
-        birth = rng.integers(0,n_steps // 2) 
+        birth = rng.integers(0, n_steps // 2)
         life = rng.integers(20, n_steps - birth + 1)
         pos = rng.normal(birth_pos, 300)
         vel = rng.normal(birth_vel, 10)
@@ -41,4 +48,3 @@ def simulate_scenario(n_targets, n_steps, dt, q, rng, birth_pos=(4000, 3000, 150
         states = simulate_cv_target(x0, dt, life, q, rng)
         targets.append(TargetTruth(i, birth, states))
     return targets
-

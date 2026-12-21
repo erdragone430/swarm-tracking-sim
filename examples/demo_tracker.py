@@ -1,16 +1,16 @@
+import matplotlib.pyplot as plt
 import numpy as np
 from scipy.stats import chi2
-import matplotlib.pyplot as plt
 
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
 from swarmtrack.estimation.models import cv_F, cv_Q
+from swarmtrack.metrics.matching import match_truth_to_tracks
+from swarmtrack.metrics.ospa import ospa
+from swarmtrack.metrics.tracking_metrics import continuity, id_switches, rmse
 from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import generate_scan
 from swarmtrack.tracking.tracker import Tracker
 from swarmtrack.world.targets import simulate_scenario
-from swarmtrack.metrics.ospa import ospa
-from swarmtrack.metrics.matching import match_truth_to_tracks
-from swarmtrack.metrics.tracking_metrics import continuity, id_switches, rmse
 
 N_STEPS, DT, Q = 100, 1.0, 0.5
 rng = np.random.default_rng(0)
@@ -22,8 +22,12 @@ targets = simulate_scenario(3, N_STEPS, DT, Q, rng)
 # Tracker: EKF per track, gating at 99%, GNN association
 P0 = np.diag([50.0**2] * 3 + [100.0**2] * 3)
 tracker = Tracker(
-    sensor, cv_F(DT), cv_Q(DT, Q), ExtendedKalmanFilter,
-    gamma=chi2.ppf(0.99, 3), P0=P0,
+    sensor,
+    cv_F(DT),
+    cv_Q(DT, Q),
+    ExtendedKalmanFilter,
+    gamma=chi2.ppf(0.99, 3),
+    P0=P0,
 )
 
 ospa_values = []
@@ -31,8 +35,13 @@ alive_hist, match_hist, errors = [], [], []
 for k in range(N_STEPS + 1):
     # One radar scan: detections (with misses) plus clutter
     Z, _ = generate_scan(
-        sensor, targets, k, pd=0.9, clutter_rate=3.0,
-        bounds=(500.0, 8000.0, 0.0, 1.0), rng=rng,
+        sensor,
+        targets,
+        k,
+        pd=0.9,
+        clutter_rate=3.0,
+        bounds=(500.0, 8000.0, 0.0, 1.0),
+        rng=rng,
     )
     tracker.step(Z)
 
