@@ -9,17 +9,20 @@ from swarmtrack.experiments.compare import bonferroni_z, paired_diff
 from swarmtrack.experiments.runner import mean_ci, run_many
 
 
-def sweep(base_cfg, grid, n_runs, seed=0, n_jobs=-3):
+def sweep(base_cfg, grid, n_runs, seed=0, n_jobs=-3, build=None):
     """Run every combination of ``grid`` ({field: [values]}) on the same seeds.
 
     Every cell uses runs ``SeedSequence(seed).spawn(n_runs)``, so any two cells can be
-    compared with paired differences. Returns a list of ``(params, runs)``.
+    compared with paired differences. ``build(base_cfg, **params) -> Config`` turns a
+    cell into a config (default: ``dataclasses.replace``, so keys are Config fields).
+    Returns a list of ``(params, runs)``.
     """
+    build = build or replace
     keys = list(grid)
     cells = []
     for values in itertools.product(*grid.values()):
         params = dict(zip(keys, values, strict=True))
-        cells.append((params, run_many(replace(base_cfg, **params), n_runs, seed, n_jobs)))
+        cells.append((params, run_many(build(base_cfg, **params), n_runs, seed, n_jobs)))
     return cells
 
 
