@@ -5,6 +5,7 @@ import tomllib
 from pathlib import Path
 
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
+from swarmtrack.estimation.imm import ImmConfig
 from swarmtrack.estimation.ukf import UnscentedKalmanFilter
 from swarmtrack.experiments.runner import Config
 from swarmtrack.world.targets import ManeuverConfig
@@ -26,6 +27,10 @@ def config_from_dict(values):
             if value not in by_name:
                 raise ValueError(f"unknown filter {value!r}; expected one of {sorted(by_name)}")
             value = by_name[value]
+        elif key == "imm" and isinstance(value, dict):
+            value = ImmConfig(
+                **{k: tuple(v) if isinstance(v, list) else v for k, v in value.items()}
+            )
         elif key == "maneuver" and isinstance(value, dict):
             value = ManeuverConfig(
                 **{k: tuple(v) if isinstance(v, list) else v for k, v in value.items()}

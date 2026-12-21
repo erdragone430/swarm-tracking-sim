@@ -20,7 +20,8 @@ class Tracker:
         initiator=None,
         gnn_cost="d2",
     ):
-        """initiator: None starts a track from every unassociated measurement at its
+        """filter_cls: a class or any callable (x0, P0) -> filter, e.g. an IMM factory.
+        initiator: None starts a track from every unassociated measurement at its
         position with zero velocity and covariance P0 (single-point init); otherwise an
         object whose ``step(Z_free)`` returns new (x0, P0) pairs, e.g. TwoPointInitiator.
         gnn_cost: "d2" assigns on the squared Mahalanobis distance; "nll" on the Gaussian

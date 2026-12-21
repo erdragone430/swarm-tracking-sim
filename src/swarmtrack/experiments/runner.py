@@ -6,6 +6,7 @@ from scipy.stats import chi2
 
 from swarmtrack.core.rng import named_stream
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
+from swarmtrack.estimation.imm import ImmConfig, make_imm_factory
 from swarmtrack.estimation.models import cv_F, cv_Q
 from swarmtrack.metrics.consistency import nees
 from swarmtrack.metrics.matching import match_truth_to_tracks
@@ -45,6 +46,7 @@ class Config:
     gnn_cost: str = "d2"  # "d2" (Mahalanobis) or "nll" (d2 + ln|2 pi S|)
     maneuver: ManeuverConfig | None = None  # None = nearly-constant-velocity targets
     tracker_q: float | None = None  # process noise assumed by the tracker; None = truth q
+    imm: ImmConfig | None = None  # IMM over filter_cls mode filters; None = single filter
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -130,7 +132,7 @@ def simulate(cfg, seed, record=False):
         sensor,
         cv_F(cfg.dt),
         cv_Q(cfg.dt, _tracker_q(cfg)),
-        cfg.filter_cls,
+        make_imm_factory(cfg.imm, cfg.dt, cfg.filter_cls) if cfg.imm else cfg.filter_cls,
         gamma=chi2.ppf(0.99, 3),
         P0=P0,
         n_confirm=cfg.n_confirm,
