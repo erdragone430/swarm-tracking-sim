@@ -2,7 +2,7 @@ import numpy as np
 
 
 def cv_F(dt: float) -> np.ndarray:
-    """Transition matrix model with constant velocity
+    """Transition matrix of the constant-velocity model.
 
     State: [px, py, pz, vx, vy, vz]
     """

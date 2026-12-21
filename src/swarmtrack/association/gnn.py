@@ -3,7 +3,7 @@ from scipy.optimize import linear_sum_assignment
 
 
 def associate(d2, mask, big=1e6):
-    """d2, mask: matrix (T, M). Return (couple, free_trace, free_measure)."""
+    """d2, mask: arrays (T, M). Returns (pairs, free_tracks, free_measurements)."""
     T, M = d2.shape
     cost = np.where(mask, d2, big)
     rows, cols = linear_sum_assignment(cost)

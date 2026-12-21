@@ -12,7 +12,7 @@ class TargetTruth:
     states: np.ndarray
 
     def state_at(self, k):
-        """State at step k or None is target does not exists."""
+        """State at step k, or None if the target does not exist at k."""
         i = k - self.birth_step
         if 0 <= i < len(self.states):
             return self.states[i]
@@ -20,10 +20,9 @@ class TargetTruth:
 
 
 def simulate_cv_target(x0, dt, n_steps, q, rng):
-    """Real trajectory of target with constant velocity
-    and random acceleration
+    """True trajectory of a nearly-constant-velocity target (random white acceleration).
 
-    Return array (n_steps + 1, 6): state ad each moment
+    Returns an array (n_steps + 1, 6): the state at each step.
     """
     F = cv_F(dt)
     states = np.empty((n_steps + 1, 6))

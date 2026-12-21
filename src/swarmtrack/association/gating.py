@@ -10,6 +10,6 @@ def mahalanobis_sq(z, z_pred, S):
 
 
 def gate(Z, z_pred, S, gamma):
-    """For each measure in Z (m, 3): d^2 mask correctenees"""
+    """Squared Mahalanobis distance of each measurement in Z (m, 3) and the gate mask d2 < gamma."""
     d2 = np.array([mahalanobis_sq(z, z_pred, S) for z in Z])
     return d2, d2 < gamma

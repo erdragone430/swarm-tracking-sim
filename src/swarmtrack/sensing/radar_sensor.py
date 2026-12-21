@@ -9,7 +9,7 @@ class RadarSensor:
         self.R = np.diag([sigma_r**2, sigma_az**2, sigma_el**2])
 
     def h(self, state):
-        """Measure w/o noise: [distance, azimut, elevation]."""
+        """Noise-free measurement [range, azimuth, elevation]."""
         d = state[:3] - self.position
         r = np.sqrt(d[0] ** 2 + d[1] ** 2 + d[2] ** 2)
         az = np.arctan2(d[1], d[0])

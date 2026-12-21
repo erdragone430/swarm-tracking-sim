@@ -2,9 +2,11 @@ import numpy as np
 
 
 def generate_scan(sensor, targets, k, pd, clutter_rate, bounds, rng):
-    """Measure of a scan at step k
-    bounds = (r_min, r_max, el_min, el_max): view for false allarm.
-    Return (Z, origin): Z dim (m, 3), origin dim (m,).
+    """Measurements of one scan at step k (detections with probability pd, plus clutter).
+
+    bounds = (r_min, r_max, el_min, el_max): region where false alarms are drawn.
+    Returns (Z, origin): Z of shape (m, 3), origin of shape (m,) with the target id,
+    or -1 for clutter.
     """
     Z, origin = [], []
 
