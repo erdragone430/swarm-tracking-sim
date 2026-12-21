@@ -196,5 +196,12 @@ class Tracker:
         self.tracks.append(track)
         self.next_id += 1
 
+    def import_track(self, x, P):
+        """Add a confirmed track received from another node (decentralized tracking)."""
+        self._add_track(x, P, hits=self.n_confirm)
+        track = self.tracks[-1]
+        track.status, track.imported = "confirmed", True
+        return track
+
     def confirmed(self):
         return [t for t in self.tracks if t.status == "confirmed"]

@@ -25,6 +25,7 @@ from swarmtrack.sensing.platform import Platform, SteerableSensor
 from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import Scan, generate_scan
 from swarmtrack.swarm.comm import comm_graph, neighbours
+from swarmtrack.swarm.fusion import GlobalIds, fuse_into
 from swarmtrack.tracking.initiation import TriangulationInitiator, TwoPointInitiator
 from swarmtrack.tracking.tracker import Tracker
 from swarmtrack.world.targets import ManeuverConfig, simulate_scenario
@@ -104,11 +105,22 @@ class DecentralizedConfig:
 
     Every step, nodes within ``comm_range`` [m] whose link survives a Bernoulli
     ``dropout`` exchange their confirmed tracks (x, P) with direct neighbours (no
-    relaying). Each node is scored on its own track picture; metrics are node averages.
+    relaying). Each node fuses what it receives into its own tracker: associated tracks
+    get the fused estimate, unknown ones are imported. Each node is scored on its own
+    track picture; metrics are node averages.
     """
 
     comm_range: float = float("inf")
     dropout: float = 0.0
+    # "ci" (covariance intersection), "naive" (independent information sum; double
+    # counts, for comparison) or "none" (exchange only, no fusion)
+    fusion: str = "ci"
+    ci_criterion: str = "det"  # CI weight minimizes det(P) or trace(P)
+    max_stale: int = 10  # steps an imported track survives without a hit or fusion
+    # a node shares only tracks its own sensors hit within the last share_window steps:
+    # imported tracks are never forwarded, and two nodes cannot keep a dead track alive
+    # by re-importing each other's copy
+    share_window: int = 3
 
 
 @dataclass
@@ -388,6 +400,9 @@ def simulate(cfg, seed, record=False):
     owner = {id(r): node for node in nodes for r in node.radars}
     tracker_of = {pc.id: owner[id(r)].tracker for pc, _, _, rs in platforms for r in rs[:1]}
     comm_rng = named_stream(ss, "comm") if cfg.decentralized is not None else None
+    global_ids = GlobalIds()
+    if cfg.decentralized is not None and cfg.imm is not None:
+        raise ValueError("decentralized fusion writes x, P into filters; not with the IMM")
 
     planner_rng = named_stream(ss, "planner")
     goals = {pc.id: np.asarray(pc.position, float) for pc, _, _, _ in platforms}
@@ -425,8 +440,13 @@ def simulate(cfg, seed, record=False):
             positions = [plat.position for _, plat, _, _ in platforms]
             dc = cfg.decentralized
             adjacency = comm_graph(positions, dc.comm_range, dc.dropout, comm_rng)
-            for node in nodes:  # messages: the confirmed tracks of every neighbour
-                node.inbox = [nodes[j].local_picture() for j in neighbours(adjacency, node.index)]
+            for node in nodes:
+                _count_hits(node)
+            sent = [node.shared_picture(dc.share_window) for node in nodes]  # snapshot
+            for node in nodes:
+                node.inbox = [(j, sent[j]) for j in neighbours(adjacency, node.index)]
+                if dc.fusion != "none":
+                    _fuse_node(node, dc, global_ids)
 
         truth = {t.id: t.state_at(k) for t in targets if t.state_at(k) is not None}
         matches = [node.score.add(truth, node.picture(), cfg.fast) for node in nodes]
@@ -449,6 +469,13 @@ def simulate(cfg, seed, record=False):
                         (r[2].position.copy(), a.copy()) for r in steer_all for a in r[2].aims
                     ],
                     "comm": adjacency,
+                    # decentralized: every node's confirmed tracks with their global ids
+                    "node_tracks": [
+                        {global_ids.of((n.index, i)): x.copy() for i, (x, _) in n.picture().items()}
+                        for n in nodes
+                    ]
+                    if cfg.decentralized is not None
+                    else None,
                 }
             )
 
@@ -479,9 +506,19 @@ class _Node:
         self.score = _Score()
         self.inbox = []
 
-    def local_picture(self):
+    def local_picture(self, copy=False):
         """{track id: (x, P)} of the confirmed local tracks (what a node broadcasts)."""
+        if copy:
+            return {tr.id: (tr.kf.x.copy(), tr.kf.P.copy()) for tr in self.tracker.confirmed()}
         return {tr.id: (tr.kf.x, tr.kf.P) for tr in self.tracker.confirmed()}
+
+    def shared_picture(self, window):
+        """Copies of the confirmed tracks with a local hit in the last ``window`` steps."""
+        return {
+            tr.id: (tr.kf.x.copy(), tr.kf.P.copy())
+            for tr in self.tracker.confirmed()
+            if tr.since_hit < window
+        }
 
     def picture(self):
         """The track picture this node is scored on (local tracks without fusion)."""
@@ -529,6 +566,40 @@ class _Score:
             # mean trace of the position covariance of confirmed tracks [m^2]
             "trace_p": float(np.mean(self.trace)) if self.trace else float("nan"),
         }
+
+
+def _count_hits(node):
+    """Steps since each track's last hit by this node's own sensors (``since_hit``)."""
+    for t in node.tracker.tracks:
+        seen = getattr(t, "seen_hits", None)
+        if seen is None:  # a new local track: born from this node's measurements
+            t.since_hit = 0
+        else:
+            t.since_hit = 0 if t.hits > seen else t.since_hit + 1
+        t.seen_hits = t.hits
+
+
+def _fuse_node(node, dc, global_ids):
+    """Fuse every neighbour's snapshot into ``node``; age out stale imported tracks.
+
+    An imported track is refreshed by a local hit or by a fusion; after ``max_stale``
+    steps without either it is dropped, since the node's own sensors may never see it
+    (misses only count inside the field of view).
+    """
+    tracker = node.tracker
+    for t in tracker.tracks:
+        t.fused_now = False
+    for j, received in node.inbox:
+        pairs, imported = fuse_into(tracker, received, dc.fusion, dc.ci_criterion)
+        for rid, lid in pairs + imported:
+            global_ids.link((j, rid), (node.index, lid))
+    keep = []
+    for t in tracker.tracks:
+        refreshed = t.fused_now or getattr(t, "since_hit", 0) == 0
+        t.stale = 0 if refreshed else getattr(t, "stale", 0) + 1
+        if not (t.imported and t.stale >= dc.max_stale):
+            keep.append(t)
+    tracker.tracks = keep
 
 
 def _make_tracker(cfg, radars, P0):

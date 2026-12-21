@@ -14,13 +14,13 @@ from swarmtrack.experiments.runner import (
 )
 
 
-def _two_radars(**dc):
+def _two_radars(n_steps=50, **dc):
     """Two static radar platforms, each a node with its own tracker."""
     platforms = (
         PlatformConfig("a", (0.0, 0.0, 0.0), sensors=(SensorConfig(),)),
         PlatformConfig("b", (8000.0, 0.0, 0.0), sensors=(SensorConfig(),)),
     )
-    return Config(n_steps=50, platforms=platforms, decentralized=DecentralizedConfig(**dc))
+    return Config(n_steps=n_steps, platforms=platforms, decentralized=DecentralizedConfig(**dc))
 
 
 def test_local_trackers_run_inside_the_loop():
@@ -39,7 +39,8 @@ def test_decentralized_is_reproducible_and_streams_are_separate():
     a, b = run_once(_two_radars(dropout=0.3), 1), run_once(_two_radars(dropout=0.3), 1)
     assert a == b
     # dropout only changes the comm stream; without fusion the local tracking is unchanged
-    assert run_once(_two_radars(dropout=0.0), 1) == a
+    no_fusion = run_once(_two_radars(dropout=0.3, fusion="none"), 1)
+    assert run_once(_two_radars(dropout=0.0, fusion="none"), 1) == no_fusion
 
 
 def test_decentralized_needs_platforms():
@@ -51,3 +52,36 @@ def test_drone_nodes_run_in_closed_loop():
     cfg = replace(load_config("configs/drones.toml"), n_steps=40)
     m = run_once(replace(cfg, decentralized=DecentralizedConfig()), 0)
     assert np.isfinite(m["ospa"]) and m["min_separation"] > 50.0
+
+
+def test_fusion_gives_blind_drone_nodes_a_picture():
+    """Drone nodes carry only one-beam radars: alone they never get a track."""
+    cfg = replace(load_config("configs/drones.toml"), n_steps=60)
+    _, alone = simulate(replace(cfg, decentralized=DecentralizedConfig(fusion="none")), 0, True)
+    _, fused = simulate(replace(cfg, decentralized=DecentralizedConfig()), 0, True)
+    assert all(len(h["node_tracks"][1]) == 0 for h in alone)  # uav0 alone: blind
+    assert sum(len(h["node_tracks"][1]) for h in fused) > 50  # with CI: tracks handed over
+
+
+def test_global_ids_agree_across_nodes():
+    _, hist = simulate(_two_radars(), 0, record=True)
+    after_warmup = [h for h in hist[15:] if h["node_tracks"][0]]
+    same = [set(h["node_tracks"][0]) == set(h["node_tracks"][1]) for h in after_warmup]
+    assert len(after_warmup) > 20 and np.mean(same) > 0.8  # same targets, same global ids
+
+
+@pytest.mark.parametrize("seed", [0, 1])
+def test_naive_fusion_is_overconfident_in_the_loop(seed):
+    ci = run_once(_two_radars(), seed)
+    naive = run_once(_two_radars(fusion="naive"), seed)
+    assert naive["nees"] > 2 * ci["nees"]
+
+
+def test_dead_tracks_are_not_resurrected_by_neighbours():
+    """Regression: two nodes kept re-importing each other's copy of a dead target's
+    track (1.03 false tracks per step in this run before the fix; 0.193 with only the
+    share_window guard disabled)."""
+    ss = np.random.SeedSequence(1000).spawn(20)[10]
+    fused = run_once(_two_radars(n_steps=100), ss)
+    alone = run_once(_two_radars(n_steps=100, fusion="none"), ss)
+    assert fused["false_tracks"] <= alone["false_tracks"] + 0.03  # 0.144 vs 0.129; no guard: 0.193

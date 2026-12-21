@@ -6,6 +6,7 @@ class Track:
         self.status = "tentative"
         self.hits = hits
         self.misses = 0
+        self.imported = False  # received from another node (decentralized tracking)
 
     def register_hit(self, n_confirm):
         self.hits += 1
