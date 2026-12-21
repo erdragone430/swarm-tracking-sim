@@ -6,8 +6,9 @@ again for q_ct (up to 50) and CV q (up to 200). The
 tuned values are then evaluated on fresh seeds by examples/compare_imm.py; tuning seeds
 are never used for reporting.
 
-Usage: uv run python examples/tune_imm.py [n_runs] [seed]   (defaults 200, 1000)
-Writes docs/results/tuning_imm.csv (one row per candidate, sorted per family).
+Usage: uv run python examples/tune_imm.py [n_runs] [seed] [families]
+  defaults: 200, 1000, "CV,A3,A7"; use "B" for variant B (omega in the state)
+Writes docs/results/tuning_imm.csv, or tuning_imm_B.csv for "B" (one row per candidate).
 """
 
 import csv
@@ -22,6 +23,7 @@ from swarmtrack.experiments.runner import run_many, summarize
 
 n_runs = int(sys.argv[1]) if len(sys.argv) > 1 else 200
 seed = int(sys.argv[2]) if len(sys.argv) > 2 else 1000
+families = (sys.argv[3] if len(sys.argv) > 3 else "CV,A3,A7").split(",")
 assert seed >= 1000, "tuning must use seeds >= 1000"
 base = load_config("configs/maneuvering.toml")
 BANKS = {"A3": (0.1, -0.1), "A7": (0.05, -0.05, 0.1, -0.1, 0.15, -0.15)}
@@ -37,6 +39,18 @@ for family, omegas in BANKS.items():
         params = {"p_stay": p_stay, "q_cv": q_cv, "q_ct": q_ct}
         candidates.append((family, params, replace(base, imm=imm)))
 
+if "B" in families:
+    grid = itertools.product(
+        (0.8, 0.9, 0.95), (0.1, 0.5), (0.5, 2.0, 5.0, 20.0), (0.003, 0.01, 0.03)
+    )
+    for p_stay, q_cv, q_ct, sigma_omega in grid:
+        imm = ImmConfig(
+            estimate_omega=True, p_stay=p_stay, q_cv=q_cv, q_ct=q_ct, sigma_omega=sigma_omega
+        )
+        params = {"p_stay": p_stay, "q_cv": q_cv, "q_ct": q_ct, "sigma_omega": sigma_omega}
+        candidates.append(("B", params, replace(base, imm=imm)))
+candidates = [c for c in candidates if c[0] in families]
+
 rows = []
 for family, params, cfg in candidates:
     s = summarize(run_many(cfg, n_runs, seed, n_jobs=-1))
@@ -50,15 +64,20 @@ for family, params, cfg in candidates:
 
 rows.sort(key=lambda r: (r["family"], r["ospa"]))
 fields = sorted({k for r in rows for k in r}, key=lambda k: (k != "family", k))
-with open("docs/results/tuning_imm.csv", "w", newline="") as f:
+out = "docs/results/tuning_imm_B.csv" if families == ["B"] else "docs/results/tuning_imm.csv"
+with open(out, "w", newline="") as f:
     w = csv.DictWriter(f, fieldnames=fields)
     w.writeheader()
     w.writerows(rows)
 print(f"git {git_revision()}, {n_runs} runs, seed {seed}")
-for family in ("CV", *BANKS):
+for family in families:
     best = next(r for r in rows if r["family"] == family)
     print(
         "best",
         family,
-        {k: best[k] for k in best if k in ("tracker_q", "p_stay", "q_cv", "q_ct", "ospa")},
+        {
+            k: best[k]
+            for k in best
+            if k in ("tracker_q", "p_stay", "q_cv", "q_ct", "sigma_omega", "ospa")
+        },
     )
