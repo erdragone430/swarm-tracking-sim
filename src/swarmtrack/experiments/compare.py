@@ -1,6 +1,7 @@
 """Paired Monte Carlo comparison of two configurations on common random numbers."""
 
 import numpy as np
+from scipy.stats import norm
 
 from swarmtrack.experiments.runner import mean_ci, run_many
 
@@ -28,3 +29,50 @@ def paired(cfg_a, cfg_b, n_runs, seed=0, n_jobs=1):
     runs_a = run_many(cfg_a, n_runs, seed, n_jobs)
     runs_b = run_many(cfg_b, n_runs, seed, n_jobs)
     return runs_a, runs_b, paired_diff(runs_a, runs_b)
+
+
+def bonferroni_z(n_comparisons, level=0.95):
+    """Two-sided z for a family-wise ``level`` over ``n_comparisons`` (1.96 for one)."""
+    return float(norm.ppf(1 - (1 - level) / 2 / n_comparisons))
+
+
+def paired_study(cases, n_runs, seed, out_prefix, labels=("a", "b"), n_jobs=-1):
+    """Run several paired comparisons, save every run, and print b - a with CIs.
+
+    cases: {name: (cfg_a, cfg_b)}. Results go to ``<out_prefix>_<name>_<label>.{csv,json}``;
+    the JSON of side b holds the paired differences. The 95% CI is also reported
+    Bonferroni-corrected over (number of cases x number of metrics) comparisons.
+    Returns {name: diff}.
+    """
+    from swarmtrack.experiments.results import save_results  # avoid an import cycle
+
+    out, n_comp = {}, None
+    for name, (cfg_a, cfg_b) in cases.items():
+        runs_a, runs_b, diff = paired(cfg_a, cfg_b, n_runs, seed, n_jobs)
+        n_comp = n_comp or len(cases) * len(diff)
+        z = bonferroni_z(n_comp)
+        diff_json = {
+            k: {"mean": m, "ci95": c, "ci95_bonferroni": c * z / 1.96, "n": n}
+            for k, (m, c, n) in diff.items()
+        }
+        la, lb = labels
+        save_results(f"{out_prefix}_{name}_{la}", runs_a, cfg_a, seed)
+        save_results(
+            f"{out_prefix}_{name}_{lb}",
+            runs_b,
+            cfg_b,
+            seed,
+            extra={f"paired_diff_{lb}_minus_{la}": diff_json, "n_comparisons": n_comp},
+        )
+        print(f"{name}: {lb} - {la}, {n_runs} paired runs, seed {seed}", flush=True)
+        for key, d in diff_json.items():
+            flag = "*" if abs(d["mean"]) > d["ci95_bonferroni"] else " "
+            print(
+                f"  {key:20s} {d['mean']:+8.3f} ± {d['ci95']:.3f} "
+                f"(Bonferroni ± {d['ci95_bonferroni']:.3f}){flag} n={d['n']}",
+                flush=True,
+            )
+        out[name] = diff
+    print(f"* = Bonferroni-corrected 95% CI excludes 0 ({n_comp} comparisons).")
+    print("RMSE counts only truth-track pairs matched within 100 m.")
+    return out

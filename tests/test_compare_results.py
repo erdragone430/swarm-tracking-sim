@@ -45,3 +45,22 @@ def test_results_roundtrip_csv_json(tmp_path):
     assert meta["seed"] == 5 and meta["n_runs"] == 3 and meta["note"] == "x"
     assert meta["config"]["filter_cls"] == "ExtendedKalmanFilter"
     assert meta["git"] and "summary" in meta and "command" in meta
+
+
+def test_bonferroni_z():
+    from swarmtrack.experiments.compare import bonferroni_z
+
+    assert abs(bonferroni_z(1) - 1.959964) < 1e-6
+    assert abs(bonferroni_z(16) - 2.955) < 1e-3
+
+
+def test_paired_study_writes_files(tmp_path, capsys):
+    from swarmtrack.experiments.compare import paired_study
+    from swarmtrack.experiments.results import load_results
+
+    cfg = Config(n_steps=40)
+    cases = {"s": (cfg, Config(n_steps=40, init="two_point"))}
+    paired_study(cases, 3, 0, str(tmp_path / "x"), labels=("p", "q"), n_jobs=1)
+    _, meta = load_results(tmp_path / "x_s_q")
+    assert meta["n_comparisons"] == 7 and "paired_diff_q_minus_p" in meta
+    assert "Bonferroni" in capsys.readouterr().out
