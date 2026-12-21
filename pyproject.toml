@@ -34,9 +34,18 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+ml = [
+    "torch>=2.16.0",
+]
 
 [tool.uv.sources]
 swarmtrack-cpp = { path = "cpp" }
+torch = { index = "pytorch-cpu" }
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
