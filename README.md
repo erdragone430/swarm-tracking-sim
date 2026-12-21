@@ -83,6 +83,8 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 
 **8. JPDA does not help here.** Exact JPDA (enumeration per gate cluster) makes no difference at 3–60 clutter points per scan. The radar is so precise that a gate almost never contains a false alarm: 0.08% of clusters held more than one measurement. In a deliberately crowded, noisy scenario (8 targets, 4× the angle noise) it is *worse* than GNN, with +0.52 ± 0.10 ID switches per run, consistent with track coalescence. A likelihood-ratio GNN cost, which prices "missed + clutter" against each pairing, slightly reduces ID switches there (−0.07 ± 0.03). Details: [docs/notes/jpda.md](docs/notes/jpda.md) (seeds 11, 12).
 
+**9. Hundreds of targets.** An opt-in fast path (`Config.fast`) uses a KD-tree pre-gate, vectorized gating, per-component assignment and vectorized matching. It runs 14.2× faster than the reference loops at 300 targets (138 vs. 1955 ms per scan) and makes the same associations at every scan, checked on 200 seeded runs. The loops stay the default so earlier results remain bitwise reproducible. Details: [docs/notes/scaling.md](docs/notes/scaling.md).
+
 **Current baseline** (`Config()`: EKF, two-point init, 3 targets, P_d = 0.9, 3 clutter points per scan; 200 runs, seed 0): OSPA 28.05 ± 0.59 m, RMSE 27.94 ± 0.41 m\*, ID switches 0.070 ± 0.045, continuity 0.944 ± 0.002, false tracks 0.113 ± 0.003 per step, track NEES 6.13 ± 0.13 (6 = consistent). Command: `uv run python examples/baseline.py 200 0`; data: `docs/results/baseline_*`.
 
 \* RMSE counts only truth–track pairs matched within 100 m, so a tracker that loses targets can show a lower RMSE. Always read it together with OSPA and continuity.

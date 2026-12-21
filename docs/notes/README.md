@@ -7,7 +7,7 @@ Short notes, one per component: what it is, why it is needed, the key equations 
 1. [scenario.md](scenario.md): the simulated world (targets, detections, clutter)
 2. [cv_model.md](cv_model.md): how targets are assumed to move
 3. [radar_sensor.md](radar_sensor.md): what the radar measures
-4. [kalman.md](kalman.md) → [ekf.md](ekf.md) → [ukf.md](ukf.md): estimating one target; [ct_model.md](ct_model.md) → [imm.md](imm.md): several motion models at once; [sensor_interface.md](sensor_interface.md): what every sensor provides; [multi_sensor_fusion.md](multi_sensor_fusion.md): several radars, one tracker; [camera_sensor.md](camera_sensor.md): bearing-only cameras, triangulation, ghosts; [jpda.md](jpda.md): probabilistic association and the likelihood-ratio cost
+4. [kalman.md](kalman.md) → [ekf.md](ekf.md) → [ukf.md](ukf.md): estimating one target; [ct_model.md](ct_model.md) → [imm.md](imm.md): several motion models at once; [sensor_interface.md](sensor_interface.md): what every sensor provides; [multi_sensor_fusion.md](multi_sensor_fusion.md): several radars, one tracker; [camera_sensor.md](camera_sensor.md): bearing-only cameras, triangulation, ghosts; [jpda.md](jpda.md): probabilistic association and the likelihood-ratio cost; [scaling.md](scaling.md): fast gating, KD-tree, per-component assignment
 5. [gating.md](gating.md) → [gnn.md](gnn.md): which measurement belongs to which track
 6. [track_management.md](track_management.md): how many targets there are; [track_initialization.md](track_initialization.md): how a new track starts
 7. [maneuvering_targets.md](maneuvering_targets.md): turns and accelerations in the truth
