@@ -1,6 +1,7 @@
 from dataclasses import dataclass
 
 import numpy as np
+from joblib import Parallel, delayed
 from scipy.stats import chi2
 
 from swarmtrack.core.rng import named_stream
@@ -33,9 +34,15 @@ class Config:
     birth_vel: tuple = (60, 40, 0)
 
 
-def run_many(cfg, n_runs, seed=0):
-    """``n_runs`` independent runs; run i uses child i of ``SeedSequence(seed)``."""
-    return [run_once(cfg, ss) for ss in np.random.SeedSequence(seed).spawn(n_runs)]
+def run_many(cfg, n_runs, seed=0, n_jobs=1):
+    """``n_runs`` independent runs; run i uses child i of ``SeedSequence(seed)``.
+
+    ``n_jobs`` > 1 (or -1 for all cores) runs them in worker processes with joblib.
+    Each run depends only on its own SeedSequence, so the results are bitwise
+    identical to the serial ones and come back in the same order.
+    """
+    seeds = np.random.SeedSequence(seed).spawn(n_runs)
+    return Parallel(n_jobs=n_jobs)(delayed(run_once)(cfg, ss) for ss in seeds)
 
 
 def mean_ci(values):

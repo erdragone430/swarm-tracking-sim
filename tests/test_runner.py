@@ -53,3 +53,8 @@ def test_run_many_seed_spawning_independent():
     # spawned children differ from each other; prefix is stable when n grows
     assert len({r["ospa"] for r in runs}) == 4
     assert run_many(cfg, n_runs=6, seed=7)[:4] == runs
+
+
+def test_run_many_parallel_equals_serial():
+    cfg = Config(n_steps=40)
+    assert run_many(cfg, n_runs=8, seed=3, n_jobs=4) == run_many(cfg, n_runs=8, seed=3)
