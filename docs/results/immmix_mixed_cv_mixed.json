@@ -1,0 +1,96 @@
+{
+  "command": "python3 examples/compare_imm_mixed.py 1000 13",
+  "git": "f14e37f",
+  "seed": 13,
+  "n_runs": 1000,
+  "config": {
+    "n_targets": 3,
+    "n_steps": 100,
+    "dt": 1.0,
+    "q": 0.5,
+    "pd": 0.9,
+    "clutter_rate": 3.0,
+    "sigma_r": 20.0,
+    "sigma_ang": 0.005,
+    "n_confirm": 3,
+    "max_miss_confirmed": 5,
+    "filter_cls": "ExtendedKalmanFilter",
+    "r_min": 500.0,
+    "birth_pos": [
+      4000,
+      3000,
+      1500
+    ],
+    "birth_vel": [
+      60,
+      40,
+      0
+    ],
+    "init": "two_point",
+    "v_max": 200.0,
+    "gnn_cost": "d2",
+    "maneuver": {
+      "p_turn": 0.5,
+      "p_accel": 0.2,
+      "segment_steps": [
+        10,
+        30
+      ],
+      "omega_range": [
+        0.05,
+        0.15
+      ],
+      "accel_range": [
+        1.0,
+        4.0
+      ],
+      "speed_range": [
+        20.0,
+        150.0
+      ],
+      "fraction": 0.5
+    },
+    "tracker_q": 50.0,
+    "imm": null,
+    "tracker_sigma_r": null,
+    "tracker_sigma_ang": null,
+    "sensors": null,
+    "association": "gnn",
+    "jpda_cap": 10000,
+    "tracker_pd": null
+  },
+  "summary": {
+    "ospa": {
+      "mean": 34.081262595700665,
+      "ci95": 0.3311298773037679
+    },
+    "rmse": {
+      "mean": 36.99697969293621,
+      "ci95": 0.18071706923779515
+    },
+    "id_switches": {
+      "mean": 0.285,
+      "ci95": 0.04418847203808999
+    },
+    "continuity": {
+      "mean": 0.9356376035751733,
+      "ci95": 0.0013005555123276945
+    },
+    "false_tracks": {
+      "mean": 0.12573267326732676,
+      "ci95": 0.0019512873028325287
+    },
+    "confirmation_delay": {
+      "mean": 2.3923333333333336,
+      "ci95": 0.028021149903395746
+    },
+    "nees": {
+      "mean": 4.085141841212127,
+      "ci95": 0.0499827050642532
+    },
+    "jpda_fallback": {
+      "mean": 0.0,
+      "ci95": 0.0
+    }
+  }
+}
