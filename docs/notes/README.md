@@ -9,7 +9,7 @@ Short notes, one per component: what it is, why it is needed, the key equations 
 3. [radar_sensor.md](radar_sensor.md): what the radar measures
 4. [kalman.md](kalman.md) → [ekf.md](ekf.md) → [ukf.md](ukf.md): estimating one target
 5. [gating.md](gating.md) → [gnn.md](gnn.md): which measurement belongs to which track
-6. [track_management.md](track_management.md): how many targets there are
+6. [track_management.md](track_management.md): how many targets there are; [track_initialization.md](track_initialization.md): how a new track starts
 7. [metrics.md](metrics.md): scoring a multi-target tracker
 8. [consistency.md](consistency.md): checking that a filter's uncertainty is honest
 9. [experiments.md](experiments.md): Monte Carlo, seeds, paired comparisons and confidence intervals

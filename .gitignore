@@ -17,7 +17,7 @@ dist/
 
 
 # Results
-results/
+/results/
 *.parquet
 *.h5
 
