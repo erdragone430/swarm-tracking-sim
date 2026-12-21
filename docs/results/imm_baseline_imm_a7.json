@@ -1,0 +1,81 @@
+{
+  "command": "python3 examples/compare_imm.py 1000 6",
+  "git": "6d1d4e7",
+  "seed": 6,
+  "n_runs": 1000,
+  "config": {
+    "n_targets": 3,
+    "n_steps": 100,
+    "dt": 1.0,
+    "q": 0.5,
+    "pd": 0.9,
+    "clutter_rate": 3.0,
+    "sigma_r": 20.0,
+    "sigma_ang": 0.005,
+    "n_confirm": 3,
+    "max_miss_confirmed": 5,
+    "filter_cls": "ExtendedKalmanFilter",
+    "r_min": 500.0,
+    "birth_pos": [
+      4000,
+      3000,
+      1500
+    ],
+    "birth_vel": [
+      60,
+      40,
+      0
+    ],
+    "init": "two_point",
+    "v_max": 200.0,
+    "gnn_cost": "d2",
+    "maneuver": null,
+    "tracker_q": null,
+    "imm": {
+      "omegas": [
+        0.05,
+        -0.05,
+        0.1,
+        -0.1,
+        0.15,
+        -0.15
+      ],
+      "estimate_omega": false,
+      "p_stay": 0.9,
+      "q_cv": 0.1,
+      "q_ct": 5.0,
+      "sigma_omega": 0.01,
+      "omega0_std": 0.1
+    }
+  },
+  "summary": {
+    "ospa": {
+      "mean": 30.558700776123317,
+      "ci95": 0.2717438478453299
+    },
+    "rmse": {
+      "mean": 31.795081722812363,
+      "ci95": 0.17350643179687464
+    },
+    "id_switches": {
+      "mean": 0.048,
+      "ci95": 0.021454240560738524
+    },
+    "continuity": {
+      "mean": 0.9416702643077772,
+      "ci95": 0.001123769354373249
+    },
+    "false_tracks": {
+      "mean": 0.11340594059405945,
+      "ci95": 0.0013840899883255315
+    },
+    "confirmation_delay": {
+      "mean": 2.388333333333333,
+      "ci95": 0.0276535754612554
+    },
+    "nees": {
+      "mean": 3.8268707284303853,
+      "ci95": 0.03296740550662389
+    }
+  }
+}
