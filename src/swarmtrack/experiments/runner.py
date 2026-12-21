@@ -18,6 +18,7 @@ from swarmtrack.metrics.tracking_metrics import (
     rmse,
 )
 from swarmtrack.sensing.camera import CameraSensor
+from swarmtrack.sensing.platform import Platform
 from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import Scan, generate_scan
 from swarmtrack.tracking.initiation import TriangulationInitiator, TwoPointInitiator
@@ -47,6 +48,17 @@ class SensorConfig:
     boresight: tuple = (0.0, 0.0)
     half_fov: tuple = (np.pi / 3, np.pi / 4)
     max_range: float = 15000.0
+
+
+@dataclass(frozen=True)
+class PlatformConfig:
+    """A static platform carrying sensors. The sensors' own ``position`` is ignored (they
+    sit at the platform); a camera's ``boresight`` azimuth is relative to ``heading``."""
+
+    id: str = "platform0"
+    position: tuple = (0.0, 0.0, 0.0)
+    heading: float = 0.0
+    sensors: tuple = (SensorConfig(),)
 
 
 @dataclass
@@ -81,6 +93,7 @@ class Config:
     fast: bool = False  # vectorized gating / KD-tree / per-component assignment (T08)
     birth_spread: float = 300.0  # std of the birth positions around birth_pos [m]
     gate_kernel: str | None = None  # batched gating: None, "auto", "numpy", "cpp" (T09)
+    platforms: tuple | None = None  # tuple of PlatformConfig; alternative to ``sensors``
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -172,8 +185,14 @@ def simulate(cfg, seed, record=False):
     # Per sensor i: the sensor that generates the data, the model the tracker believes
     # (tracker_sigma_* mismatch), and its own RNG streams "sensor:<kind><i>" and
     # "clutter:<kind><i>", so adding a sensor leaves the others' measurements unchanged.
+    if cfg.platforms is not None and cfg.sensors is not None:
+        raise ValueError("give either sensors or platforms, not both")
+    if cfg.platforms is not None:
+        sensor_cfgs = [sc for p in cfg.platforms for sc in p.sensors]
+    else:
+        sensor_cfgs = list(cfg.sensors or (SensorConfig(),))
     radars = []
-    for i, sc in enumerate(cfg.sensors or (SensorConfig(),)):
+    for i, sc in enumerate(sensor_cfgs):
         sid = f"{sc.kind}{i}"
         s_ang = cfg.sigma_ang if sc.sigma_ang is None else sc.sigma_ang
         t_ang = s_ang if cfg.tracker_sigma_ang is None else cfg.tracker_sigma_ang
@@ -212,6 +231,11 @@ def simulate(cfg, seed, record=False):
             raise ValueError(f"unknown sensor kind {sc.kind!r}; expected 'radar' or 'camera'")
         streams = named_stream(ss, f"sensor:{sid}"), named_stream(ss, f"clutter:{sid}")
         radars.append((sc, sensor, model, *streams))
+    i = 0
+    for pc in cfg.platforms or ():  # the platform sets the pose of the sensors it carries
+        members = radars[i : i + len(pc.sensors)]
+        Platform(pc.id, pc.position, pc.heading, [s for r in members for s in r[1:3]])
+        i += len(pc.sensors)
     targets = simulate_scenario(
         cfg.n_targets,
         cfg.n_steps,

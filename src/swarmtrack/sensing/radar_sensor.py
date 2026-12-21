@@ -13,6 +13,7 @@ class RadarSensor:
 
     dim_z = 3
     angle_idx = (1,)  # azimuth wraps; elevation stays within [-pi/2, pi/2]
+    az_el_idx = (1, 2)  # where azimuth and elevation sit in z
 
     def __init__(
         self,

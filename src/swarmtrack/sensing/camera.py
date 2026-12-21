@@ -21,6 +21,7 @@ class CameraSensor:
 
     dim_z = 2
     angle_idx = (0,)  # azimuth wraps; elevation stays within [-pi/2, pi/2]
+    az_el_idx = (0, 1)  # where azimuth and elevation sit in z
 
     def __init__(
         self,

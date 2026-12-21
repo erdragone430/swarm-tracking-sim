@@ -7,11 +7,19 @@ from pathlib import Path
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
 from swarmtrack.estimation.imm import ImmConfig
 from swarmtrack.estimation.ukf import UnscentedKalmanFilter
-from swarmtrack.experiments.runner import Config, SensorConfig
+from swarmtrack.experiments.runner import Config, PlatformConfig, SensorConfig
 from swarmtrack.world.targets import ManeuverConfig
 
 # Names usable for ``filter_cls`` in config files. Class names are accepted too.
 FILTERS = {"ekf": ExtendedKalmanFilter, "ukf": UnscentedKalmanFilter}
+
+
+def _tup(v):
+    return tuple(v) if isinstance(v, list) else v
+
+
+def _sensor(d):
+    return SensorConfig(**{k: _tup(v) for k, v in d.items()})
 
 
 def config_from_dict(values):
@@ -28,8 +36,15 @@ def config_from_dict(values):
                 raise ValueError(f"unknown filter {value!r}; expected one of {sorted(by_name)}")
             value = by_name[value]
         elif key == "sensors" and isinstance(value, list):
+            value = tuple(_sensor(d) for d in value)
+        elif key == "platforms" and isinstance(value, list):
             value = tuple(
-                SensorConfig(**{k: tuple(v) if isinstance(v, list) else v for k, v in d.items()})
+                PlatformConfig(
+                    **{
+                        k: tuple(_sensor(s) for s in v) if k == "sensors" else _tup(v)
+                        for k, v in d.items()
+                    }
+                )
                 for d in value
             )
         elif key == "imm" and isinstance(value, dict):
