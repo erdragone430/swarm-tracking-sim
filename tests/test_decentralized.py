@@ -85,3 +85,22 @@ def test_dead_tracks_are_not_resurrected_by_neighbours():
     fused = run_once(_two_radars(n_steps=100), ss)
     alone = run_once(_two_radars(n_steps=100, fusion="none"), ss)
     assert fused["false_tracks"] <= alone["false_tracks"] + 0.03  # 0.144 vs 0.129; no guard: 0.193
+
+
+@pytest.mark.slow
+def test_decentralized_full_comm_close_to_centralized():
+    """Two radar nodes, full communication, CI: within 10 m OSPA of the centralized
+    tracker (CI is conservative: +6.2 m in the T14c study), consistent, and clearly
+    better than not fusing. Seeds 2000+ are not used by any reported study."""
+    from swarmtrack.experiments.runner import run_many, summarize
+
+    central = replace(_two_radars(n_steps=100), decentralized=None)
+    ci, none = _two_radars(n_steps=100), _two_radars(n_steps=100, fusion="none")
+    s = {
+        name: summarize(run_many(c, 30, 2000, n_jobs=-3))
+        for name, c in (("central", central), ("ci", ci), ("none", none))
+    }
+    gap = s["ci"]["ospa"][0] - s["central"]["ospa"][0]
+    assert 0.0 < gap < 10.0, gap
+    assert 4.5 < s["ci"]["nees"][0] < 7.5  # 6-D NEES about 6
+    assert s["ci"]["ospa"][0] < s["none"]["ospa"][0]

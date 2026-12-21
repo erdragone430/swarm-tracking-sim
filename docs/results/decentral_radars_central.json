@@ -1,0 +1,162 @@
+{
+  "command": "python3 examples/compare_decentralized.py 200 17 18",
+  "git": "6648b25",
+  "seed": 17,
+  "n_runs": 200,
+  "config": {
+    "n_targets": 3,
+    "n_steps": 100,
+    "dt": 1.0,
+    "q": 0.5,
+    "pd": 0.9,
+    "clutter_rate": 3.0,
+    "sigma_r": 20.0,
+    "sigma_ang": 0.005,
+    "n_confirm": 3,
+    "max_miss_confirmed": 5,
+    "filter_cls": "ExtendedKalmanFilter",
+    "r_min": 500.0,
+    "birth_pos": [
+      4000,
+      3000,
+      1500
+    ],
+    "birth_vel": [
+      60,
+      40,
+      0
+    ],
+    "init": "two_point",
+    "v_max": 200.0,
+    "gnn_cost": "d2",
+    "maneuver": null,
+    "tracker_q": null,
+    "imm": null,
+    "tracker_sigma_r": null,
+    "tracker_sigma_ang": null,
+    "sensors": null,
+    "association": "gnn",
+    "jpda_cap": 10000,
+    "tracker_pd": null,
+    "fast": false,
+    "birth_spread": 300.0,
+    "gate_kernel": null,
+    "platforms": [
+      {
+        "id": "a",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "heading": 0.0,
+        "sensors": [
+          {
+            "kind": "radar",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "period": 1,
+            "offset": 0,
+            "sigma_r": null,
+            "sigma_ang": null,
+            "pd": null,
+            "clutter_rate": null,
+            "boresight": [
+              0.0,
+              0.0
+            ],
+            "half_fov": [
+              1.0471975511965976,
+              0.7853981633974483
+            ],
+            "max_range": 15000.0,
+            "capacity": null,
+            "beam_half_width": 0.05
+          }
+        ],
+        "drone": null
+      },
+      {
+        "id": "b",
+        "position": [
+          8000.0,
+          0.0,
+          0.0
+        ],
+        "heading": 0.0,
+        "sensors": [
+          {
+            "kind": "radar",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "period": 1,
+            "offset": 0,
+            "sigma_r": null,
+            "sigma_ang": null,
+            "pd": null,
+            "clutter_rate": null,
+            "boresight": [
+              0.0,
+              0.0
+            ],
+            "half_fov": [
+              1.0471975511965976,
+              0.7853981633974483
+            ],
+            "max_range": 15000.0,
+            "capacity": null,
+            "beam_half_width": 0.05
+          }
+        ],
+        "drone": null
+      }
+    ],
+    "decentralized": null,
+    "policy": "hungarian",
+    "auction_eps": 0.001
+  },
+  "summary": {
+    "ospa": {
+      "mean": 17.400277903097397,
+      "ci95": 0.3637674515384852
+    },
+    "rmse": {
+      "mean": 18.61896107009401,
+      "ci95": 0.2186105902089449
+    },
+    "id_switches": {
+      "mean": 0.105,
+      "ci95": 0.06119309416812772
+    },
+    "continuity": {
+      "mean": 0.9680278671696051,
+      "ci95": 0.0016030820458336405
+    },
+    "false_tracks": {
+      "mean": 0.05693069306930694,
+      "ci95": 0.001683416481794644
+    },
+    "confirmation_delay": {
+      "mean": 1.2883333333333333,
+      "ci95": 0.04159915361205719
+    },
+    "nees": {
+      "mean": 6.2471717700859495,
+      "ci95": 0.13345594340301764
+    },
+    "jpda_fallback": {
+      "mean": 0.0,
+      "ci95": 0.0
+    },
+    "trace_p": {
+      "mean": 341.7404901843593,
+      "ci95": 3.975582099362748
+    }
+  }
+}

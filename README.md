@@ -113,6 +113,8 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 
 *Two drones (triangles) aim their beams (dashed) at the tracks with the most expected information gain and fly to where that gain is larger; a static surveillance radar starts tracks. `uv run python examples/animate_closed_loop.py 0`; see [docs/notes/closed_loop.md](docs/notes/closed_loop.md).*
 
+**13. Decentralized tracking: consistent with covariance intersection, but not free.** With one tracker per platform exchanging tracks with its neighbours, covariance intersection keeps the fused tracks consistent (NEES 6.05; ideal 6). Naive fusion, which assumes the nodes' errors are independent, double counts and becomes wildly overconfident (NEES 553). Against a central tracker with every measurement, decentralization costs +6.2 ± 0.3 m OSPA for two static radars. Dropout hurts gracefully (+0.7 m at 50% lost links). With drones it costs +15.1 ± 0.4 m: nodes exchange what they see, not what they failed to see, so false tracks that a drone's beam has already refuted survive on the other nodes. 200 paired runs, seeds 17 and 18. Details: [docs/notes/decentralized_fusion.md](docs/notes/decentralized_fusion.md). Command: `uv run python examples/compare_decentralized.py 200 17 18`.
+
 **Current baseline** (`Config()`: EKF, two-point init, 3 targets, P_d = 0.9, 3 clutter points per scan; 200 runs, seed 0): OSPA 28.05 ± 0.59 m, RMSE 27.94 ± 0.41 m\*, ID switches 0.070 ± 0.045, continuity 0.944 ± 0.002, false tracks 0.113 ± 0.003 per step, track NEES 6.13 ± 0.13 (6 = consistent). Command: `uv run python examples/baseline.py 200 0`; data: `docs/results/baseline_*`.
 
 \* RMSE counts only truth–track pairs matched within 100 m, so a tracker that loses targets can show a lower RMSE. Always read it together with OSPA and continuity.
@@ -125,7 +127,8 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 
 ## Limitations (current)
 
-- Sensor and drone positions are known perfectly, and communication timing is ideal.
+- Sensor and drone positions are known perfectly, and communication is instantaneous (no latency, only dropout).
+- Decentralized nodes exchange confirmed tracks only (no measurements, no negative information).
 - Drones are point masses (no attitude dynamics, drag or wind), and their planning looks one replan ahead.
 - Triangulation needs the two cameras to take frames at the same time.
 - Clutter is uniform in range/azimuth/elevation, so it is denser near the radar.
