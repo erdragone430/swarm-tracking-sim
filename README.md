@@ -79,6 +79,8 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 
 **6. A wrong R hurts much more than a wrong q, and only in one direction.** Telling the tracker the measurement noise is half its true variance costs +5.7 m OSPA and +2.4 ID switches per run. Doubling it slightly *helps* (−0.2 m, fewer ID switches), because wider gates lose fewer true detections. A factor of 2 on q costs at most 0.3 m. Details: [docs/notes/consistency.md](docs/notes/consistency.md) (seed 8).
 
+**7. Cameras: precise angles, no range.** A bearing-only camera (1 mrad) cannot start a track alone, but it sharpens radar tracks: radar + one camera cuts OSPA by 11.6 ± 0.2 m. Two cameras triangulating on their own reach 7.9 m RMSE, 3.5× better than the radar. Adding the radar to them mostly buys faster confirmation (−1.1 steps). Ghost intersections between wrong bearing pairs are mostly rejected by a ray-miss gate; false tracks grow about linearly with the number of targets (up to 8 tested). Details: [docs/notes/camera_sensor.md](docs/notes/camera_sensor.md) (seed 10).
+
 **Current baseline** (`Config()`: EKF, two-point init, 3 targets, P_d = 0.9, 3 clutter points per scan; 200 runs, seed 0): OSPA 28.05 ± 0.59 m, RMSE 27.94 ± 0.41 m\*, ID switches 0.070 ± 0.045, continuity 0.944 ± 0.002, false tracks 0.113 ± 0.003 per step, track NEES 6.13 ± 0.13 (6 = consistent). Command: `uv run python examples/baseline.py 200 0`; data: `docs/results/baseline_*`.
 
 \* RMSE counts only truth–track pairs matched within 100 m, so a tracker that loses targets can show a lower RMSE. Always read it together with OSPA and continuity.
@@ -92,6 +94,7 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 ## Limitations (current)
 
 - Sensor and drone positions are known perfectly, and communication timing is ideal.
+- Triangulation needs the two cameras to take frames at the same time.
 - Clutter is uniform in range/azimuth/elevation, so it is denser near the radar.
 - Maneuvers are coordinated turns and along-track accelerations in the horizontal plane; there is no climb or dive.
 - The IMM was tuned for maneuvering targets only, so it costs some accuracy on straight flight.
