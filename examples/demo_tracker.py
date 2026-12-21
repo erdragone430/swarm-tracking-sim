@@ -48,19 +48,18 @@ for k in range(N_STEPS + 1):
     Y = np.array(list(track_pos.values())).reshape(-1, 3)
     ospa_values.append(ospa(X, Y, c=100.0, p=1))
 
-    alive = sum(t.state_at(k) is not None for t in targets)
     if k % 10 == 0:
+        alive = len(truth_pos)
         print(
             f"k={k:3d}  targets alive={alive}  "
             f"confirmed tracks={len(tracker.confirmed())}  "
             f"total tracks={len(tracker.tracks)}"
         )
 
-print(f"mean OSPA = {np.mean(ospa_values):.1f} m")
-print(f"max  OSPA = {np.max(ospa_values):.1f} m")
 alive_counts = [sum(t.state_at(k) is not None for t in targets) for k in range(N_STEPS + 1)]
 cont = continuity(alive_hist, match_hist)
 print(f"mean OSPA        = {np.mean(ospa_values):.1f} m")
+print(f"max  OSPA        = {np.max(ospa_values):.1f} m")
 print(f"position RMSE    = {rmse(errors):.1f} m   (matched pairs only)")
 print(f"ID switches      = {id_switches(match_hist)}")
 for tid, c in sorted(cont.items()):

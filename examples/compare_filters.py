@@ -2,7 +2,7 @@ import numpy as np
 from dataclasses import replace
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
 from swarmtrack.estimation.ukf import UnscentedKalmanFilter
-from swarmtrack.experiments.runner import Config, run_many, summarize
+from swarmtrack.experiments.runner import Config, mean_ci, run_many
 
 
 def paired(cfg, n_runs=100, seed=0):
@@ -10,18 +10,8 @@ def paired(cfg, n_runs=100, seed=0):
     res_b = run_many(replace(cfg, filter_cls=UnscentedKalmanFilter), n_runs, seed)
     for key in ["ospa", "rmse", "id_switches", "continuity"]:
         d = np.array([b[key] - a[key] for a, b in zip(res_a, res_b)])
-        n = np.sum(~np.isnan(d))
-        mean = np.nanmean(d)
-        ci = 1.96 * np.nanstd(d, ddof=1) / np.sqrt(n)  # ci = 1.96 * std(d, ddof=1) / sqrt(n)
+        mean, ci, _ = mean_ci(d)
         print(f"  {key}: UKF-EKF = {mean:+.2f} ± {ci:.2f}")
-
-cfg_ekf = Config()
-cfg_ukf = replace(Config(), filter_cls=UnscentedKalmanFilter)
-
-res_ekf = run_many(cfg_ekf, n_runs=50, seed=0)
-res_ukf = run_many(cfg_ukf, n_runs=50, seed=0)
-
-
 
 scenarios = {
     "base":        Config(),

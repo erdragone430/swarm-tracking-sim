@@ -37,14 +37,25 @@ def run_many(cfg, n_runs, seed=0):
     return results
 
 
+def mean_ci(values):
+    """Mean and 95% CI half-width over the finite entries of ``values``.
+
+    Returns ``(mean, ci, n)`` where ``n`` counts finite values only and
+    ``ci = 1.96 * std(ddof=1) / sqrt(n)``. ``mean`` is NaN if ``n == 0``;
+    ``ci`` is NaN if ``n < 2``. Never warns.
+    """
+    v = np.asarray(values, dtype=float)
+    v = v[np.isfinite(v)]
+    n = len(v)
+    mean = float(v.mean()) if n else float("nan")
+    ci = float(1.96 * v.std(ddof=1) / np.sqrt(n)) if n >= 2 else float("nan")
+    return mean, ci, n
+
+
 def summarize(results):
-    out = {}
-    for key in results[0]:
-        values = np.array([r[key] for r in results])
-        mean = np.nanmean(values)
-        ci = 1.96 * np.nanstd(values, ddof=1) / np.sqrt(len(values))         
-        out[key] = (mean, ci)
-    return out
+    """Per-metric ``(mean, ci)`` over a list of run dicts, NaN-safe (see ``mean_ci``)."""
+    return {key: mean_ci([r[key] for r in results])[:2] for key in results[0]}
+
 
 def run_once(cfg, rng):
     sensor = RadarSensor(cfg.sigma_r, cfg.sigma_ang, cfg.sigma_ang)
