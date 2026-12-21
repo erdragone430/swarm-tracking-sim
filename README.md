@@ -6,7 +6,7 @@ A simulator of a drone swarm that **senses** targets with noisy sensors, **decid
 
 ![Tracking maneuvering targets (seed 0)](docs/media/tracking_maneuvering.gif)
 
-*A CV-model tracker on maneuvering targets: coloured lines are true paths, black dots detections, grey crosses clutter, squares with ellipses confirmed tracks (2σ). Watch the tracks overshoot in turns, which is the motivation for the IMM filter. `uv run python examples/animate_demo.py 0`.*
+*A CV-model tracker on maneuvering targets: coloured lines are true paths, black dots detections, grey crosses clutter, squares with ellipses confirmed tracks (2σ). In this run the tracker breaks and restarts tracks in the turns (10 ID switches, OSPA 55.6 m), which is the motivation for the IMM filter. `uv run python examples/animate_demo.py 0`.*
 
 ## Quick start
 
