@@ -24,6 +24,7 @@ from swarmtrack.sensing.camera import CameraSensor
 from swarmtrack.sensing.platform import Platform, SteerableSensor
 from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import Scan, generate_scan
+from swarmtrack.swarm.comm import comm_graph, neighbours
 from swarmtrack.tracking.initiation import TriangulationInitiator, TwoPointInitiator
 from swarmtrack.tracking.tracker import Tracker
 from swarmtrack.world.targets import ManeuverConfig, simulate_scenario
@@ -97,6 +98,19 @@ class PlatformConfig:
     drone: DroneConfig | None = None
 
 
+@dataclass(frozen=True)
+class DecentralizedConfig:
+    """One tracker per platform, seeing only that platform's sensors (T14).
+
+    Every step, nodes within ``comm_range`` [m] whose link survives a Bernoulli
+    ``dropout`` exchange their confirmed tracks (x, P) with direct neighbours (no
+    relaying). Each node is scored on its own track picture; metrics are node averages.
+    """
+
+    comm_range: float = float("inf")
+    dropout: float = 0.0
+
+
 @dataclass
 class Config:
     n_targets: int = 3
@@ -130,6 +144,7 @@ class Config:
     birth_spread: float = 300.0  # std of the birth positions around birth_pos [m]
     gate_kernel: str | None = None  # batched gating: None, "auto", "numpy", "cpp" (T09)
     platforms: tuple | None = None  # tuple of PlatformConfig; alternative to ``sensors``
+    decentralized: DecentralizedConfig | None = None  # None = one central tracker (T14)
     policy: str = "hungarian"  # beam pointing for steerable sensors (decision/policy.py)
     auction_eps: float = 1e-3  # epsilon of the auction policy [nats]
 
@@ -213,7 +228,7 @@ def _move_drones(platforms, dt, goals):
     Drones move together substep by substep, so the repulsion sees current positions.
     Returns the smallest distance between two drones over the substeps (inf if < 2).
     """
-    flying = [(pc, plat, d) for pc, plat, d in platforms if d is not None]
+    flying = [(pc, plat, d) for pc, plat, d, _ in platforms if d is not None]
     if not flying:
         return np.inf
     n_sub = max(pc.drone.substeps for pc, _, _ in flying)
@@ -245,12 +260,13 @@ def _move_drones(platforms, dt, goals):
     return min_sep
 
 
-def _plan(platforms, goals, tracker, rng, dt):
+def _plan(platforms, goals, tracker_of, rng, dt):
     """New goals for the "info" drones from the tracks their sensors are assigned to
     (steerable sensors) or see (others)."""
-    for pc, plat, drone in platforms:
+    for pc, plat, drone, _ in platforms:
         if drone is None or pc.drone.controller != "info":
             continue
+        tracker = tracker_of[pc.id]
         tracks, seen = [], set()
         for s in plat.sensors[1::2]:  # the tracker-side models (sensor, model pairs)
             mine = getattr(s, "assigned", None)
@@ -353,7 +369,7 @@ def simulate(cfg, seed, record=False):
         drone = None
         if pc.drone is not None:
             drone = Drone(pc.position, v_max=pc.drone.v_max, a_max=pc.drone.a_max)
-        platforms.append((pc, plat, drone))
+        platforms.append((pc, plat, drone, members))
         i += len(pc.sensors)
     targets = simulate_scenario(
         cfg.n_targets,
@@ -368,7 +384,155 @@ def simulate(cfg, seed, record=False):
     )
 
     P0 = np.diag([50.0**2] * 3 + [100.0**2] * 3)
-    tracker = Tracker(
+    nodes = _make_nodes(cfg, ss, radars, platforms, P0)
+    owner = {id(r): node for node in nodes for r in node.radars}
+    tracker_of = {pc.id: owner[id(r)].tracker for pc, _, _, rs in platforms for r in rs[:1]}
+    comm_rng = named_stream(ss, "comm") if cfg.decentralized is not None else None
+
+    planner_rng = named_stream(ss, "planner")
+    goals = {pc.id: np.asarray(pc.position, float) for pc, _, _, _ in platforms}
+    drones = [d for _, _, d, _ in platforms if d is not None]
+    replan = min([pc.drone.replan_period for pc, _, d, _ in platforms if d] or [1])
+    min_sep = np.inf
+    history = []
+    for k in range(cfg.n_steps + 1):
+        t = k * cfg.dt
+        scans = []
+        if k > 0:
+            min_sep = min(min_sep, _move_drones(platforms, cfg.dt, goals))
+        steer_all = []
+        for node in nodes:  # each node aims its own beams at its own predicted tracks
+            steer = [r for r in node.radars if r[0].capacity is not None and _scans_at(r[0], k)]
+            if steer:  # aim the tracker-side beams, then copy them to the truth side
+                node.tracker.advance(t)
+                node.policy.point([r[2] for r in steer], node.tracker.tracks)
+                for r in steer:
+                    r[1].axes = r[2].axes
+            steer_all += steer
+        if k % replan == 0:
+            _plan(platforms, goals, tracker_of, planner_rng, cfg.dt)
+        for r in radars:
+            sc, sensor, model, sensor_rng, clutter_rng = r
+            if _scans_at(sc, k):
+                Z, origin = generate_scan(sensor, targets, k, sensor_rng, clutter_rng)
+                scans.append(Scan(sensor.id, t, Z, origin))
+                owner[id(r)].tracker.step(Z, sensor=model, t=t)
+        for node in nodes:
+            node.tracker.advance(t)  # no-op if one of its sensors scanned at t
+
+        adjacency = None
+        if cfg.decentralized is not None:
+            positions = [plat.position for _, plat, _, _ in platforms]
+            dc = cfg.decentralized
+            adjacency = comm_graph(positions, dc.comm_range, dc.dropout, comm_rng)
+            for node in nodes:  # messages: the confirmed tracks of every neighbour
+                node.inbox = [nodes[j].local_picture() for j in neighbours(adjacency, node.index)]
+
+        truth = {t.id: t.state_at(k) for t in targets if t.state_at(k) is not None}
+        matches = [node.score.add(truth, node.picture(), cfg.fast) for node in nodes]
+        if record:
+            tracker = nodes[0].tracker
+            tracks = [(t.id, t.status, t.kf.x.copy(), t.kf.P.copy()) for t in tracker.tracks]
+            first = scans[0] if scans and scans[0].sensor_id == "radar0" else None
+            history.append(
+                {
+                    "k": k,
+                    "truth": truth,
+                    "Z": first.Z if first else np.empty((0, 3)),  # radar0 only (animation)
+                    "origin": first.origin if first else np.empty(0, int),
+                    "scans": scans,
+                    "tracks": tracks,  # node 0 (the only node when centralized)
+                    "match": matches[0],
+                    "platforms": {p.id: p.position.copy() for _, p, _, _ in platforms},
+                    # (sensor position, aim point) of every beam used at this step
+                    "beams": [
+                        (r[2].position.copy(), a.copy()) for r in steer_all for a in r[2].aims
+                    ],
+                    "comm": adjacency,
+                }
+            )
+
+    per_node = [node.score.metrics(node.tracker) for node in nodes]
+    if len(per_node) == 1:
+        metrics = per_node[0]
+    else:  # decentralized: every node's own picture is scored; report the node average
+        metrics = {k: _nanmean([m[k] for m in per_node]) for k in per_node[0]}
+    if len(drones) >= 2:  # closest approach between any two drones over the run [m]
+        metrics["min_separation"] = float(min_sep)
+    return metrics, history
+
+
+def _nanmean(values):
+    v = np.asarray(values, float)
+    v = v[np.isfinite(v)]
+    return float(v.mean()) if len(v) else float("nan")
+
+
+class _Node:
+    """A tracking node: its sensors, its tracker, its beam policy and its score.
+
+    Centralized tracking is a single node owning every sensor.
+    """
+
+    def __init__(self, index, radars, tracker, policy):
+        self.index, self.radars, self.tracker, self.policy = index, radars, tracker, policy
+        self.score = _Score()
+        self.inbox = []
+
+    def local_picture(self):
+        """{track id: (x, P)} of the confirmed local tracks (what a node broadcasts)."""
+        return {tr.id: (tr.kf.x, tr.kf.P) for tr in self.tracker.confirmed()}
+
+    def picture(self):
+        """The track picture this node is scored on (local tracks without fusion)."""
+        return self.local_picture()
+
+
+class _Score:
+    """Accumulates the per-step matching and errors of one track picture."""
+
+    def __init__(self):
+        self.ospa, self.alive, self.match, self.errors = [], [], [], []
+        self.n_confirmed, self.nees, self.trace = [], [], []
+
+    def add(self, truth, picture, fast):
+        truth_pos = {i: x[:3] for i, x in truth.items()}
+        track_pos = {i: x[:3] for i, (x, _) in picture.items()}
+        m = match_truth_to_tracks(truth_pos, track_pos, d_max=100.0, fast=fast)
+        self.alive.append(set(truth_pos))
+        self.match.append(m)
+        self.n_confirmed.append(len(picture))
+        self.errors += [np.linalg.norm(truth_pos[a] - track_pos[b]) for a, b in m.items()]
+        self.nees += [nees(truth[a], *picture[b]) for a, b in m.items()]
+        self.trace += [np.trace(P[:3, :3]) for _, P in picture.values()]
+        X = np.array(list(truth_pos.values())).reshape(-1, 3)
+        Y = np.array(list(track_pos.values())).reshape(-1, 3)
+        self.ospa.append(ospa(X, Y, c=100.0, p=1))
+        return m
+
+    def metrics(self, tracker):
+        cont = continuity(self.alive, self.match)
+        delays = [d for d in confirmation_delay(self.alive, self.match).values() if np.isfinite(d)]
+        return {
+            "ospa": float(np.mean(self.ospa)),
+            "rmse": rmse(self.errors),
+            "id_switches": id_switches(self.match),
+            "continuity": float(np.mean(list(cont.values()))) if cont else float("nan"),
+            "false_tracks": false_tracks(self.n_confirmed, self.match),
+            # mean over targets that were ever matched; never-matched ones show in continuity
+            "confirmation_delay": float(np.mean(delays)) if delays else float("nan"),
+            # 6-D state NEES over matched truth/track pairs; about 6 if consistent
+            "nees": float(np.mean(self.nees)) if self.nees else float("nan"),
+            # JPDA: fraction of gate clusters resolved by the GNN fallback (0 with GNN,
+            # where there are no JPDA clusters; not NaN, so equal runs compare equal)
+            "jpda_fallback": tracker.stats["fallbacks"] / max(tracker.stats["clusters"], 1),
+            # mean trace of the position covariance of confirmed tracks [m^2]
+            "trace_p": float(np.mean(self.trace)) if self.trace else float("nan"),
+        }
+
+
+def _make_tracker(cfg, radars, P0):
+    return Tracker(
         radars[0][2],
         cv_F(cfg.dt),
         cv_Q(cfg.dt, _tracker_q(cfg)),
@@ -386,87 +550,16 @@ def simulate(cfg, seed, record=False):
         gate_kernel=cfg.gate_kernel,
     )
 
-    policy = Policy(cfg.policy, named_stream(ss, "policy"), cfg.auction_eps)
-    planner_rng = named_stream(ss, "planner")
-    goals = {pc.id: np.asarray(pc.position, float) for pc, _, _ in platforms}
-    drones = [d for _, _, d in platforms if d is not None]
-    replan = min([pc.drone.replan_period for pc, _, d in platforms if d] or [1])
-    min_sep = np.inf
-    trace_values = []
-    ospa_values, alive_hist, match_hist, errors = [], [], [], []
-    n_confirmed_hist, nees_values, history = [], [], []
-    for k in range(cfg.n_steps + 1):
-        t = k * cfg.dt
-        scans = []
-        if k > 0:
-            min_sep = min(min_sep, _move_drones(platforms, cfg.dt, goals))
-        steer = [r for r in radars if r[0].capacity is not None and _scans_at(r[0], k)]
-        if steer:  # aim the beams at the tracks predicted to t, then copy to the truth side
-            tracker.advance(t)
-            policy.point([r[2] for r in steer], tracker.tracks)
-            for r in steer:
-                r[1].axes = r[2].axes
-        if k % replan == 0:
-            _plan(platforms, goals, tracker, planner_rng, cfg.dt)
-        for sc, sensor, model, sensor_rng, clutter_rng in radars:
-            if _scans_at(sc, k):
-                Z, origin = generate_scan(sensor, targets, k, sensor_rng, clutter_rng)
-                scans.append(Scan(sensor.id, t, Z, origin))
-                tracker.step(Z, sensor=model, t=t)
-        tracker.advance(t)  # no-op if a sensor scanned at t
 
-        truth = {t.id: t.state_at(k) for t in targets if t.state_at(k) is not None}
-        confirmed = {tr.id: tr for tr in tracker.confirmed()}
-        truth_pos = {i: x[:3] for i, x in truth.items()}
-        track_pos = {i: tr.kf.x[:3] for i, tr in confirmed.items()}
-        m = match_truth_to_tracks(truth_pos, track_pos, d_max=100.0, fast=cfg.fast)
-
-        alive_hist.append(set(truth_pos))
-        match_hist.append(m)
-        n_confirmed_hist.append(len(confirmed))
-        errors += [np.linalg.norm(truth_pos[a] - track_pos[b]) for a, b in m.items()]
-        nees_values += [nees(truth[a], confirmed[b].kf.x, confirmed[b].kf.P) for a, b in m.items()]
-        trace_values += [np.trace(tr.kf.P[:3, :3]) for tr in confirmed.values()]
-
-        X = np.array(list(truth_pos.values())).reshape(-1, 3)
-        Y = np.array(list(track_pos.values())).reshape(-1, 3)
-        ospa_values.append(ospa(X, Y, c=100.0, p=1))
-        if record:
-            tracks = [(t.id, t.status, t.kf.x.copy(), t.kf.P.copy()) for t in tracker.tracks]
-            first = scans[0] if scans and scans[0].sensor_id == "radar0" else None
-            history.append(
-                {
-                    "k": k,
-                    "truth": truth,
-                    "Z": first.Z if first else np.empty((0, 3)),  # radar0 only (animation)
-                    "origin": first.origin if first else np.empty(0, int),
-                    "scans": scans,
-                    "tracks": tracks,
-                    "match": m,
-                    "platforms": {p.id: p.position.copy() for _, p, _ in platforms},
-                    # (sensor position, aim point) of every beam used at this step
-                    "beams": [(r[2].position.copy(), a.copy()) for r in steer for a in r[2].aims],
-                }
-            )
-
-    cont = continuity(alive_hist, match_hist)
-    delays = [d for d in confirmation_delay(alive_hist, match_hist).values() if np.isfinite(d)]
-    metrics = {
-        "ospa": float(np.mean(ospa_values)),
-        "rmse": rmse(errors),
-        "id_switches": id_switches(match_hist),
-        "continuity": float(np.mean(list(cont.values()))) if cont else float("nan"),
-        "false_tracks": false_tracks(n_confirmed_hist, match_hist),
-        # mean over targets that were ever matched; never-matched targets show up in continuity
-        "confirmation_delay": float(np.mean(delays)) if delays else float("nan"),
-        # 6-D state NEES over matched truth/track pairs; about 6 if the tracker is consistent
-        "nees": float(np.mean(nees_values)) if nees_values else float("nan"),
-        # JPDA: fraction of gate clusters resolved by the GNN fallback (0 with GNN, where
-        # there are no JPDA clusters; not NaN, so equal runs still compare equal)
-        "jpda_fallback": tracker.stats["fallbacks"] / max(tracker.stats["clusters"], 1),
-        # mean trace of the position covariance of confirmed tracks [m^2] (sensor management)
-        "trace_p": float(np.mean(trace_values)) if trace_values else float("nan"),
-    }
-    if len(drones) >= 2:  # closest approach between any two drones over the run [m]
-        metrics["min_separation"] = float(min_sep)
-    return metrics, history
+def _make_nodes(cfg, ss, radars, platforms, P0):
+    """One node with every sensor (centralized), or one node per platform."""
+    if cfg.decentralized is None:
+        policy = Policy(cfg.policy, named_stream(ss, "policy"), cfg.auction_eps)
+        return [_Node(0, radars, _make_tracker(cfg, radars, P0), policy)]
+    if not platforms:
+        raise ValueError("decentralized tracking needs platforms (one node per platform)")
+    nodes = []
+    for i, (pc, _, _, rs) in enumerate(platforms):
+        policy = Policy(cfg.policy, named_stream(ss, f"policy:{pc.id}"), cfg.auction_eps)
+        nodes.append(_Node(i, rs, _make_tracker(cfg, rs, P0), policy))
+    return nodes
