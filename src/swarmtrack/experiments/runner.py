@@ -3,7 +3,7 @@ from dataclasses import dataclass
 import numpy as np
 from scipy.stats import chi2
 
-from swarmtrack.core.rng import spawn_rngs
+from swarmtrack.core.rng import named_stream
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
 from swarmtrack.estimation.models import cv_F, cv_Q
 from swarmtrack.metrics.matching import match_truth_to_tracks
@@ -34,9 +34,8 @@ class Config:
 
 
 def run_many(cfg, n_runs, seed=0):
-    rngs = spawn_rngs(seed, n_runs)
-    results = [run_once(cfg, rng) for rng in rngs]
-    return results
+    """``n_runs`` independent runs; run i uses child i of ``SeedSequence(seed)``."""
+    return [run_once(cfg, ss) for ss in np.random.SeedSequence(seed).spawn(n_runs)]
 
 
 def mean_ci(values):
@@ -59,10 +58,21 @@ def summarize(results):
     return {key: mean_ci([r[key] for r in results])[:2] for key in results[0]}
 
 
-def run_once(cfg, rng):
+def run_once(cfg, seed):
+    """One simulation run; returns a dict of per-run metrics.
+
+    ``seed`` (a SeedSequence or an int) is split into independent named streams:
+    "truth" (target trajectories), "sensor:radar0" (detections and noise) and
+    "clutter:radar0" (false alarms). See ``named_stream``.
+    """
+    ss = seed if isinstance(seed, np.random.SeedSequence) else np.random.SeedSequence(seed)
+    truth_rng = named_stream(ss, "truth")
+    sensor_rng = named_stream(ss, "sensor:radar0")
+    clutter_rng = named_stream(ss, "clutter:radar0")
+
     sensor = RadarSensor(cfg.sigma_r, cfg.sigma_ang, cfg.sigma_ang)
     targets = simulate_scenario(
-        cfg.n_targets, cfg.n_steps, cfg.dt, cfg.q, rng, cfg.birth_pos, cfg.birth_vel
+        cfg.n_targets, cfg.n_steps, cfg.dt, cfg.q, truth_rng, cfg.birth_pos, cfg.birth_vel
     )
 
     P0 = np.diag([50.0**2] * 3 + [100.0**2] * 3)
@@ -86,7 +96,8 @@ def run_once(cfg, rng):
             pd=cfg.pd,
             clutter_rate=cfg.clutter_rate,
             bounds=(cfg.r_min, 8000.0, 0.0, 1.0),
-            rng=rng,
+            rng=sensor_rng,
+            clutter_rng=clutter_rng,
         )
         tracker.step(Z)
 

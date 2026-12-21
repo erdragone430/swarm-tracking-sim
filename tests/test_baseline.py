@@ -9,11 +9,14 @@ import pytest
 
 from swarmtrack.experiments.runner import Config, run_many, summarize
 
+# Re-baselined in T00e (named RNG streams per run). The old single-stream values were
+# OSPA 28.670, RMSE 29.047, ID switches 0.82, continuity 0.942; a 1000-run comparison on
+# seed 1 showed no difference (all |diff| inside the 95% CI).
 BASELINE = {  # Config(), EKF, 50 runs, seed 0
-    "ospa": 28.67037583599059,
-    "rmse": 29.04690122019667,
-    "id_switches": 0.82,
-    "continuity": 0.9421883476380577,
+    "ospa": 30.35214599130971,
+    "rmse": 29.787477012622098,
+    "id_switches": 1.14,
+    "continuity": 0.9441059492988572,
 }
 
 

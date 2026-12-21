@@ -4,8 +4,8 @@
 
 ## What it is
 - `Config`: one dataclass holding every scenario and tracker parameter.
-- `run_once(cfg, rng)`: one full simulation (truth → scans → tracker → metrics). It returns a dict of per-run metrics.
-- `run_many(cfg, n, seed)`: `n` runs on independent generators from `SeedSequence(seed).spawn(n)`.
+- `run_once(cfg, seed)`: one full simulation (truth → scans → tracker → metrics). It returns a dict of per-run metrics. `seed` is the run's `SeedSequence` (or an int). It is split into **named streams** with `named_stream` (`src/swarmtrack/core/rng.py`): `truth`, `sensor:radar0` (detections and noise) and `clutter:radar0`.
+- `run_many(cfg, n, seed)`: `n` runs, where run $i$ uses child $i$ of `SeedSequence(seed).spawn(n)`.
 - `summarize`: mean ± 95% CI per metric.
 
 ## Why we need it
@@ -24,7 +24,7 @@ Both methods see the same world, so $\operatorname{Cov}(a,b)$ is large and the C
 `SeedSequence.spawn` gives statistically independent streams that are reproducible, and the first $k$ of them do not depend on $n$. Run $i$ is therefore always the same world, whether you do 50 runs or 200.
 
 ## Failure modes
-- **CRN only holds if the random draws line up.** Today one stream feeds truth, detections, noise and clutter. Two configurations that use the stream differently (an extra sensor, maneuvers) stop seeing the same world, and pairing no longer helps. The tracker itself consumes no randomness, which is why EKF vs. UKF *is* properly paired. Task T00e fixes the general case.
+- **CRN only holds if the random draws line up.** With a single stream for everything, an extra sensor would shift every later draw, and the two configurations would see different worlds. Named streams fix this. Each stream is seeded from `(run SeedSequence, crc32(name))`, so it depends only on its own name. Adding a sensor or changing the clutter rate leaves the truth and the other sensors' detections bitwise identical (`tests/test_rng.py`). The tracker itself consumes no randomness.
 - **Small n.** The normal approximation and `ddof=1` need $n \gtrsim 30$ for reasonable coverage, and heavy-tailed metrics such as ID switches need more.
 - **NaN.** A metric can be undefined in a run (no matches, so RMSE is NaN). Dropping NaNs is correct for the mean, but if NaNs are frequent, *which* runs are dropped can bias the result. Report the count $n$.
 - **Tuning on the test seeds.** Tuning parameters on seed 0 and reporting on seed 0 overstates performance. Tune on other seeds.

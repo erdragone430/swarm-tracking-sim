@@ -36,13 +36,12 @@ def test_summarize_on_real_runs():
 
 
 def test_run_once_reproducible():
-    from swarmtrack.core.rng import make_rng
     from swarmtrack.experiments.runner import run_once
 
     cfg = Config(n_steps=40)
-    a = run_once(cfg, make_rng(123))
-    b = run_once(cfg, make_rng(123))
-    c = run_once(cfg, make_rng(124))
+    a = run_once(cfg, 123)
+    b = run_once(cfg, 123)
+    c = run_once(cfg, 124)
     assert a == b
     assert a != c
 

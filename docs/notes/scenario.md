@@ -21,7 +21,7 @@ $P_d = 0.9$, $\lambda = 3$ per scan, 3 targets, 100 steps, targets near (4000, 3
 "Uniform in (r, az, el)" is **not** uniform in space. The density per m³ is proportional to $1/(r^2 \cos \text{el})$, so clutter is much denser close to the radar. The default targets are at about 5 km, where clutter is sparse, so the scenario is fairly easy for gating.
 
 ## Failure modes / limitations
-- Only one RNG stream is used for everything (truth, detections, noise, clutter). Changing any one random draw shifts all the draws after it, so two configurations that differ in sensors do not see the same world. Task T00e addresses this.
+- Randomness comes from separate named streams (`truth`, `sensor:<id>`, `clutter:<id>`, see `experiments.md`). Truth is a single stream, so turning on an option that draws more truth randomness (for example maneuvers) changes the later targets' trajectories too.
 - `simulate_scenario` fails for `n_steps < 37`: the minimum lifetime of 20 steps makes the range of possible lifetimes empty.
 - Measurements are **not shuffled**: detections come first in target order, then clutter. The tracker doesn't use `origin`, but the order still leaks into tie-breaking in assignment and into the order in which new track IDs are given out. A tracker must never rely on that order.
 - Births happen only around one point (`birth_pos`) and there are no maneuvers (task T03).
