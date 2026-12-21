@@ -6,7 +6,10 @@
 - `Config`: one dataclass holding every scenario and tracker parameter.
 - `run_once(cfg, seed)`: one full simulation (truth → scans → tracker → metrics). It returns a dict of per-run metrics. `seed` is the run's `SeedSequence` (or an int). It is split into **named streams** with `named_stream` (`src/swarmtrack/core/rng.py`): `truth`, `sensor:radar0` (detections and noise) and `clutter:radar0`.
 - `run_many(cfg, n, seed)`: `n` runs, where run $i$ uses child $i$ of `SeedSequence(seed).spawn(n)`.
-- `summarize`: mean ± 95% CI per metric.
+- `summarize`: mean ± 95% CI per metric. `mean_ci(values)` returns `(mean, ci, n)`, where `n` is the number of finite values.
+- `run_many(..., n_jobs=k)` runs in `k` worker processes (joblib). Every run depends only on its own SeedSequence, so the results are bitwise identical to the serial ones.
+- `experiments/compare.py`: `paired(cfg_a, cfg_b, n, seed)` runs both configurations on the same seeds and returns the per-metric difference `b − a` as `(mean, ci, n)`. A pair is dropped if either side is NaN.
+- `experiments/results.py`: `save_results(stem, runs, cfg, seed)` writes `stem.csv` (one row per run) and `stem.json` (command, git revision, seed, config, summary). This is enough to reproduce or re-analyse any reported number. `load_results` reads them back.
 
 ## Why we need it
 A tracker's performance in a single run is mostly luck (where the clutter fell, which detections were missed). Only averages over many runs, *with an error bar*, support a claim such as "A is better than B".
