@@ -10,6 +10,7 @@ Short notes, one per component: what it is, why it is needed, the key equations 
 4. [kalman.md](kalman.md) → [ekf.md](ekf.md) → [ukf.md](ukf.md): estimating one target
 5. [gating.md](gating.md) → [gnn.md](gnn.md): which measurement belongs to which track
 6. [track_management.md](track_management.md): how many targets there are; [track_initialization.md](track_initialization.md): how a new track starts
-7. [metrics.md](metrics.md): scoring a multi-target tracker
-8. [consistency.md](consistency.md): checking that a filter's uncertainty is honest
-9. [experiments.md](experiments.md): Monte Carlo, seeds, paired comparisons and confidence intervals
+7. [maneuvering_targets.md](maneuvering_targets.md): turns and accelerations in the truth
+8. [metrics.md](metrics.md): scoring a multi-target tracker
+9. [consistency.md](consistency.md): checking that a filter's uncertainty is honest
+10. [experiments.md](experiments.md): Monte Carlo, seeds, paired comparisons and confidence intervals
