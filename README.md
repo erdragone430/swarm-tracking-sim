@@ -75,6 +75,10 @@ Details: [docs/notes/track_management.md](docs/notes/track_management.md). Figur
 
 Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Commands: `examples/tune_imm.py`, `examples/compare_imm.py`, `examples/compare_imm_b.py`.
 
+**5. More sensors help, unless the motion model is wrong.** A second radar at (8000, 0, 0), scanning in sync, cuts OSPA by 10.4 ± 0.2 m on straight flight. With the CV filter on maneuvering targets it also cuts OSPA (−13.3 m), but it *raises* ID switches (+0.65 ± 0.08) and NEES (+8). Twice the data makes the filter more confident, while its model error stays the same. Two radars alternating at half rate improve RMSE but confirm tracks about a step later, because each radar's initiator waits for two of its own scans. Details: [docs/notes/multi_sensor_fusion.md](docs/notes/multi_sensor_fusion.md) (seed 9).
+
+**6. A wrong R hurts much more than a wrong q, and only in one direction.** Telling the tracker the measurement noise is half its true variance costs +5.7 m OSPA and +2.4 ID switches per run. Doubling it slightly *helps* (−0.2 m, fewer ID switches), because wider gates lose fewer true detections. A factor of 2 on q costs at most 0.3 m. Details: [docs/notes/consistency.md](docs/notes/consistency.md) (seed 8).
+
 **Current baseline** (`Config()`: EKF, two-point init, 3 targets, P_d = 0.9, 3 clutter points per scan; 200 runs, seed 0): OSPA 28.05 ± 0.59 m, RMSE 27.94 ± 0.41 m\*, ID switches 0.070 ± 0.045, continuity 0.944 ± 0.002, false tracks 0.113 ± 0.003 per step, track NEES 6.13 ± 0.13 (6 = consistent). Command: `uv run python examples/baseline.py 200 0`; data: `docs/results/baseline_*`.
 
 \* RMSE counts only truth–track pairs matched within 100 m, so a tracker that loses targets can show a lower RMSE. Always read it together with OSPA and continuity.
