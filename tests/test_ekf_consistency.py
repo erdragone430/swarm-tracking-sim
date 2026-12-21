@@ -1,4 +1,5 @@
 import numpy as np
+import pytest
 
 from swarmtrack.core.rng import spawn_rngs
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
@@ -13,13 +14,14 @@ Q_TRUE = 0.5
 
 
 def run_monte_carlo(q_filter, seed=0, pos_mean=(4000, 3000, 1500),
-                    vel_mean=(60, 40, 0), sigma_ang=0.005, filter_cls=ExtendedKalmanFilter):
+                    vel_mean=(60, 40, 0), sigma_ang=0.005, filter_cls=ExtendedKalmanFilter,
+                    n_runs=N_RUNS):
     sensor = RadarSensor(20.0, sigma_ang, sigma_ang)      # 20 m, 5 mrad, 5 mrad
     F, Q_f = cv_F(DT), cv_Q(DT, q_filter)
     P0 = np.diag([50.0**2] * 3 + [20.0**2] * 3)
     nees_all, nis_all = [], []
 
-    for rng in spawn_rngs(seed, N_RUNS):
+    for rng in spawn_rngs(seed, n_runs):
         pos = rng.normal(pos_mean, 0.07 * pos_mean[0])
         vel = rng.normal(vel_mean, 10)
         x0 = np.concatenate([pos, vel])
@@ -45,9 +47,18 @@ def test_ekf_wrong_noise_model_is_detected():
     mean_nees, _ = run_monte_carlo(Q_TRUE / 100)
     assert mean_nees > 20
 
-def test_ukf_beats_ekf_close_to_radar():
-    kw = dict(pos_mean=(200, 100, 50), vel_mean=(6, 4, 0))
+def _ukf_vs_ekf_close_to_radar(n_runs):
+    kw = dict(pos_mean=(200, 100, 50), vel_mean=(6, 4, 0), n_runs=n_runs)
     nees_ekf, _ = run_monte_carlo(Q_TRUE, filter_cls=ExtendedKalmanFilter, **kw)
     nees_ukf, _ = run_monte_carlo(Q_TRUE, filter_cls=UnscentedKalmanFilter, **kw)
     assert nees_ukf < nees_ekf
     assert nees_ukf < 9
+
+
+@pytest.mark.slow
+def test_ukf_beats_ekf_close_to_radar():
+    _ukf_vs_ekf_close_to_radar(N_RUNS)
+
+
+def test_ukf_beats_ekf_close_to_radar_quick():
+    _ukf_vs_ekf_close_to_radar(40)

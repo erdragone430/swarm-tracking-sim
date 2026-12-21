@@ -25,3 +25,11 @@ dev = [
     "pytest>=9.2.0",
     "ruff>=0.17.6",
 ]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-m 'not slow and not bench'"
+markers = [
+    "slow: long statistical tests (run with -m slow)",
+    "bench: timing benchmarks (run with -m bench)",
+]

@@ -33,3 +33,24 @@ def test_summarize_on_real_runs():
     s = summarize(run_many(Config(n_steps=40), n_runs=3, seed=0))
     assert set(s) == {"ospa", "rmse", "id_switches", "continuity"}
     assert all(np.isfinite(m) for m, _ in s.values())
+
+
+def test_run_once_reproducible():
+    from swarmtrack.core.rng import make_rng
+    from swarmtrack.experiments.runner import run_once
+
+    cfg = Config(n_steps=40)
+    a = run_once(cfg, make_rng(123))
+    b = run_once(cfg, make_rng(123))
+    c = run_once(cfg, make_rng(124))
+    assert a == b
+    assert a != c
+
+
+def test_run_many_seed_spawning_independent():
+    cfg = Config(n_steps=40)
+    runs = run_many(cfg, n_runs=4, seed=7)
+    assert runs == run_many(cfg, n_runs=4, seed=7)
+    # spawned children differ from each other; prefix is stable when n grows
+    assert len({r["ospa"] for r in runs}) == 4
+    assert run_many(cfg, n_runs=6, seed=7)[:4] == runs
