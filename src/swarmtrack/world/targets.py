@@ -114,11 +114,13 @@ def simulate_scenario(
     birth_pos=(4000, 3000, 1500),
     birth_vel=(60, 40, 0),
     maneuver=None,
+    birth_spread=300.0,
 ):
     """Targets born uniformly in [0, n_steps // 2), each living at least MIN_LIFE steps.
 
     maneuver: None for nearly-constant-velocity targets (the original generator, bitwise),
-    or a ManeuverConfig for CV / turn / acceleration segments.
+    or a ManeuverConfig for CV / turn / acceleration segments. birth_spread: std [m] of
+    the birth positions around birth_pos.
     Raises ValueError if n_steps is too short for every possible birth step to fit
     MIN_LIFE steps before the end of the scenario (n_steps < MIN_SCENARIO_STEPS).
     """
@@ -131,7 +133,7 @@ def simulate_scenario(
     for i in range(n_targets):
         birth = rng.integers(0, n_steps // 2)
         life = rng.integers(MIN_LIFE, n_steps - birth + 1)
-        pos = rng.normal(birth_pos, 300)
+        pos = rng.normal(birth_pos, birth_spread)
         vel = rng.normal(birth_vel, 10)
         x0 = np.concatenate([pos, vel])
         if maneuver is None or (maneuver.fraction < 1.0 and rng.random() >= maneuver.fraction):

@@ -78,6 +78,8 @@ class Config:
     association: str = "gnn"  # "gnn" or "jpda" (exact per gate cluster)
     jpda_cap: int = 10_000  # max joint events per cluster before falling back to GNN
     tracker_pd: float | None = None  # Pd the tracker assumes (lr cost, JPDA); None = truth
+    fast: bool = False  # vectorized gating / KD-tree / per-component assignment (T08)
+    birth_spread: float = 300.0  # std of the birth positions around birth_pos [m]
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -119,7 +121,7 @@ def _make_initiator(cfg, sensor, dt):
     if cfg.init == "single":
         return None
     if cfg.init == "two_point":
-        return TwoPointInitiator(sensor, dt, _tracker_q(cfg), v_max=cfg.v_max)
+        return TwoPointInitiator(sensor, dt, _tracker_q(cfg), v_max=cfg.v_max, fast=cfg.fast)
     raise ValueError(f"unknown init {cfg.init!r}; expected 'single' or 'two_point'")
 
 
@@ -135,7 +137,9 @@ def _make_initiators(cfg, sensors):
         (sa, ca), (sb, cb) = cams[:2]
         if (sa.period, sa.offset) != (sb.period, sb.offset):
             raise ValueError("the two triangulating cameras must scan at the same times")
-        tri = TriangulationInitiator(ca, cb, cfg.dt * sa.period, _tracker_q(cfg), cfg.v_max)
+        tri = TriangulationInitiator(
+            ca, cb, cfg.dt * sa.period, _tracker_q(cfg), cfg.v_max, fast=cfg.fast
+        )
         out[ca.id] = out[cb.id] = tri
     return out
 
@@ -216,6 +220,7 @@ def simulate(cfg, seed, record=False):
         cfg.birth_pos,
         cfg.birth_vel,
         maneuver=cfg.maneuver,
+        birth_spread=cfg.birth_spread,
     )
 
     P0 = np.diag([50.0**2] * 3 + [100.0**2] * 3)
@@ -233,6 +238,7 @@ def simulate(cfg, seed, record=False):
         motion=lambda dt: (cv_F(dt), cv_Q(dt, _tracker_q(cfg))),
         association=cfg.association,
         jpda_cap=cfg.jpda_cap,
+        fast=cfg.fast,
     )
 
     ospa_values, alive_hist, match_hist, errors = [], [], [], []

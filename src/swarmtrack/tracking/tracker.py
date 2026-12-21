@@ -1,6 +1,7 @@
 import numpy as np
 from scipy.stats import chi2
 
+from swarmtrack.association.fast import KDTreePregate, batch_gate, component_assignment
 from swarmtrack.association.gating import gate
 from swarmtrack.association.gnn import associate, associate_with_miss
 from swarmtrack.association.jpda import jpda_betas, pda_update
@@ -25,6 +26,7 @@ class Tracker:
         motion=None,
         association="gnn",
         jpda_cap=10_000,
+        fast=False,
     ):
         """filter_cls: a class or any callable (x0, P0) -> filter, e.g. an IMM factory.
         gamma: gate threshold on d2; None uses chi2(0.99, dim_z) of each scan's sensor.
@@ -40,6 +42,8 @@ class Tracker:
         association: "gnn" (one measurement per track) or "jpda" (exact per gate cluster;
         clusters with more than jpda_cap joint events fall back to GNN, counted in
         ``stats``). JPDA needs filters with ``gain`` (EKF/UKF, not the IMM).
+        fast: KD-tree pre-gate (sensors with to_cartesian), vectorized gating and
+        per-component assignment (``association/fast.py``); the loops are the reference.
         motion: callable dt -> (F, Q) for timestamped scans (``step(..., t=...)``); without
         it only the fixed F, Q are available.
         """
@@ -55,7 +59,7 @@ class Tracker:
         self.initiator = initiator
         self.gnn_cost = gnn_cost
         self.motion = motion
-        self.association, self.jpda_cap = association, jpda_cap
+        self.association, self.jpda_cap, self.fast = association, jpda_cap, fast
         self.stats = {"clusters": 0, "fallbacks": 0}  # JPDA clusters with measurements
         self.tracks = []
         self.next_id = 0
@@ -99,9 +103,14 @@ class Tracker:
         d2 = np.zeros((T, M))
         mask = np.zeros((T, M), dtype=bool)
         log_det = np.zeros(T)
+        pre = KDTreePregate(sensor, Z) if self.fast and hasattr(sensor, "to_cartesian") else None
         for i, t in enumerate(self.tracks):
             z_pred, S = t.kf.predict_measurement(sensor)
-            d2[i], mask[i] = gate(Z, z_pred, S, gamma, sensor.angle_idx)
+            if self.fast:
+                cand = None if pre is None else pre.candidates(z_pred, S, gamma)
+                d2[i], mask[i] = batch_gate(Z, z_pred, S, gamma, sensor.angle_idx, cand)
+            else:
+                d2[i], mask[i] = gate(Z, z_pred, S, gamma, sensor.angle_idx)
             log_det[i] = np.linalg.slogdet(2 * np.pi * S)[1]
 
         cost = d2 + log_det[:, None] if self.gnn_cost == "nll" else d2
@@ -135,6 +144,8 @@ class Tracker:
                     - np.log(max(1.0 - sensor.pd * 0.99, 1e-300))
                 )
                 pairs, free_tracks, free_meas = associate_with_miss(-log_lr, mask)
+            elif self.fast:
+                pairs, free_tracks, free_meas = component_assignment(cost, mask)
             else:
                 pairs, free_tracks, free_meas = associate(cost, mask)
 

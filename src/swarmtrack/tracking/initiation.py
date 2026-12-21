@@ -55,8 +55,9 @@ class TwoPointInitiator:
     Candidates that find no partner within ``max_age`` scans are dropped.
     """
 
-    def __init__(self, sensor, dt, q, v_max=200.0, max_age=2):
-        self.sensor, self.dt, self.q = sensor, dt, q
+    def __init__(self, sensor, dt, q, v_max=200.0, max_age=2, fast=False):
+        """fast: vectorized speed matrix (equal to the loop up to rounding, see scaling.md)."""
+        self.sensor, self.dt, self.q, self.fast = sensor, dt, q, fast
         self.v_max, self.max_age = v_max, max_age
         self.candidates = []  # (scan index, position, cartesian covariance)
         self.k = 0
@@ -72,12 +73,18 @@ class TwoPointInitiator:
         new_states, used = [], set()
 
         if self.candidates and pos:
-            speed = np.array(
-                [
-                    [np.linalg.norm(p - p1) / ((self.k - k1) * self.dt) for p in pos]
-                    for k1, p1, _ in self.candidates
-                ]
-            )
+            if self.fast:
+                k1s = np.array([c[0] for c in self.candidates])
+                P1 = np.array([c[1] for c in self.candidates])
+                dist = np.linalg.norm(np.asarray(pos)[None, :, :] - P1[:, None, :], axis=-1)
+                speed = dist / ((self.k - k1s) * self.dt)[:, None]
+            else:  # reference implementation
+                speed = np.array(
+                    [
+                        [np.linalg.norm(p - p1) / ((self.k - k1) * self.dt) for p in pos]
+                        for k1, p1, _ in self.candidates
+                    ]
+                )
             ok = speed < self.v_max
             rows, cols = linear_sum_assignment(np.where(ok, speed, 1e9))
             matched = set()
@@ -115,9 +122,9 @@ class TriangulationInitiator:
     by the two-point speed gate and by track confirmation.
     """
 
-    def __init__(self, cam_a, cam_b, dt, q, v_max=200.0, gamma=6.63):
+    def __init__(self, cam_a, cam_b, dt, q, v_max=200.0, gamma=6.63, fast=False):
         self.cam_a, self.cam_b, self.gamma = cam_a, cam_b, gamma
-        self.points = TwoPointInitiator(None, dt, q, v_max=v_max)
+        self.points = TwoPointInitiator(None, dt, q, v_max=v_max, fast=fast)
         self.pending = None  # camera a's free bearings of the current frame
 
     def pair(self, Za, Zb):
