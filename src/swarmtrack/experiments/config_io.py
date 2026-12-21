@@ -7,6 +7,7 @@ from pathlib import Path
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
 from swarmtrack.estimation.ukf import UnscentedKalmanFilter
 from swarmtrack.experiments.runner import Config
+from swarmtrack.world.targets import ManeuverConfig
 
 # Names usable for ``filter_cls`` in config files. Class names are accepted too.
 FILTERS = {"ekf": ExtendedKalmanFilter, "ukf": UnscentedKalmanFilter}
@@ -25,6 +26,10 @@ def config_from_dict(values):
             if value not in by_name:
                 raise ValueError(f"unknown filter {value!r}; expected one of {sorted(by_name)}")
             value = by_name[value]
+        elif key == "maneuver" and isinstance(value, dict):
+            value = ManeuverConfig(
+                **{k: tuple(v) if isinstance(v, list) else v for k, v in value.items()}
+            )
         elif isinstance(value, list):
             value = tuple(value)
         elif fields[key].type is float and isinstance(value, int):

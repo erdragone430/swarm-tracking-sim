@@ -21,7 +21,7 @@ from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import generate_scan
 from swarmtrack.tracking.initiation import TwoPointInitiator
 from swarmtrack.tracking.tracker import Tracker
-from swarmtrack.world.targets import simulate_scenario
+from swarmtrack.world.targets import ManeuverConfig, simulate_scenario
 
 
 @dataclass
@@ -43,6 +43,7 @@ class Config:
     init: str = "two_point"  # default since T02d; "single" = zero velocity and fixed P0
     v_max: float = 200.0  # two-point init: max implied speed [m/s] to pair two measurements
     gnn_cost: str = "d2"  # "d2" (Mahalanobis) or "nll" (d2 + ln|2 pi S|)
+    maneuver: ManeuverConfig | None = None  # None = nearly-constant-velocity targets
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -98,7 +99,14 @@ def run_once(cfg, seed):
 
     sensor = RadarSensor(cfg.sigma_r, cfg.sigma_ang, cfg.sigma_ang)
     targets = simulate_scenario(
-        cfg.n_targets, cfg.n_steps, cfg.dt, cfg.q, truth_rng, cfg.birth_pos, cfg.birth_vel
+        cfg.n_targets,
+        cfg.n_steps,
+        cfg.dt,
+        cfg.q,
+        truth_rng,
+        cfg.birth_pos,
+        cfg.birth_vel,
+        maneuver=cfg.maneuver,
     )
 
     P0 = np.diag([50.0**2] * 3 + [100.0**2] * 3)
