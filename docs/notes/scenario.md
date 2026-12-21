@@ -9,7 +9,7 @@ A simulator of the "world" the tracker has to explain:
 2. **Scan.** At each step `generate_scan` does the following:
    - each live target is **detected** with probability $P_d$ (a Bernoulli draw), and a detection is a noisy radar measurement;
    - the number of **false alarms** (clutter) is Poisson($\lambda$), and they are spread uniformly over the box $r \in [r_{min}, r_{max}]$, az $\in [-\pi, \pi)$, el $\in [\text{el}_{min}, \text{el}_{max}]$;
-   - the result is returned shuffled together with `origin` (target id, or −1 for clutter). Only metrics and tests may look at `origin`. The tracker never sees it.
+   - the result is returned together with `origin` (target id, or −1 for clutter). Only metrics and tests may look at `origin`. The tracker never sees it.
 
 ## Why we need it
 Tracking is hard because of three things: *missed detections*, *false alarms*, and *unknown, changing target numbers*. This generator controls each of them with one parameter ($P_d$, $\lambda$, and the birth/death times), so experiments can vary one difficulty at a time.
@@ -23,4 +23,5 @@ $P_d = 0.9$, $\lambda = 3$ per scan, 3 targets, 100 steps, targets near (4000, 3
 ## Failure modes / limitations
 - Only one RNG stream is used for everything (truth, detections, noise, clutter). Changing any one random draw shifts all the draws after it, so two configurations that differ in sensors do not see the same world. Task T00e addresses this.
 - `simulate_scenario` fails for `n_steps < 37`: the minimum lifetime of 20 steps makes the range of possible lifetimes empty.
+- Measurements are **not shuffled**: detections come first in target order, then clutter. The tracker doesn't use `origin`, but the order still leaks into tie-breaking in assignment and into the order in which new track IDs are given out. A tracker must never rely on that order.
 - Births happen only around one point (`birth_pos`) and there are no maneuvers (task T03).
