@@ -1,6 +1,6 @@
 {
   "command": "python3 examples/compare_drones.py 100 15 16",
-  "git": "fa327c8",
+  "git": "4ccfe99-dirty",
   "seed": 15,
   "n_runs": 100,
   "configs": [

@@ -1,6 +1,6 @@
 {
   "command": "python3 examples/compare_drones.py 100 15 16",
-  "git": "fa327c8",
+  "git": "4ccfe99-dirty",
   "seed": 16,
   "n_runs": 100,
   "config": {
@@ -304,5 +304,9 @@
       "mean": 370.3639572410464,
       "ci95": 8.570346393460472
     }
-  }
+  },
+  "closest_approach_m": 232.92305999238923,
+  "median_min_separation_m": 399.89616868632345,
+  "runs_below_d_min": 0,
+  "runs_in_repulsion_range": 14
 }
