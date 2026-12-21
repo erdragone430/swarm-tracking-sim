@@ -60,3 +60,21 @@ def test_info_drones_end_to_end():
     moved = np.linalg.norm(hist[-1]["platforms"]["uav0"] - hist[0]["platforms"]["uav0"])
     assert moved > 100.0  # the planner actually moves the drone
     np.testing.assert_array_equal(hist[-1]["platforms"]["surveillance"], [0.0, 0.0, 0.0])
+
+
+def test_repulsion_four_way_crossing():
+    """Four drones swap places across a circle, so all paths meet at the centre."""
+    angles = np.arange(4) * np.pi / 2 + 0.01
+    starts = [np.array([800 * np.cos(a), 800 * np.sin(a), 100.0]) for a in angles]
+    drones = [Drone(p, v_max=30.0, a_max=5.0) for p in starts]
+    goals = [-p + np.array([0, 0, 200.0]) for p in starts]
+    closest = np.inf
+    for _ in range(int(300 / DT)):
+        positions = [d.p.copy() for d in drones]
+        for i, d in enumerate(drones):
+            others = positions[:i] + positions[i + 1 :]
+            v = saturate(0.4 * (goals[i] - d.p), d.v_max) + repulsion(d.p, others)
+            d.step(track_velocity(d, v), DT)
+        P = np.array([d.p for d in drones])
+        closest = min(closest, min(np.linalg.norm(P[i] - P[j]) for i in range(4) for j in range(i)))
+    assert closest >= 50.0, closest

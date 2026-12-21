@@ -2,9 +2,9 @@
 
 Part 1: configs/drones.toml (two one-beam radars on drones plus a static surveillance
   radar); controller "info" vs. "hold", paired on the same seeds.
-Part 2 (stress): three "info" drones start 120 m apart, so the collision avoidance is
-  active from the first step and all three chase the same tracks; reports the closest
-  approach over all runs against d_min.
+Part 2 (stress): three "info" drones start 400 m apart (just outside the 300 m
+  repulsion range) and plan independently, so the planner can drive them together;
+  reports the closest approach over all runs against d_min.
 
 Usage: uv run python examples/compare_drones.py [n_runs] [seed] [seed_stress]
   defaults: 100, 15, 16. Writes docs/results/drones_*.{csv,json}.
@@ -50,7 +50,7 @@ stress = replace(
     info,
     platforms=(
         info.platforms[0],
-        *(replace(uav, id=f"uav{i}", position=(8000.0, 120.0 * i, 500.0)) for i in range(3)),
+        *(replace(uav, id=f"uav{i}", position=(8000.0, 400.0 * i, 500.0)) for i in range(3)),
     ),
 )
 runs = run_many(stress, n_runs, seed_stress, n_jobs=-1)
@@ -58,5 +58,7 @@ save_results("docs/results/drones_stress", runs, stress, seed_stress)
 sep = np.array([r["min_separation"] for r in runs])
 d_min = uav.drone.d_min
 print(f"stress: closest approach over {n_runs} runs = {sep.min():.1f} m (d_min {d_min:.0f} m);")
-print(f"  median {np.median(sep):.1f} m; runs below d_min: {(sep < d_min).sum()}")
+print(f"  median {np.median(sep):.1f} m; runs below d_min: {(sep < d_min).sum()};")
+d_act = uav.drone.d_act
+print(f"  runs that entered the repulsion range ({d_act:.0f} m): {(sep < d_act).sum()}")
 print(json.dumps({k: v[0] for k, v in summarize(runs).items()}, indent=1))
