@@ -59,3 +59,11 @@ def test_run_many_seed_spawning_independent():
 def test_run_many_parallel_equals_serial():
     cfg = Config(n_steps=40)
     assert run_many(cfg, n_runs=8, seed=3, n_jobs=4) == run_many(cfg, n_runs=8, seed=3)
+
+
+def test_tracker_q_defaults_to_truth_q():
+    from swarmtrack.experiments.runner import run_once
+
+    cfg = Config(n_steps=40)
+    assert run_once(Config(n_steps=40, tracker_q=cfg.q), 2) == run_once(cfg, 2)
+    assert run_once(Config(n_steps=40, tracker_q=5.0), 2) != run_once(cfg, 2)

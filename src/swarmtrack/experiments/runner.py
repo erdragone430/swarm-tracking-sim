@@ -44,6 +44,7 @@ class Config:
     v_max: float = 200.0  # two-point init: max implied speed [m/s] to pair two measurements
     gnn_cost: str = "d2"  # "d2" (Mahalanobis) or "nll" (d2 + ln|2 pi S|)
     maneuver: ManeuverConfig | None = None  # None = nearly-constant-velocity targets
+    tracker_q: float | None = None  # process noise assumed by the tracker; None = truth q
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -77,11 +78,15 @@ def summarize(results):
     return {key: mean_ci([r[key] for r in results])[:2] for key in results[0]}
 
 
+def _tracker_q(cfg):
+    return cfg.q if cfg.tracker_q is None else cfg.tracker_q
+
+
 def _make_initiator(cfg, sensor):
     if cfg.init == "single":
         return None
     if cfg.init == "two_point":
-        return TwoPointInitiator(sensor, cfg.dt, cfg.q, v_max=cfg.v_max)
+        return TwoPointInitiator(sensor, cfg.dt, _tracker_q(cfg), v_max=cfg.v_max)
     raise ValueError(f"unknown init {cfg.init!r}; expected 'single' or 'two_point'")
 
 
@@ -124,7 +129,7 @@ def simulate(cfg, seed, record=False):
     tracker = Tracker(
         sensor,
         cv_F(cfg.dt),
-        cv_Q(cfg.dt, cfg.q),
+        cv_Q(cfg.dt, _tracker_q(cfg)),
         cfg.filter_cls,
         gamma=chi2.ppf(0.99, 3),
         P0=P0,
