@@ -76,3 +76,59 @@ def paired_study(cases, n_runs, seed, out_prefix, labels=("a", "b"), n_jobs=-1):
     print(f"* = Bonferroni-corrected 95% CI excludes 0 ({n_comp} comparisons).")
     print("RMSE counts only truth-track pairs matched within 100 m.")
     return out
+
+
+def multi_study(configs, pairs, n_runs, seed, out_prefix, n_jobs=-1, metrics=None):
+    """Run each named config once on the same seeds, then compare the listed pairs.
+
+    configs: {name: cfg}; pairs: [(a, b), ...] reported as b - a. Every config's runs are
+    saved to ``<out_prefix>_<name>.{csv,json}``; the paired differences (plain and
+    Bonferroni over len(pairs) x number of metrics) go to ``<out_prefix>_pairs.json``.
+    ``metrics`` limits what is printed (all are saved). Returns {(a, b): diff}.
+    """
+    import json
+
+    from swarmtrack.experiments.results import git_revision, save_results
+
+    runs = {}
+    for name, cfg in configs.items():
+        runs[name] = run_many(cfg, n_runs, seed, n_jobs)
+        save_results(f"{out_prefix}_{name}", runs[name], cfg, seed)
+    n_metrics = len(next(iter(runs.values()))[0])
+    z = bonferroni_z(len(pairs) * n_metrics)
+    out, table = {}, []
+    for a, b in pairs:
+        diff = paired_diff(runs[a], runs[b])
+        out[(a, b)] = diff
+        print(f"{b} - {a}  ({n_runs} paired runs, seed {seed})", flush=True)
+        for key, (m, c, n) in diff.items():
+            table.append(
+                {
+                    "a": a,
+                    "b": b,
+                    "metric": key,
+                    "mean": m,
+                    "ci95": c,
+                    "ci95_bonferroni": c * z / 1.96,
+                    "n": n,
+                }
+            )
+            if metrics is None or key in metrics:
+                flag = "*" if abs(m) > c * z / 1.96 else " "
+                print(
+                    f"  {key:20s} {m:+8.3f} ± {c:.3f} (Bonferroni ± {c * z / 1.96:.3f}){flag}",
+                    flush=True,
+                )
+    meta = {
+        "git": git_revision(),
+        "seed": seed,
+        "n_runs": n_runs,
+        "configs": list(configs),
+        "n_comparisons": len(pairs) * n_metrics,
+        "pairs": table,
+    }
+    with open(f"{out_prefix}_pairs.json", "w") as f:
+        json.dump(meta, f, indent=2)
+    print(f"* = Bonferroni-corrected 95% CI excludes 0 ({len(pairs) * n_metrics} comparisons).")
+    print("RMSE counts only truth-track pairs matched within 100 m.")
+    return out

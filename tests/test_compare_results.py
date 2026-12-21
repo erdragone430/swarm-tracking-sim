@@ -64,3 +64,16 @@ def test_paired_study_writes_files(tmp_path, capsys):
     _, meta = load_results(tmp_path / "x_s_q")
     assert meta["n_comparisons"] == 7 and "paired_diff_q_minus_p" in meta
     assert "Bonferroni" in capsys.readouterr().out
+
+
+def test_multi_study_pairs_match_paired(tmp_path):
+    import json
+
+    from swarmtrack.experiments.compare import multi_study
+
+    cfgs = {"a": Config(n_steps=40), "b": Config(n_steps=40, init="single")}
+    out = multi_study(cfgs, [("a", "b")], 3, 2, str(tmp_path / "m"), n_jobs=1)
+    _, _, direct = paired(cfgs["a"], cfgs["b"], 3, 2)
+    assert out[("a", "b")]["ospa"] == direct["ospa"]
+    meta = json.loads((tmp_path / "m_pairs.json").read_text())
+    assert meta["n_comparisons"] == 7 and len(meta["pairs"]) == 7
