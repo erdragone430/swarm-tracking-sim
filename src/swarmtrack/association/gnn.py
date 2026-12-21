@@ -2,10 +2,14 @@ import numpy as np
 from scipy.optimize import linear_sum_assignment
 
 
-def associate(d2, mask, big=1e6):
-    """d2, mask: arrays (T, M). Returns (pairs, free_tracks, free_measurements)."""
-    T, M = d2.shape
-    cost = np.where(mask, d2, big)
+def associate(cost, mask, big=1e6):
+    """Minimum-cost one-to-one assignment restricted to gated pairs.
+
+    cost, mask: arrays (T, M), e.g. squared Mahalanobis distances and the gate mask.
+    Returns (pairs, free_tracks, free_measurements).
+    """
+    T, M = cost.shape
+    cost = np.where(mask, cost, big)
     rows, cols = linear_sum_assignment(cost)
 
     pairs = [(i, j) for i, j in zip(rows, cols, strict=True) if mask[i, j]]

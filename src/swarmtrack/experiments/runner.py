@@ -42,6 +42,7 @@ class Config:
     birth_vel: tuple = (60, 40, 0)
     init: str = "single"  # "single" (zero velocity, fixed P0) or "two_point"
     v_max: float = 200.0  # two-point init: max implied speed [m/s] to pair two measurements
+    gnn_cost: str = "d2"  # "d2" (Mahalanobis) or "nll" (d2 + ln|2 pi S|)
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -111,6 +112,7 @@ def run_once(cfg, seed):
         n_confirm=cfg.n_confirm,
         max_miss_confirmed=cfg.max_miss_confirmed,
         initiator=_make_initiator(cfg, sensor),
+        gnn_cost=cfg.gnn_cost,
     )
 
     ospa_values, alive_hist, match_hist, errors = [], [], [], []

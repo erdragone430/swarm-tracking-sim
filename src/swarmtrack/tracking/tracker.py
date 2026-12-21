@@ -18,17 +18,23 @@ class Tracker:
         max_miss_tentative=2,
         max_miss_confirmed=5,
         initiator=None,
+        gnn_cost="d2",
     ):
         """initiator: None starts a track from every unassociated measurement at its
         position with zero velocity and covariance P0 (single-point init); otherwise an
         object whose ``step(Z_free)`` returns new (x0, P0) pairs, e.g. TwoPointInitiator.
+        gnn_cost: "d2" assigns on the squared Mahalanobis distance; "nll" on the Gaussian
+        negative log-likelihood d2 + ln|2 pi S| (penalizes uncertain tracks).
         """
+        if gnn_cost not in ("d2", "nll"):
+            raise ValueError(f"unknown gnn_cost {gnn_cost!r}; expected 'd2' or 'nll'")
 
         self.sensor, self.F, self.Q = sensor, F, Q
         self.filter_cls, self.gamma, self.P0 = filter_cls, gamma, P0
         self.n_confirm = n_confirm
         self.max_miss_t, self.max_miss_c = max_miss_tentative, max_miss_confirmed
         self.initiator = initiator
+        self.gnn_cost = gnn_cost
         self.tracks = []
         self.next_id = 0
 
@@ -40,11 +46,14 @@ class Tracker:
         T, M = len(self.tracks), len(Z)
         d2 = np.zeros((T, M))
         mask = np.zeros((T, M), dtype=bool)
+        log_det = np.zeros(T)
         for i, t in enumerate(self.tracks):
             z_pred, S = t.kf.predict_measurement(self.sensor)
             d2[i], mask[i] = gate(Z, z_pred, S, self.gamma)
+            log_det[i] = np.linalg.slogdet(2 * np.pi * S)[1]
 
-        pairs, free_tracks, free_meas = associate(d2, mask)
+        cost = d2 + log_det[:, None] if self.gnn_cost == "nll" else d2
+        pairs, free_tracks, free_meas = associate(cost, mask)
 
         for i, j in pairs:
             self.tracks[i].kf.update(Z[j], self.sensor)
