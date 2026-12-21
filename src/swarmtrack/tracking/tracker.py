@@ -1,4 +1,5 @@
 import numpy as np
+from scipy.stats import chi2
 
 from swarmtrack.association.gating import gate
 from swarmtrack.association.gnn import associate
@@ -23,6 +24,7 @@ class Tracker:
         motion=None,
     ):
         """filter_cls: a class or any callable (x0, P0) -> filter, e.g. an IMM factory.
+        gamma: gate threshold on d2; None uses chi2(0.99, dim_z) of each scan's sensor.
         initiator: None starts a track from every unassociated measurement at its
         position with zero velocity and covariance P0 (single-point init); otherwise an
         object whose ``step(Z_free)`` returns new (x0, P0) pairs, e.g. TwoPointInitiator.
@@ -80,13 +82,14 @@ class Tracker:
         else:
             self.advance(t)
 
+        gamma = chi2.ppf(0.99, sensor.dim_z) if self.gamma is None else self.gamma
         T, M = len(self.tracks), len(Z)
         d2 = np.zeros((T, M))
         mask = np.zeros((T, M), dtype=bool)
         log_det = np.zeros(T)
         for i, t in enumerate(self.tracks):
             z_pred, S = t.kf.predict_measurement(sensor)
-            d2[i], mask[i] = gate(Z, z_pred, S, self.gamma, sensor.angle_idx)
+            d2[i], mask[i] = gate(Z, z_pred, S, gamma, sensor.angle_idx)
             log_det[i] = np.linalg.slogdet(2 * np.pi * S)[1]
 
         cost = d2 + log_det[:, None] if self.gnn_cost == "nll" else d2

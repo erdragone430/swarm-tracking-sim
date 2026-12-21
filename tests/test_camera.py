@@ -104,3 +104,41 @@ def test_triangulation_initiator_starts_a_track_after_two_frames():
 
 def test_direction_is_unit():
     assert np.isclose(np.linalg.norm(direction(0.3, -0.2)), 1.0)
+
+
+# ---- integration -------------------------------------------------------------------
+LOOK = (5500.0, 4000.0, 1500.0)  # middle of the target area
+
+
+def camera_config(position, sigma=0.001):
+    """A camera at ``position`` aimed at the middle of the target area."""
+    from swarmtrack.experiments.runner import SensorConfig
+
+    d = np.subtract(LOOK, position)
+    bore = (float(np.arctan2(d[1], d[0])), float(np.arctan2(d[2], np.hypot(d[0], d[1]))))
+    return SensorConfig(kind="camera", position=position, boresight=bore, sigma_ang=sigma)
+
+
+def test_radar_plus_camera_end_to_end():
+    from swarmtrack.experiments.runner import Config, SensorConfig, run_once
+
+    cfg = Config(n_steps=40, sensors=(SensorConfig(), camera_config((8000.0, -2000.0, 0.0))))
+    r = run_once(cfg, 1)
+    assert np.isfinite(r["ospa"]) and r["continuity"] > 0.5
+
+
+def test_two_cameras_start_and_hold_tracks():
+    from swarmtrack.experiments.runner import Config, run_many, summarize
+
+    cams = (camera_config((0.0, 0.0, 0.0)), camera_config((8000.0, -2000.0, 0.0)))
+    s = summarize(run_many(Config(n_steps=60, sensors=cams), 10, 0))
+    assert s["continuity"][0] > 0.7 and s["ospa"][0] < 60.0
+
+
+@pytest.mark.slow
+def test_fused_radar_camera_nees_is_consistent():
+    from swarmtrack.experiments.runner import Config, SensorConfig, run_many, summarize
+
+    cfg = Config(sensors=(SensorConfig(), camera_config((8000.0, -2000.0, 0.0))))
+    m, _ = summarize(run_many(cfg, 200, 0, n_jobs=-1))["nees"]
+    assert 5.0 < m < 7.5

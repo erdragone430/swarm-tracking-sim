@@ -2,7 +2,6 @@ from dataclasses import dataclass
 
 import numpy as np
 from joblib import Parallel, delayed
-from scipy.stats import chi2
 
 from swarmtrack.core.rng import named_stream
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
@@ -18,20 +17,26 @@ from swarmtrack.metrics.tracking_metrics import (
     id_switches,
     rmse,
 )
+from swarmtrack.sensing.camera import CameraSensor
 from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import Scan, generate_scan
-from swarmtrack.tracking.initiation import TwoPointInitiator
+from swarmtrack.tracking.initiation import TriangulationInitiator, TwoPointInitiator
 from swarmtrack.tracking.tracker import Tracker
 from swarmtrack.world.targets import ManeuverConfig, simulate_scenario
 
 
 @dataclass(frozen=True)
 class SensorConfig:
-    """One radar. None fields take the Config value (sigma_r, sigma_ang, pd, clutter_rate).
+    """One sensor. None fields take the Config value (sigma_r, sigma_ang, pd, clutter_rate).
 
-    It scans at steps k = offset, offset + period, ...; position is in metres.
+    kind: "radar" or "camera" (bearing-only; sigma_ang is its angle noise, clutter_rate
+    its false positives per frame; boresight = (az, el), half_fov = (half az, half el)
+    in rad and max_range in m set its field of view). It scans at steps k = offset,
+    offset + period, ...; position is in metres. Two cameras with the same schedule
+    start tracks by triangulation (the first two cameras listed).
     """
 
+    kind: str = "radar"
     position: tuple = (0.0, 0.0, 0.0)
     period: int = 1
     offset: int = 0
@@ -39,6 +44,9 @@ class SensorConfig:
     sigma_ang: float | None = None
     pd: float | None = None
     clutter_rate: float | None = None
+    boresight: tuple = (0.0, 0.0)
+    half_fov: tuple = (np.pi / 3, np.pi / 4)
+    max_range: float = 15000.0
 
 
 @dataclass
@@ -112,6 +120,23 @@ def _make_initiator(cfg, sensor, dt):
     raise ValueError(f"unknown init {cfg.init!r}; expected 'single' or 'two_point'")
 
 
+def _make_initiators(cfg, sensors):
+    """{sensor id: initiator}: one per radar, one shared by the first two cameras."""
+    out = {
+        m.id: _make_initiator(cfg, m, cfg.dt * sc.period)
+        for sc, _, m, _, _ in sensors
+        if sc.kind == "radar"
+    }
+    cams = [(sc, m) for sc, _, m, _, _ in sensors if sc.kind == "camera"]
+    if len(cams) >= 2:
+        (sa, ca), (sb, cb) = cams[:2]
+        if (sa.period, sa.offset) != (sb.period, sb.offset):
+            raise ValueError("the two triangulating cameras must scan at the same times")
+        tri = TriangulationInitiator(ca, cb, cfg.dt * sa.period, _tracker_q(cfg), cfg.v_max)
+        out[ca.id] = out[cb.id] = tri
+    return out
+
+
 def run_once(cfg, seed):
     """One simulation run; returns a dict of per-run metrics.
 
@@ -134,27 +159,36 @@ def simulate(cfg, seed, record=False):
     ss = seed if isinstance(seed, np.random.SeedSequence) else np.random.SeedSequence(seed)
     truth_rng = named_stream(ss, "truth")
 
-    # Per radar i: the sensor that generates the data, the model the tracker believes
-    # (tracker_sigma_* mismatch), and its own RNG streams "sensor:radar<i>" and
-    # "clutter:radar<i>", so adding a radar leaves the others' measurements unchanged.
+    # Per sensor i: the sensor that generates the data, the model the tracker believes
+    # (tracker_sigma_* mismatch), and its own RNG streams "sensor:<kind><i>" and
+    # "clutter:<kind><i>", so adding a sensor leaves the others' measurements unchanged.
     radars = []
     for i, sc in enumerate(cfg.sensors or (SensorConfig(),)):
-        sid = f"radar{i}"
-        s_r = cfg.sigma_r if sc.sigma_r is None else sc.sigma_r
+        sid = f"{sc.kind}{i}"
         s_ang = cfg.sigma_ang if sc.sigma_ang is None else sc.sigma_ang
-        sensor = RadarSensor(
-            s_r,
-            s_ang,
-            s_ang,
-            position=sc.position,
-            pd=cfg.pd if sc.pd is None else sc.pd,
-            clutter_rate=cfg.clutter_rate if sc.clutter_rate is None else sc.clutter_rate,
-            bounds=(cfg.r_min, 8000.0, 0.0, 1.0),  # clutter region around the radar
-            id=sid,
-        )
-        t_r = s_r if cfg.tracker_sigma_r is None else cfg.tracker_sigma_r
         t_ang = s_ang if cfg.tracker_sigma_ang is None else cfg.tracker_sigma_ang
-        model = RadarSensor(t_r, t_ang, t_ang, position=sc.position, id=sid)
+        pd = cfg.pd if sc.pd is None else sc.pd
+        rate = cfg.clutter_rate if sc.clutter_rate is None else sc.clutter_rate
+        if sc.kind == "radar":
+            s_r = cfg.sigma_r if sc.sigma_r is None else sc.sigma_r
+            t_r = s_r if cfg.tracker_sigma_r is None else cfg.tracker_sigma_r
+            sensor = RadarSensor(
+                s_r,
+                s_ang,
+                s_ang,
+                position=sc.position,
+                pd=pd,
+                clutter_rate=rate,
+                bounds=(cfg.r_min, 8000.0, 0.0, 1.0),  # clutter region around the radar
+                id=sid,
+            )
+            model = RadarSensor(t_r, t_ang, t_ang, position=sc.position, id=sid)
+        elif sc.kind == "camera":
+            fov = {"boresight": sc.boresight, "half_fov": sc.half_fov, "max_range": sc.max_range}
+            sensor = CameraSensor(s_ang, sc.position, pd=pd, fp_rate=rate, id=sid, **fov)
+            model = CameraSensor(t_ang, sc.position, id=sid, **fov)
+        else:
+            raise ValueError(f"unknown sensor kind {sc.kind!r}; expected 'radar' or 'camera'")
         streams = named_stream(ss, f"sensor:{sid}"), named_stream(ss, f"clutter:{sid}")
         radars.append((sc, sensor, model, *streams))
     targets = simulate_scenario(
@@ -174,11 +208,11 @@ def simulate(cfg, seed, record=False):
         cv_F(cfg.dt),
         cv_Q(cfg.dt, _tracker_q(cfg)),
         make_imm_factory(cfg.imm, cfg.dt, cfg.filter_cls) if cfg.imm else cfg.filter_cls,
-        gamma=chi2.ppf(0.99, radars[0][2].dim_z),
+        gamma=None,  # chi2(0.99, dim_z) of each scan's sensor
         P0=P0,
         n_confirm=cfg.n_confirm,
         max_miss_confirmed=cfg.max_miss_confirmed,
-        initiator={m.id: _make_initiator(cfg, m, cfg.dt * sc.period) for sc, _, m, _, _ in radars},
+        initiator=_make_initiators(cfg, radars),
         gnn_cost=cfg.gnn_cost,
         motion=lambda dt: (cv_F(dt), cv_Q(dt, _tracker_q(cfg))),
     )
