@@ -4,6 +4,10 @@
 
 A simulator of a drone swarm that **senses** targets with noisy sensors, **decides** whom to follow, and **acts** by moving to see better. The current stage (Level 1) is the multi-target tracking core: radar measurements with missed detections and clutter, Kalman-family filters, gating, global-nearest-neighbour association, track management, and Monte Carlo evaluation with paired comparisons and confidence intervals.
 
+![Tracking maneuvering targets (seed 0)](docs/media/tracking_maneuvering.gif)
+
+*A CV-model tracker on maneuvering targets: coloured lines are true paths, black dots detections, grey crosses clutter, squares with ellipses confirmed tracks (2σ). Watch the tracks overshoot in turns, which is the motivation for the IMM filter. `uv run python examples/animate_demo.py 0`.*
+
 ## Quick start
 
 ```bash

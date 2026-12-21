@@ -13,4 +13,5 @@ Short notes, one per component: what it is, why it is needed, the key equations 
 7. [maneuvering_targets.md](maneuvering_targets.md): turns and accelerations in the truth
 8. [metrics.md](metrics.md): scoring a multi-target tracker
 9. [consistency.md](consistency.md): checking that a filter's uncertainty is honest
-10. [experiments.md](experiments.md): Monte Carlo, seeds, paired comparisons and confidence intervals
+10. [visualization.md](visualization.md): animations and plots
+11. [experiments.md](experiments.md): Monte Carlo, seeds, paired comparisons and confidence intervals
