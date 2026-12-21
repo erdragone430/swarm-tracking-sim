@@ -16,4 +16,4 @@ Short notes, one per component: what it is, why it is needed, the key equations 
 10. [visualization.md](visualization.md): animations and plots
 11. [experiments.md](experiments.md): Monte Carlo, seeds, paired comparisons and confidence intervals
 12. [sensor_management.md](sensor_management.md) → [auction.md](auction.md): deciding where sensors look (Level 2)
-13. [drones.md](drones.md): moving sensor platforms (Level 3)
+13. [drones.md](drones.md): moving sensor platforms (Level 3) → [closed_loop.md](closed_loop.md): sense → decide → act

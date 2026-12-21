@@ -50,6 +50,7 @@ class SteerableSensor:
     def __init__(self, base, capacity=1, beam_half_width=0.05):
         self.base, self.capacity, self.beam_half_width = base, capacity, beam_half_width
         self.axes = np.empty((0, 3))
+        self.aims = np.empty((0, 3))
 
     def __getattr__(self, name):  # only called for attributes not set on the wrapper
         return getattr(self.base, name)
@@ -58,6 +59,7 @@ class SteerableSensor:
         P = np.asarray(positions, float).reshape(-1, 3)
         if len(P) > self.capacity:
             raise ValueError(f"{len(P)} beams requested, capacity is {self.capacity}")
+        self.aims = P.copy()  # where the beams point (recorded for animations)
         self.axes = _unit(P - self.base.position) if len(P) else np.empty((0, 3))
 
     def _in_beam(self, directions):

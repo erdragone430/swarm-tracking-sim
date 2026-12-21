@@ -109,6 +109,10 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 
 **12. Drones that move to see better, without colliding.** The two beam radars of finding 11, mounted on drones (point-mass dynamics, |v| ≤ 30 m/s, |a| ≤ 5 m/s²), pick their next position by expected information gain on their assigned tracks. Against hovering drones this lowers position uncertainty by 9% (trace(P) −10.1 ± 1.5 m²) and OSPA by 0.30 ± 0.15 m (100 paired runs, seed 15). The gain is modest because the targets outrun the drones. A barrier-shaped repulsion keeps drones apart. The first gain let two drones flying head-on close to 41 m (minimum 50 m); after re-sizing it from the braking distance, the closest approach over 100 stress runs is 232.9 m. Details: [docs/notes/drones.md](docs/notes/drones.md). Command: `uv run python examples/compare_drones.py 100 15 16`.
 
+![Closed sense → decide → act loop (seed 0)](docs/media/closed_loop.gif)
+
+*Two drones (triangles) aim their beams (dashed) at the tracks with the most expected information gain and fly to where that gain is larger; a static surveillance radar starts tracks. `uv run python examples/animate_closed_loop.py 0`; see [docs/notes/closed_loop.md](docs/notes/closed_loop.md).*
+
 **Current baseline** (`Config()`: EKF, two-point init, 3 targets, P_d = 0.9, 3 clutter points per scan; 200 runs, seed 0): OSPA 28.05 ± 0.59 m, RMSE 27.94 ± 0.41 m\*, ID switches 0.070 ± 0.045, continuity 0.944 ± 0.002, false tracks 0.113 ± 0.003 per step, track NEES 6.13 ± 0.13 (6 = consistent). Command: `uv run python examples/baseline.py 200 0`; data: `docs/results/baseline_*`.
 
 \* RMSE counts only truth–track pairs matched within 100 m, so a tracker that loses targets can show a lower RMSE. Always read it together with OSPA and continuity.

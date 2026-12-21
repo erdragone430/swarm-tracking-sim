@@ -25,16 +25,51 @@ def ellipse_params(P_xy, n_sigma=2.0):
 
 
 def _limits(history, margin=600.0):
-    pts = np.array([x[:2] for h in history for x in h["truth"].values()])
+    pts = [x[:2] for h in history for x in h["truth"].values()]
+    pts += [p[:2] for h in history for p in h.get("platforms", {}).values()]
+    pts = np.array(pts)
     lo, hi = pts.min(axis=0) - margin, pts.max(axis=0) + margin
     span = max(hi - lo)  # square view so circles look like circles
     mid = (lo + hi) / 2
     return (mid[0] - span / 2, mid[0] + span / 2), (mid[1] - span / 2, mid[1] + span / 2)
 
 
-def animate(history, sensor, path, title="", fps=8, dpi=80, trail=None):
-    """Write a GIF of a recorded run (``simulate(..., record=True)``) to ``path``."""
-    fig, ax = plt.subplots(figsize=(6.4, 6.0))
+def _draw_platforms(ax, history, frame, start):
+    """Sensor platforms (trail and triangle) and the beams of this step (dashed)."""
+    h = history[frame]
+    for n, (b_from, b_to) in enumerate(h.get("beams", [])):
+        ax.plot(
+            [b_from[0], b_to[0]],
+            [b_from[1], b_to[1]],
+            linestyle="--",
+            linewidth=0.9,
+            color=TEXT_2,
+            label="beam" if n == 0 else None,
+        )
+    for n, (pid, pos) in enumerate(h.get("platforms", {}).items()):
+        trail = np.array([hh["platforms"][pid][:2] for hh in history[start : frame + 1]])
+        ax.plot(trail[:, 0], trail[:, 1], linewidth=1.2, color=TEXT_2)
+        ax.plot(
+            *pos[:2],
+            marker="^",
+            markersize=9,
+            linestyle="none",
+            markerfacecolor="#ffffff",
+            markeredgecolor=TEXT,
+            markeredgewidth=1.5,
+            label="sensor platform" if n == 0 else None,
+        )
+        ax.annotate(
+            pid, pos[:2], xytext=(7, -10), textcoords="offset points", fontsize=7, color=TEXT_2
+        )
+
+
+def animate(history, sensor, path, title="", fps=8, dpi=80, trail=None, legend_outside=False):
+    """Write a GIF of a recorded run (``simulate(..., record=True)``) to ``path``.
+
+    legend_outside: put the legend right of the plot (when platforms fill the corners).
+    """
+    fig, ax = plt.subplots(figsize=(8.2, 6.0) if legend_outside else (6.4, 6.0))
     xlim, ylim = _limits(history)
     ids = sorted({i for h in history for i in h["truth"]})
     colors = {i: TARGET_COLORS[n % len(TARGET_COLORS)] for n, i in enumerate(ids)}
@@ -114,13 +149,17 @@ def animate(history, sensor, path, title="", fps=8, dpi=80, trail=None):
             markeredgecolor=TEXT,
             label="confirmed track (2σ)",
         )
+        _draw_platforms(ax, history, frame, start)
         ax.set_title(f"{title}  step {h['k']}", fontsize=10, loc="left", color=TEXT)
         ax.set_xlabel("x [m]", color=TEXT)
         ax.set_ylabel("y [m]", color=TEXT)
         ax.tick_params(colors=TEXT_2, labelcolor=TEXT, labelsize=8)
         for side in ("top", "right"):
             ax.spines[side].set_visible(False)
-        leg = ax.legend(loc="upper left", fontsize=7, frameon=True, framealpha=0.9)
+        if legend_outside:
+            leg = ax.legend(loc="upper left", bbox_to_anchor=(1.02, 1.0), fontsize=7)
+        else:
+            leg = ax.legend(loc="upper left", fontsize=7, frameon=True, framealpha=0.9)
         leg.get_frame().set_edgecolor(GRID)
 
     anim = FuncAnimation(fig, draw, frames=len(history))
