@@ -41,8 +41,8 @@ def summarize(results):
     out = {}
     for key in results[0]:
         values = np.array([r[key] for r in results])
-        mean = np.mean(values)
-        ci = 1.96 * np.std(values, ddof=1) / np.sqrt(len(values))         
+        mean = np.nanmean(values)
+        ci = 1.96 * np.nanstd(values, ddof=1) / np.sqrt(len(values))         
         out[key] = (mean, ci)
     return out
 
