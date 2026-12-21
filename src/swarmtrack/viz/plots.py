@@ -85,6 +85,7 @@ def lines(rows, x, series, metric, title=None, ylabel=None, ax=None, colors=None
     if len(levels) > len(ORDINAL):
         raise ValueError(f"at most {len(ORDINAL)} series; facet or fold the rest")
     palette = [colors[v] for v in levels] if colors else ORDINAL
+    ends = []  # (y, x, text) of each line end, for the direct labels
     if ax is None:
         _, ax = plt.subplots(figsize=(6.5, 3.6))
     ax.grid(axis="y", color=GRID, linewidth=0.8)
@@ -108,15 +109,8 @@ def lines(rows, x, series, metric, title=None, ylabel=None, ax=None, colors=None
             capsize=2,
             label=f"{series} = {level}",
         )
-        ax.annotate(
-            f"{level}",
-            (xs[-1], ms[-1]),
-            xytext=(6, 0),
-            textcoords="offset points",
-            va="center",
-            fontsize=8,
-            color=TEXT,
-        )
+        ends.append((ms[-1], xs[-1], f"{level}"))
+    _end_labels(ax, ends)
     ax.set_xticks(x_vals)
     ax.set_xlabel(x)
     ax.set_ylabel(ylabel or metric)
@@ -126,6 +120,28 @@ def lines(rows, x, series, metric, title=None, ylabel=None, ax=None, colors=None
         text.set_color(TEXT)
     _style(ax)
     return ax
+
+
+def _end_labels(ax, ends, min_gap=0.06):
+    """Direct labels at the line ends, pushed apart to at least ``min_gap`` of the y-range."""
+    lo, hi = ax.get_ylim()
+    gap = min_gap * (hi - lo)
+    to_pts = 72 / ax.figure.dpi  # display pixels -> points
+    prev = None
+    for y, x, text in sorted(ends):
+        y_lab = y if prev is None else max(y, prev + gap)
+        prev = y_lab
+        dy = (ax.transData.transform((x, y_lab))[1] - ax.transData.transform((x, y))[1]) * to_pts
+        ax.annotate(
+            text,
+            (x, y),
+            xytext=(6, dy),
+            textcoords="offset points",
+            va="center",
+            fontsize=8,
+            color=TEXT,
+            annotation_clip=False,
+        )
 
 
 def save(fig_or_ax, path, dpi=150):
