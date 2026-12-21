@@ -1,6 +1,6 @@
 # swarm-tracking-sim
 
-> **v0.1, Level 1: the tracking core.** Every number in this README comes from a committed result file in `docs/results/` (a JSON file records the command, git revision and seed), and the command is given next to it. Level 2 (sensor management) has started: see finding 11. Mobile drones and decentralized tracking are the next levels.
+> **v0.2: Level 1 (the tracking core) and Level 2 (sensor management).** Every number in this README comes from a committed result file in `docs/results/` (a JSON file records the command, git revision and seed), and the command is given next to it. Level 2 decides where steerable sensors look (finding 11). Mobile drones and decentralized tracking are the next levels.
 
 A simulator of a drone swarm that **senses** targets with noisy sensors, **decides** whom to follow, and **acts** by moving to see better. Level 1 is the multi-target tracking core: radar and camera measurements with missed detections and clutter, Kalman-family and IMM filters, gating, GNN and JPDA association, track management, multi-sensor fusion, a fast path for hundreds of targets, and Monte Carlo evaluation with paired comparisons and confidence intervals.
 
