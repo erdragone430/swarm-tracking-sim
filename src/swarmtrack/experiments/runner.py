@@ -40,7 +40,7 @@ class Config:
     r_min: float = 500.0
     birth_pos: tuple = (4000, 3000, 1500)
     birth_vel: tuple = (60, 40, 0)
-    init: str = "single"  # "single" (zero velocity, fixed P0) or "two_point"
+    init: str = "two_point"  # default since T02d; "single" = zero velocity and fixed P0
     v_max: float = 200.0  # two-point init: max implied speed [m/s] to pair two measurements
     gnn_cost: str = "d2"  # "d2" (Mahalanobis) or "nll" (d2 + ln|2 pi S|)
 

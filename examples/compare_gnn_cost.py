@@ -13,8 +13,9 @@ from swarmtrack.experiments.runner import Config
 n_runs = int(sys.argv[1]) if len(sys.argv) > 1 else 1000
 seed = int(sys.argv[2]) if len(sys.argv) > 2 else 0
 scenarios = {
-    "default": Config(),
-    "clutter30": Config(clutter_rate=30.0),
+    # init is pinned explicitly so the committed results stay reproducible
+    "default": Config(init="single"),
+    "clutter30": Config(init="single", clutter_rate=30.0),
     "two_point": Config(init="two_point"),
     "two_point_clutter30": Config(init="two_point", clutter_rate=30.0),
 }
