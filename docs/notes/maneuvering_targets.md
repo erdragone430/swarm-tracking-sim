@@ -6,7 +6,7 @@
 A truth generator in which each target flies a sequence of **segments**. Each segment lasts 10–30 steps (uniform) and is one of:
 
 - a **coordinated turn** (probability 0.5): the horizontal velocity rotates at a constant rate ω, with |ω| uniform in [0.05, 0.15] rad/s (about 3–9°/s) and a random sign; speed is constant;
-- a **constant along-track acceleration** (probability 0.2): $a$ along the velocity direction at the start of the segment, with |a| uniform in [1, 4] m/s² and a random sign (speeding up or braking);
+- a **constant along-track acceleration** (probability 0.2): $a$ along the velocity direction at the start of the segment, with |a| uniform in [1, 4] m/s² and a random sign (speeding up or braking), active only while the speed stays within [20, 150] m/s;
 - **constant velocity** otherwise.
 
 The small random acceleration (q) of the CV model is added on top in every segment. `TargetTruth.modes[k]` records the segment kind of the transition k → k+1, which is useful for scoring mode estimation (IMM, task T04) and for plots.
@@ -31,4 +31,4 @@ To a CV filter, a turn looks like a *persistent* acceleration of several m/s². 
 - **Abrupt mode switches.** The turn rate jumps instantly at segment boundaries. Real aircraft roll into a turn over a second or two.
 - **Turns only in the horizontal plane;** climbs come only from process noise.
 - **Truth draws shift.** Enabling maneuvers draws extra random numbers from the `truth` stream, so the targets differ from the CV scenario with the same seed. Comparisons between *trackers* on the maneuvering scenario stay paired; comparisons "CV vs. maneuvering scenario" do not.
-- **Braking segments** can, in principle, drive the speed towards 0 or reverse the direction on a long segment. With 72 m/s, at most 4 m/s² and 30 steps, that requires about 18 s of hard braking, so it can happen rarely.
+- **Speed band.** An acceleration segment stops accelerating once the speed leaves [20, 150] m/s (`speed_range`), and the target continues at constant velocity. Without this, braking at 4 m/s² for up to 30 steps would stop a 72 m/s target and reverse it, which happened in about half of the long braking segments.

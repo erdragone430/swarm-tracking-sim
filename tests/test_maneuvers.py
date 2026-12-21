@@ -54,7 +54,12 @@ def test_ct_position_is_arc():
 
 def test_ca_segment_constant_along_track_acceleration():
     states, modes = simulate_maneuvering_target(
-        X0, 1.0, 30, 0.0, np.random.default_rng(1), ONLY_ACCEL
+        X0,
+        1.0,
+        10,
+        0.0,
+        np.random.default_rng(1),
+        ONLY_ACCEL,  # stays in speed band
     )
     assert np.all(modes == ACCEL)
     acc = np.diff(states[:, 3:], axis=0)
@@ -98,3 +103,15 @@ def test_scenario_with_maneuvers_builds(seed):
     )
     for t in targets:
         assert len(t.modes) == len(t.states) - 1
+
+
+def test_braking_never_stops_or_reverses():
+    brake = ManeuverConfig(p_turn=0.0, p_accel=1.0, segment_steps=(60, 60), accel_range=(4.0, 4.0))
+    for seed in range(20):
+        states, _ = simulate_maneuvering_target(
+            X0, 1.0, 60, 0.0, np.random.default_rng(seed), brake
+        )
+        speed = np.linalg.norm(states[:, 3:], axis=1)
+        assert speed.min() > 20.0 - 4.0 - 1e-9  # at most one step past the lower bound
+        assert speed.max() < 150.0 + 4.0 + 1e-9
+        assert np.all(states[1:, 3:] @ X0[3:] > 0)  # never reverses

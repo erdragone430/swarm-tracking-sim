@@ -47,6 +47,8 @@ class ManeuverConfig:
     rad/s, random sign), a constant along-track acceleration with probability
     ``p_accel`` (|a| uniform in ``accel_range`` m/s^2, random sign), and constant
     velocity otherwise. Process noise q is added on top in every segment.
+    An acceleration segment stops accelerating (continues at constant velocity) once the
+    speed leaves ``speed_range``, so braking never stops or reverses a target.
     """
 
     p_turn: float = 0.5
@@ -54,6 +56,7 @@ class ManeuverConfig:
     segment_steps: tuple = (10, 30)
     omega_range: tuple = (0.05, 0.15)
     accel_range: tuple = (1.0, 4.0)
+    speed_range: tuple = (20.0, 150.0)
 
 
 def simulate_maneuvering_target(x0, dt, n_steps, q, rng, m):
@@ -79,6 +82,12 @@ def simulate_maneuvering_target(x0, dt, n_steps, q, rng, m):
         else:
             mode, F, acc = CV, cv_F(dt), np.zeros(3)
         for _ in range(min(length, n_steps - k)):
+            if mode == ACCEL:
+                speed, along = np.linalg.norm(states[k, 3:]), acc @ states[k, 3:]
+                too_slow = speed < m.speed_range[0] and along < 0
+                too_fast = speed > m.speed_range[1] and along > 0
+                if too_slow or too_fast:
+                    acc = np.zeros(3)  # leave the speed band no further
             a = acc + np.sqrt(q) * rng.standard_normal(3)
             states[k + 1] = F @ states[k] + np.concatenate([dt**2 / 2 * a, dt * a])
             modes[k] = mode
