@@ -3,7 +3,8 @@ from dataclasses import dataclass
 import numpy as np
 from joblib import Parallel, delayed
 
-from swarmtrack.control.drone import Drone, goto, orbit
+from swarmtrack.control.drone import Drone, goto, orbit, track_velocity
+from swarmtrack.control.planner import plan_goal, repulsion
 from swarmtrack.core.rng import named_stream
 from swarmtrack.decision.policy import Policy
 from swarmtrack.estimation.ekf import ExtendedKalmanFilter
@@ -58,9 +59,13 @@ class SensorConfig:
 class DroneConfig:
     """Moves a platform: a double integrator with |v| <= v_max, |a| <= a_max.
 
-    controller: "hold" (stay at the start), "waypoint" (fly to ``waypoint``) or "orbit"
-    (circle ``center`` at ``radius`` and ``speed``). Integrated with ``substeps`` steps
-    per simulation step. The heading follows the horizontal velocity.
+    controller: "hold" (stay at the start), "waypoint" (fly to ``waypoint``), "orbit"
+    (circle ``center`` at ``radius`` and ``speed``) or "info" (every ``replan_period``
+    steps fly toward the best of ``n_candidates`` sampled positions by expected
+    information gain on the drone's assigned tracks, keeping ``standoff`` from tracks).
+    Integrated with ``substeps`` steps per simulation step. The heading follows the
+    horizontal velocity. With several drones, a repulsive velocity (d_min, d_act, k_rep)
+    keeps them apart.
     """
 
     v_max: float = 30.0
@@ -71,6 +76,12 @@ class DroneConfig:
     radius: float = 500.0
     speed: float = 20.0
     substeps: int = 10
+    n_candidates: int = 16
+    standoff: float = 1500.0
+    replan_period: int = 5
+    d_min: float = 50.0
+    d_act: float = 300.0
+    k_rep: float = 10_000.0
 
 
 @dataclass(frozen=True)
@@ -195,24 +206,73 @@ def run_once(cfg, seed):
     return simulate(cfg, seed)[0]
 
 
-def _move_drones(platforms, dt):
-    """Fly every drone over one simulation step and carry its platform along."""
-    for pc, plat, drone in platforms:
-        if drone is None:
-            continue
-        dc, h = pc.drone, dt / pc.drone.substeps
-        for _ in range(dc.substeps):
-            if dc.controller == "hold":
-                a = goto(drone, pc.position)
-            elif dc.controller == "waypoint":
-                a = goto(drone, dc.waypoint)
-            elif dc.controller == "orbit":
+def _move_drones(platforms, dt, goals):
+    """Fly every drone over one simulation step and carry its platform along.
+
+    Drones move together substep by substep, so the repulsion sees current positions.
+    Returns the smallest distance between two drones over the substeps (inf if < 2).
+    """
+    flying = [(pc, plat, d) for pc, plat, d in platforms if d is not None]
+    if not flying:
+        return np.inf
+    n_sub = max(pc.drone.substeps for pc, _, _ in flying)
+    min_sep = np.inf
+    for _ in range(n_sub):
+        positions = [d.p.copy() for _, _, d in flying]
+        for i, (pc, _, drone) in enumerate(flying):
+            dc = pc.drone
+            others = positions[:i] + positions[i + 1 :]
+            # collision avoidance: a velocity term on top of the controller's command
+            v_rep = repulsion(drone.p, others, dc.d_min, dc.d_act, dc.k_rep) if others else None
+            if dc.controller == "orbit":
                 a = orbit(drone, dc.center, dc.radius, dc.speed)
+                if v_rep is not None:
+                    a = a + track_velocity(drone, drone.v + v_rep)
+            elif dc.controller in ("hold", "waypoint", "info"):
+                target = {"hold": pc.position, "waypoint": dc.waypoint, "info": goals[pc.id]}
+                a = goto(drone, target[dc.controller], v_extra=v_rep)
             else:
                 raise ValueError(f"unknown controller {dc.controller!r}")
-            drone.step(a, h)
+            drone.step(a, dt / n_sub)
+        P = np.array([d.p for _, _, d in flying])
+        for i in range(len(P)):
+            for j in range(i + 1, len(P)):
+                min_sep = min(min_sep, float(np.linalg.norm(P[i] - P[j])))
+    for _, plat, drone in flying:
         heading = drone.heading
         plat.set_pose(drone.p, plat.heading if heading is None else heading)
+    return min_sep
+
+
+def _plan(platforms, goals, tracker, rng, dt):
+    """New goals for the "info" drones from the tracks their sensors are assigned to
+    (steerable sensors) or see (others)."""
+    for pc, plat, drone in platforms:
+        if drone is None or pc.drone.controller != "info":
+            continue
+        tracks, seen = [], set()
+        for s in plat.sensors[1::2]:  # the tracker-side models (sensor, model pairs)
+            mine = getattr(s, "assigned", None)
+            if mine is None:
+                mine = [t for t in tracker.confirmed() if _base_of(s).in_fov(t.kf.x)]
+            for t in mine:
+                if id(t) not in seen:
+                    seen.add(id(t))
+                    tracks.append(t)
+        step_len = pc.drone.v_max * dt * pc.drone.replan_period
+        goals[pc.id] = plan_goal(
+            plat.sensors[1::2],
+            drone.p,
+            tracks,
+            rng,
+            pc.drone.n_candidates,
+            step_len,
+            pc.drone.standoff,
+        )
+
+
+def _base_of(sensor):
+    return getattr(sensor, "base", sensor)
 
 
 def _scans_at(sc, k):
@@ -326,6 +386,11 @@ def simulate(cfg, seed, record=False):
     )
 
     policy = Policy(cfg.policy, named_stream(ss, "policy"), cfg.auction_eps)
+    planner_rng = named_stream(ss, "planner")
+    goals = {pc.id: np.asarray(pc.position, float) for pc, _, _ in platforms}
+    drones = [d for _, _, d in platforms if d is not None]
+    replan = min([pc.drone.replan_period for pc, _, d in platforms if d] or [1])
+    min_sep = np.inf
     trace_values = []
     ospa_values, alive_hist, match_hist, errors = [], [], [], []
     n_confirmed_hist, nees_values, history = [], [], []
@@ -333,13 +398,15 @@ def simulate(cfg, seed, record=False):
         t = k * cfg.dt
         scans = []
         if k > 0:
-            _move_drones(platforms, cfg.dt)
+            min_sep = min(min_sep, _move_drones(platforms, cfg.dt, goals))
         steer = [r for r in radars if r[0].capacity is not None and _scans_at(r[0], k)]
         if steer:  # aim the beams at the tracks predicted to t, then copy to the truth side
             tracker.advance(t)
             policy.point([r[2] for r in steer], tracker.tracks)
             for r in steer:
                 r[1].axes = r[2].axes
+        if k % replan == 0:
+            _plan(platforms, goals, tracker, planner_rng, cfg.dt)
         for sc, sensor, model, sensor_rng, clutter_rng in radars:
             if _scans_at(sc, k):
                 Z, origin = generate_scan(sensor, targets, k, sensor_rng, clutter_rng)
@@ -397,4 +464,6 @@ def simulate(cfg, seed, record=False):
         # mean trace of the position covariance of confirmed tracks [m^2] (sensor management)
         "trace_p": float(np.mean(trace_values)) if trace_values else float("nan"),
     }
+    if len(drones) >= 2:  # closest approach between any two drones over the run [m]
+        metrics["min_separation"] = float(min_sep)
     return metrics, history

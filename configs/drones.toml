@@ -1,0 +1,35 @@
+# T13b: the beams scenario with the two precise one-beam radars on drones.
+# controller = "info" repositions them by expected information gain; set it to "hold"
+# for the static comparison. A static surveillance radar starts tracks.
+n_targets = 6
+birth_spread = 1000.0
+policy = "hungarian"
+
+[[platforms]]
+id = "surveillance"
+position = [0.0, 0.0, 0.0]
+[[platforms.sensors]]
+kind = "radar"
+period = 5
+
+[[platforms]]
+id = "uav0"
+position = [8000.0, 0.0, 500.0]
+[platforms.drone]
+controller = "info"
+[[platforms.sensors]]
+kind = "radar"
+sigma_r = 5.0
+sigma_ang = 0.001
+capacity = 1
+
+[[platforms]]
+id = "uav1"
+position = [0.0, 8000.0, 500.0]
+[platforms.drone]
+controller = "info"
+[[platforms.sensors]]
+kind = "radar"
+sigma_r = 5.0
+sigma_ang = 0.001
+capacity = 1

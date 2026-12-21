@@ -75,8 +75,9 @@ class Policy:
     def point(self, sensors, tracks):
         """Aim every beam of ``sensors`` (steerable) for this scan."""
         slots = [s for s in sensors for _ in range(s.capacity)]
-        aims = {id(s): [] for s in sensors}
+        chosen = {id(s): [] for s in sensors}
         for i, j in self.choose(slots, tracks):
-            aims[id(slots[i])].append(tracks[j].kf.x[:3])
+            chosen[id(slots[i])].append(tracks[j])
         for s in sensors:
-            s.point_at(aims[id(s)])
+            s.assigned = chosen[id(s)]  # read by the drone planner
+            s.point_at([t.kf.x[:3] for t in s.assigned])

@@ -39,15 +39,19 @@ def track_velocity(drone, v_des, k_v=1.0):
     return k_v * (saturate(np.asarray(v_des, float), drone.v_max) - drone.v)
 
 
-def goto(drone, target, k_p=0.4, k_v=1.0):
+def goto(drone, target, k_p=0.4, k_v=1.0, v_extra=None):
     """Waypoint controller: PD with saturation, written as a cascade.
 
     v_des = sat(k_p (target - p), v_max); a = sat(k_v (v_des - v), a_max). Expanded,
     a = k_v k_p (target - p) - k_v v: a PD law whose velocity command saturates far away.
     With k_v >= 4 k_p it is critically damped or slower, so it does not overshoot when
-    the limits are not active.
+    the limits are not active. v_extra (e.g. collision avoidance) is added to the
+    saturated goal velocity, and the sum is saturated again, so a large v_extra wins.
     """
-    return track_velocity(drone, k_p * (np.asarray(target, float) - drone.p), k_v)
+    v_des = k_p * (np.asarray(target, float) - drone.p)
+    if v_extra is not None:
+        v_des = saturate(v_des, drone.v_max) + v_extra
+    return track_velocity(drone, v_des, k_v)
 
 
 def orbit(drone, center, radius, speed, k_r=0.5, k_v=1.0):
