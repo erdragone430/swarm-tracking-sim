@@ -1,12 +1,46 @@
 import numpy as np
 
-from swarmtrack.core.angles import wrap_angle
+from swarmtrack.core.angles import wrap_components
 
 
 class RadarSensor:
-    def __init__(self, sigma_r, sigma_az, sigma_el, position=None):
+    """3-D radar measuring [range, azimuth, elevation]; implements ``Sensor``.
+
+    pd: detection probability. clutter_rate: mean number of false alarms per scan, drawn
+    uniformly over bounds = (r_min, r_max, el_min, el_max) and all azimuths. The field
+    of view is unlimited (360 degrees, any range).
+    """
+
+    dim_z = 3
+    angle_idx = (1,)  # azimuth wraps; elevation stays within [-pi/2, pi/2]
+
+    def __init__(
+        self,
+        sigma_r,
+        sigma_az,
+        sigma_el,
+        position=None,
+        pd=1.0,
+        clutter_rate=0.0,
+        bounds=(500.0, 8000.0, 0.0, 1.0),
+        id="radar0",
+    ):
         self.position = np.zeros(3) if position is None else np.asarray(position, float)
         self.R = np.diag([sigma_r**2, sigma_az**2, sigma_el**2])
+        self.pd, self.clutter_rate, self.bounds, self.id = pd, clutter_rate, bounds, id
+
+    def in_fov(self, x):
+        return True
+
+    def clutter(self, rng):
+        """False alarms of one scan, shape (n, 3)."""
+        n_false = rng.poisson(self.clutter_rate)
+        r_min, r_max, el_min, el_max = self.bounds
+        Z = [
+            [rng.uniform(r_min, r_max), rng.uniform(-np.pi, np.pi), rng.uniform(el_min, el_max)]
+            for _ in range(n_false)
+        ]
+        return np.array(Z).reshape(-1, 3)
 
     def h(self, state):
         """Noise-free measurement [range, azimuth, elevation]."""
@@ -30,8 +64,7 @@ class RadarSensor:
     def measure(self, state, rng):
         noise = np.sqrt(np.diag(self.R)) * rng.standard_normal(3)
         z = self.h(state) + noise
-        z[1] = wrap_angle(z[1])
-        return z
+        return wrap_components(z, self.angle_idx)
 
     def to_cartesian(self, z):
         r, az, el = z

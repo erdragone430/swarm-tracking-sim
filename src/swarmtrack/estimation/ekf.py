@@ -1,6 +1,6 @@
 import numpy as np
 
-from swarmtrack.core.angles import wrap_angle
+from swarmtrack.core.angles import wrap_components
 from swarmtrack.estimation.kalman import KalmanFilter
 
 
@@ -8,7 +8,7 @@ class ExtendedKalmanFilter(KalmanFilter):
     def update(self, z, sensor):
         H = sensor.jacobian(self.x)
         y = z - sensor.h(self.x)
-        y[1] = wrap_angle(y[1])
+        wrap_components(y, sensor.angle_idx)
         S = H @ self.P @ H.T + sensor.R
         K = self.P @ H.T @ np.linalg.inv(S)
         self.x = self.x + K @ y

@@ -24,15 +24,14 @@ def test_streams_differ_by_name_and_run():
 def test_clutter_rate_does_not_change_detections():
     """CRN: with separate streams, more clutter leaves truth and detections bitwise equal."""
     ss = np.random.SeedSequence(42)
-    sensor = RadarSensor(20.0, 0.005, 0.005)
-    bounds = (500.0, 8000.0, 0.0, 1.0)
     targets = simulate_scenario(3, 60, 1.0, 0.5, named_stream(ss, "truth"))
 
     def detections(rate):
+        sensor = RadarSensor(20.0, 0.005, 0.005, pd=0.9, clutter_rate=rate)
         rng, crng = named_stream(ss, "sensor:radar0"), named_stream(ss, "clutter:radar0")
         out = []
         for k in range(61):
-            Z, origin = generate_scan(sensor, targets, k, 0.9, rate, bounds, rng, crng)
+            Z, origin = generate_scan(sensor, targets, k, rng, crng)
             out.append(Z[origin >= 0])
         return out
 

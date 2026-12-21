@@ -1,6 +1,6 @@
 import numpy as np
 
-from swarmtrack.core.angles import wrap_angle
+from swarmtrack.core.angles import wrap_components
 from swarmtrack.estimation.kalman import KalmanFilter
 
 
@@ -14,12 +14,12 @@ class UnscentedKalmanFilter(KalmanFilter):
         Z = np.array([sensor.h(p) for p in X])
 
         d = Z - Z[0]
-        d[:, 1] = wrap_angle(d[:, 1])
+        wrap_components(d, sensor.angle_idx)
         z_mean = Z[0] + self.Wm @ d
-        z_mean[1] = wrap_angle(z_mean[1])
+        wrap_components(z_mean, sensor.angle_idx)
 
         dz = Z - z_mean
-        dz[:, 1] = wrap_angle(dz[:, 1])
+        wrap_components(dz, sensor.angle_idx)
         dx = X - self.x
 
         S = (dz.T * self.Wc) @ dz + sensor.R
@@ -27,7 +27,7 @@ class UnscentedKalmanFilter(KalmanFilter):
         K = Pxz @ np.linalg.inv(S)
 
         y = z - z_mean
-        y[1] = wrap_angle(y[1])
+        wrap_components(y, sensor.angle_idx)
         self.x = self.x + K @ y
         self.P = self.P - K @ S @ K.T
         return y, S
@@ -37,12 +37,12 @@ class UnscentedKalmanFilter(KalmanFilter):
         Z = np.array([sensor.h(p) for p in X])
 
         d0 = Z - Z[0]
-        d0[:, 1] = wrap_angle(d0[:, 1])
+        wrap_components(d0, sensor.angle_idx)
         z_pred = Z[0] + self.Wm @ d0
-        z_pred[1] = wrap_angle(z_pred[1])
+        wrap_components(z_pred, sensor.angle_idx)
 
         dz = Z - z_pred
-        dz[:, 1] = wrap_angle(dz[:, 1])
+        wrap_components(dz, sensor.angle_idx)
         S = (dz.T * self.Wc) @ dz + sensor.R
         return z_pred, S
 

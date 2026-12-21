@@ -16,7 +16,7 @@ N_STEPS, DT, Q = 100, 1.0, 0.5
 rng = np.random.default_rng(0)
 
 # Ground truth: 3 targets that are born and die at random times
-sensor = RadarSensor(sigma_r=20.0, sigma_az=0.005, sigma_el=0.005)
+sensor = RadarSensor(sigma_r=20.0, sigma_az=0.005, sigma_el=0.005, pd=0.9, clutter_rate=3.0)
 targets = simulate_scenario(3, N_STEPS, DT, Q, rng)
 
 # Tracker: EKF per track, gating at 99%, GNN association
@@ -34,15 +34,7 @@ ospa_values = []
 alive_hist, match_hist, errors = [], [], []
 for k in range(N_STEPS + 1):
     # One radar scan: detections (with misses) plus clutter
-    Z, _ = generate_scan(
-        sensor,
-        targets,
-        k,
-        pd=0.9,
-        clutter_rate=3.0,
-        bounds=(500.0, 8000.0, 0.0, 1.0),
-        rng=rng,
-    )
+    Z, _ = generate_scan(sensor, targets, k, rng=rng)
     tracker.step(Z)
 
     truth_pos = {t.id: t.state_at(k)[:3] for t in targets if t.state_at(k) is not None}

@@ -136,7 +136,10 @@ class PaddedSensor:
     """
 
     def __init__(self, sensor, n):
-        self.sensor, self.n, self.R = sensor, n, sensor.R
+        self.sensor, self.n = sensor, n
+
+    def __getattr__(self, name):  # R, angle_idx, dim_z, ...: as the wrapped sensor
+        return getattr(self.sensor, name)
 
     def h(self, x):
         return self.sensor.h(x)

@@ -50,7 +50,7 @@ class Tracker:
         log_det = np.zeros(T)
         for i, t in enumerate(self.tracks):
             z_pred, S = t.kf.predict_measurement(self.sensor)
-            d2[i], mask[i] = gate(Z, z_pred, S, self.gamma)
+            d2[i], mask[i] = gate(Z, z_pred, S, self.gamma, self.sensor.angle_idx)
             log_det[i] = np.linalg.slogdet(2 * np.pi * S)[1]
 
         cost = d2 + log_det[:, None] if self.gnn_cost == "nll" else d2

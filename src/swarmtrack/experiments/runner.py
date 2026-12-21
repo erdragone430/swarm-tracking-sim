@@ -118,7 +118,15 @@ def simulate(cfg, seed, record=False):
     sensor_rng = named_stream(ss, "sensor:radar0")
     clutter_rng = named_stream(ss, "clutter:radar0")
 
-    sensor = RadarSensor(cfg.sigma_r, cfg.sigma_ang, cfg.sigma_ang)  # generates the data
+    bounds = (cfg.r_min, 8000.0, 0.0, 1.0)  # clutter region
+    sensor = RadarSensor(  # generates the data
+        cfg.sigma_r,
+        cfg.sigma_ang,
+        cfg.sigma_ang,
+        pd=cfg.pd,
+        clutter_rate=cfg.clutter_rate,
+        bounds=bounds,
+    )
     t_r = cfg.sigma_r if cfg.tracker_sigma_r is None else cfg.tracker_sigma_r
     t_ang = cfg.sigma_ang if cfg.tracker_sigma_ang is None else cfg.tracker_sigma_ang
     model = RadarSensor(t_r, t_ang, t_ang)  # what the tracker believes
@@ -139,7 +147,7 @@ def simulate(cfg, seed, record=False):
         cv_F(cfg.dt),
         cv_Q(cfg.dt, _tracker_q(cfg)),
         make_imm_factory(cfg.imm, cfg.dt, cfg.filter_cls) if cfg.imm else cfg.filter_cls,
-        gamma=chi2.ppf(0.99, 3),
+        gamma=chi2.ppf(0.99, model.dim_z),
         P0=P0,
         n_confirm=cfg.n_confirm,
         max_miss_confirmed=cfg.max_miss_confirmed,
@@ -150,16 +158,7 @@ def simulate(cfg, seed, record=False):
     ospa_values, alive_hist, match_hist, errors = [], [], [], []
     n_confirmed_hist, nees_values, history = [], [], []
     for k in range(cfg.n_steps + 1):
-        Z, origin = generate_scan(
-            sensor,
-            targets,
-            k,
-            pd=cfg.pd,
-            clutter_rate=cfg.clutter_rate,
-            bounds=(cfg.r_min, 8000.0, 0.0, 1.0),
-            rng=sensor_rng,
-            clutter_rng=clutter_rng,
-        )
+        Z, origin = generate_scan(sensor, targets, k, rng=sensor_rng, clutter_rng=clutter_rng)
         tracker.step(Z)
 
         truth = {t.id: t.state_at(k) for t in targets if t.state_at(k) is not None}
