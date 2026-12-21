@@ -35,3 +35,13 @@ Targets appear and disappear, and every scan contains clutter. Without a confirm
 - **Clutter seeding.** About λ = 3 tentative tracks are created per scan from clutter. They are harmless but cost computation.
 - **Duplicate tracks.** If a target's detection is missed by an existing track (for example because the gate is too small), it starts a second track, and the two can coexist for a while.
 - **No track merging or score.** The rule is a plain hit/miss count, not a likelihood-based score such as SPRT.
+
+## Measured trade-offs (n_confirm × max_miss_confirmed)
+Sweep on the default configuration (two-point init), 1000 runs per cell on common seeds (seed 2). Differences are paired against the default cell (n_confirm = 3, max_miss = 5) with Bonferroni-corrected 95% CIs over 105 comparisons. The sweep is exploratory. Command: `uv run python examples/sweep_tracking.py 1000 2`. Table: `docs/results/sweep_nconfirm_maxmiss.csv`. Figures: `docs/figures/sweep_*.png`.
+
+- **Longer coasting (larger max_miss) is worse for OSPA and false tracks.** With n_confirm = 3: max_miss 8 → OSPA +3.76 ± 0.15 m, false tracks +0.083 ± 0.003 per step; max_miss 12 → OSPA +7.86 ± 0.35 m, false tracks +0.187 ± 0.006. A coasting track on a target that has died is counted as a false track and adds the cut-off $c$ to OSPA.
+- **Very short coasting (max_miss = 3) wins on OSPA but causes ID switches.** OSPA −2.60 ± 0.12 m, but ID switches +0.13 ± 0.05: two misses in a row ($P_d = 0.9$, so this happens) kill the track, and its target is re-acquired under a new ID.
+- **Stricter confirmation (larger n_confirm) costs continuity.** Continuity 0.968 / 0.941 / 0.913 / 0.885 for n_confirm = 2 / 3 / 4 / 5 at max_miss = 5. Each step of n_confirm delays reporting by one scan.
+- **ID switches fall with stricter confirmation** (0.088 / 0.058 / 0.040 / 0.022 per run at max_miss = 5), but with two-point init they are already rare. Only n_confirm = 2 vs. 3 is significant after correction (+0.030 ± 0.025).
+
+There is no free lunch: OSPA prefers short coasting, identity prefers longer coasting, and continuity prefers fast confirmation.

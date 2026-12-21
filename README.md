@@ -38,6 +38,17 @@ Two independent fixes address the same cause: **two-point initialization** (velo
 
 Commands: `uv run python examples/compare_init.py 1000 0` and `uv run python examples/compare_gnn_cost.py 1000 0`. Data: `docs/results/init_*`, `docs/results/gnn_cost_*`.
 
+**2. Tuning track management is a trade-off, not an optimum.** Sweeping the confirmation threshold and the coasting length (1000 runs per cell; `uv run python examples/sweep_tracking.py 1000 2`):
+- Longer coasting raises OSPA (+7.9 m at 12 missed scans vs. 5) and false tracks.
+- Very short coasting lowers OSPA but adds ID switches.
+- Stricter confirmation lowers continuity (0.968 → 0.885 from 2 to 5 required hits).
+
+Details: [docs/notes/track_management.md](docs/notes/track_management.md). Figures: `docs/figures/sweep_*.png`.
+
+![OSPA over the sweep grid](docs/figures/sweep_ospa_heatmap.png)
+
+**3. EKF vs. UKF: no difference once initialization is right.** On 1000 paired runs per scenario the two filters are statistically equivalent at the default sensor noise. A UKF advantage in ID switches at high angle noise was confirmed on fresh seeds with the old zero-velocity initialization (−0.073 ± 0.031 per run), but **not** with two-point initialization (−0.008 ± 0.017). Details: [docs/notes/ukf.md](docs/notes/ukf.md).
+
 **Current baseline** (`Config()`: EKF, two-point init, 3 targets, P_d = 0.9, 3 clutter points per scan; 200 runs, seed 0): OSPA 28.05 ± 0.59 m, RMSE 27.94 ± 0.41 m\*, ID switches 0.070 ± 0.045, continuity 0.944 ± 0.002, false tracks 0.113 ± 0.003 per step, track NEES 6.13 ± 0.13 (6 = consistent). Command: `uv run python examples/baseline.py 200 0`; data: `docs/results/baseline_*`.
 
 \* RMSE counts only truth–track pairs matched within 100 m, so a tracker that loses targets can show a lower RMSE. Always read it together with OSPA and continuity.

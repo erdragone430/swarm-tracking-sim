@@ -30,3 +30,14 @@ The sigma points form a "skeleton" of the Gaussian: the mean plus ± one scaled 
 - **Parameter choice.** $\lambda < 0$ (small $\alpha$) can make $W_0$ negative and the covariance indefinite. With $\lambda = 0$, the centre point gets mean weight 0.
 - **Cost.** It needs $2n+1$ evaluations of $h$ per update instead of one Jacobian.
 - **Not a cure-all.** With Gaussian beliefs and a nearly linear $h$, the UKF and EKF give the same results. That is the finding in this project's default scenario.
+
+## Measured: EKF vs. UKF in this project
+1000 paired runs on fresh seeds with the default tracker (two-point init). Command: `uv run python examples/compare_filters.py 1000 3`. Data: `docs/results/filters_*`.
+
+- At the default noise (5 mrad) and on a fly-by geometry, there is no measurable difference on any metric. All Bonferroni-corrected CIs include 0, and the OSPA difference is −0.005 ± 0.007 m.
+- At high angle noise (50 mrad), the UKF confirms tracks **later** (+0.56 ± 0.53 steps after correction) and has slightly lower continuity (−0.004 ± 0.004). The other metrics show no difference.
+- An earlier exploratory hint, "UKF has fewer ID switches at high angle noise", was tested as a pre-specified hypothesis (`examples/confirm_ukf_id_switches.py`, 1000 paired runs, seed 4, Bonferroni over 2 conditions):
+  - with the **current default** (two-point init): **not confirmed**, −0.008 ± 0.017 (EKF baseline 0.065 per run);
+  - with the **old single-point init**, where the hint was found: **confirmed**, −0.073 ± 0.031 (EKF baseline 0.264).
+
+  So the UKF's advantage was real, but it lived in the badly initialized regime: with huge initial covariances, the UKF's better handling of the nonlinearity helps. Once initialization is fixed, the advantage disappears.
