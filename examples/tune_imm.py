@@ -1,7 +1,9 @@
 """Grid-tune the CV baseline and IMM variant A on TUNING seeds (>= 1000).
 
-Objective: mean OSPA on the maneuvering scenario. The tuned values are then evaluated
-on fresh seeds by examples/compare_imm.py; tuning seeds are never used for reporting.
+Objective: mean OSPA on the maneuvering scenario. The grid was widened once after a
+first pass (q up to 20, p_stay >= 0.9, q_ct <= 5) put the optimum on its edge. The
+tuned values are then evaluated on fresh seeds by examples/compare_imm.py; tuning seeds
+are never used for reporting.
 
 Usage: uv run python examples/tune_imm.py [n_runs] [seed]   (defaults 200, 1000)
 Writes docs/results/tuning_imm.csv (one row per candidate, sorted per family).
@@ -27,7 +29,8 @@ candidates = [
     ("CV", {"tracker_q": q}, replace(base, tracker_q=q)) for q in (0.5, 1.0, 2.0, 5.0, 10.0, 20.0)
 ]
 for family, omegas in BANKS.items():
-    for p_stay, q_cv, q_ct in itertools.product((0.9, 0.95, 0.98), (0.1, 0.5), (0.5, 2.0, 5.0)):
+    grid = itertools.product((0.8, 0.9, 0.95), (0.1, 0.5), (2.0, 5.0, 10.0, 20.0))
+    for p_stay, q_cv, q_ct in grid:
         imm = ImmConfig(omegas=omegas, p_stay=p_stay, q_cv=q_cv, q_ct=q_ct)
         params = {"p_stay": p_stay, "q_cv": q_cv, "q_ct": q_ct}
         candidates.append((family, params, replace(base, imm=imm)))
