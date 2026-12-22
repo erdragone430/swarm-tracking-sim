@@ -8,6 +8,10 @@ distance D. Label: the Hungarian assignment on G (pairs with zero gain dropped).
 Model: edge embeddings updated by row and column aggregation (mean and max), so it is
 equivariant to permuting slots or tracks and runs on any size. Each slot scores every
 track plus an "idle" option; decoding enforces one slot per track.
+
+Feature sets: "v1" (the original model) and "v2", which replaces "gain / column max"
+(constantly 1 with a single slot) by the gain's margin over the best other slot.
+A saved model records its feature set; files without one are "v1".
 """
 
 import numpy as np
@@ -26,19 +30,35 @@ def label(G):
     return y
 
 
-def edge_features(G, D):
-    """(n, m, N_FEATURES): gain, gain / row max, gain / column max, visible, distance
-    [10 km], gain rank within the row (0 = best, 1 = worst)."""
+def column_margin(G):
+    """G[i, j] minus the best gain of any *other* slot on track j (0 if there is none),
+    so with a single slot it equals the gain."""
+    if G.shape[0] < 2:
+        return G.copy()
+    s = np.sort(G, axis=0)
+    return G - np.where(G >= s[-1], s[-2], s[-1])
+
+
+def edge_features(G, D, features="v1"):
+    """(n, m, N_FEATURES): gain, gain / row max, column feature, visible, distance
+    [10 km], gain rank within the row (0 = best, 1 = worst). The column feature is
+    gain / column max for "v1" and ``column_margin`` for "v2"."""
     n, m = G.shape
     row = G.max(axis=1, keepdims=True)
     col = G.max(axis=0, keepdims=True)
+    if features == "v1":
+        column = np.divide(G, col, out=np.zeros_like(G), where=col > 0)
+    elif features == "v2":
+        column = column_margin(G)
+    else:
+        raise ValueError(f"unknown feature set {features!r}")
     # tracks with a strictly larger gain in the row (ties share a rank: equivariant)
     rank = (G[:, None, :] > G[:, :, None]).sum(-1) / max(m - 1, 1)
     return np.stack(
         [
             G,
             np.divide(G, row, out=np.zeros_like(G), where=row > 0),
-            np.divide(G, col, out=np.zeros_like(G), where=col > 0),
+            column,
             (G > 0).astype(float),
             D / 10_000.0,
             rank,
@@ -87,7 +107,7 @@ def make_dataset(cfgs, n_runs, seed, n_jobs=-3, positions=False):
     return [inst for run in Parallel(n_jobs=n_jobs)(jobs) for inst in run]
 
 
-def build_model(hidden=32, layers=3):
+def build_model(hidden=32, layers=3, features="v1"):
     import torch
     from torch import nn
 
@@ -117,7 +137,9 @@ def build_model(hidden=32, layers=3):
             idle = self.idle_out(torch.cat([h.mean(1), h.amax(1)], -1)).squeeze(-1)
             return self.edge_out(h).squeeze(-1), idle
 
-    return AssignGNN()
+    model = AssignGNN()
+    model.features = features
+    return model
 
 
 def scores(model, G, D):
@@ -125,7 +147,7 @@ def scores(model, G, D):
     import torch
 
     with torch.no_grad():
-        E = torch.as_tensor(edge_features(G, D), dtype=torch.float32)
+        E = torch.as_tensor(edge_features(G, D, model.features), dtype=torch.float32)
         edge, idle = model(E)
     return torch.cat([edge, idle[:, None]], 1).numpy().astype(float)
 
@@ -160,7 +182,7 @@ def train(model, instances, epochs=30, lr=3e-3, seed=0, log=None):
             y = inst[2] if len(inst) > 2 else label(G)
             data.append(
                 (
-                    torch.as_tensor(edge_features(G, D), dtype=torch.float32),
+                    torch.as_tensor(edge_features(G, D, model.features), dtype=torch.float32),
                     torch.as_tensor(np.where(y < 0, G.shape[1], y)),
                 )
             )
@@ -187,14 +209,18 @@ def train(model, instances, epochs=30, lr=3e-3, seed=0, log=None):
 def save(model, path):
     import torch
 
-    torch.save(model.state_dict(), path)
+    state = model.state_dict()
+    if model.features != "v1":  # v1 files stay plain state dicts, as before
+        state["features"] = model.features
+    torch.save(state, path)
 
 
 def load(path, **kwargs):
     import torch
 
     torch.set_num_threads(1)  # inference is tiny; parallel runs use one process per core
-    model = build_model(**kwargs)
-    model.load_state_dict(torch.load(path, weights_only=True))
+    state = torch.load(path, weights_only=True)
+    model = build_model(features=state.pop("features", "v1"), **kwargs)
+    model.load_state_dict(state)
     model.eval()
     return model

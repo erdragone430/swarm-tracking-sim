@@ -96,3 +96,36 @@ def test_learned_policy_in_the_closed_loop(tmp_path):
     assert run_once(cfg, 0) == out["metrics"]  # deterministic
     with pytest.raises(ValueError):
         run_once(replace(cfg, learned_model=None), 0)
+
+
+def test_column_margin_feature():
+    """v2's column feature: margin over the best other slot; the gain itself with one slot
+    (where v1's gain / column max is constantly 1)."""
+    G = np.array([[3.0, 1.0, 0.0], [2.0, 1.0, 4.0]])
+    np.testing.assert_allclose(gnn.column_margin(G), [[1.0, 0.0, -4.0], [-1.0, 0.0, 4.0]])
+    G1, D1 = _instance(1, 6, 4)
+    v1, v2 = gnn.edge_features(G1, D1, "v1")[0, :, 2], gnn.edge_features(G1, D1, "v2")[0, :, 2]
+    assert np.all(v1[G1[0] > 0] == 1.0)
+    np.testing.assert_allclose(v2, G1[0])
+    assert np.ptp(v2[G1[0] > 0]) > 0
+    with pytest.raises(ValueError):
+        gnn.edge_features(G1, D1, "v3")
+
+
+def test_v2_model_equivariant_and_saved_with_its_features(tmp_path):
+    torch.manual_seed(0)
+    model = gnn.build_model(features="v2")
+    G, D = _instance(4, 7, 5)
+    S = gnn.scores(model, G, D)
+    rows, cols = np.random.default_rng(6).permutation(4), np.random.default_rng(7).permutation(7)
+    S_perm = gnn.scores(model, G[rows][:, cols], D[rows][:, cols])
+    np.testing.assert_allclose(S_perm[:, :7], S[rows][:, cols], atol=1e-5)
+    np.testing.assert_allclose(S_perm[:, 7], S[rows, 7], atol=1e-5)
+    for features in ("v1", "v2"):
+        m = gnn.build_model(features=features)
+        gnn.save(m, tmp_path / f"{features}.pt")
+        back = gnn.load(tmp_path / f"{features}.pt")
+        assert back.features == features
+        np.testing.assert_allclose(gnn.scores(back, G, D), gnn.scores(m.eval(), G, D), atol=1e-6)
+    # a v1 file is a plain state dict, as before
+    assert "features" not in torch.load(tmp_path / "v1.pt", weights_only=True)
