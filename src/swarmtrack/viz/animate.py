@@ -177,12 +177,23 @@ def _draw(ax, history, frame, sensor, start, switches, size=17):
             ax.plot(*p, marker="X", color=ALERT, ms=8, mew=0, zorder=3)
 
 
-def animate(history, sensor, path, title="", fps=8, dpi=80, trail=None, show_switches=False):
+def animate(
+    history,
+    sensor,
+    path,
+    title="",
+    fps=8,
+    dpi=80,
+    trail=None,
+    show_switches=False,
+    progress=None,
+):
     """Write a GIF of a recorded run (``simulate(..., record=True)``) to ``path``.
 
     history: one run, or {panel title: run} to draw several runs of the same scenario side
     by side with the same view. ``trail``: length of the trails in steps (None = all).
     show_switches: mark where a target's track was lost and replaced, and count them.
+    ``progress(frame, n_frames)``, if given, is called for every frame written.
     """
     panels = history if isinstance(history, dict) else {"": history}
     runs = list(panels.values())
@@ -221,6 +232,6 @@ def animate(history, sensor, path, title="", fps=8, dpi=80, trail=None, show_swi
         axes[0, 0].set_ylabel("y [km]")
 
     anim = FuncAnimation(fig, draw, frames=len(runs[0]))
-    anim.save(path, writer=PillowWriter(fps=fps), dpi=dpi)
+    anim.save(path, writer=PillowWriter(fps=fps), dpi=dpi, progress_callback=progress)
     plt.close(fig)
     return path

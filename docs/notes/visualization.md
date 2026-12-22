@@ -26,3 +26,16 @@ In 2-D, the 2σ ellipse contains the true position with probability $1 - e^{-2} 
 - The view is fixed around the truth trajectories. Clutter far away is simply not shown.
 - The top view hides altitude. Errors in z are invisible, and two objects that look close can be kilometres apart in height (see the T4 example in [closed_loop.md](closed_loop.md)).
 - Track colors do not follow the matched target. Identity is shown by the `T<id>` label, so an ID switch appears as the label changing.
+
+## Example clips
+`uv run python examples/animate_demo.py 0` draws these two runs (seed 0, one radar outside the view):
+
+![Three targets in straight flight](../media/tracking_baseline.gif)
+
+*Straight flight: the constant-velocity filter follows the targets, with one track lost and replaced.*
+
+![Turning targets with a constant-velocity filter](../media/tracking_maneuvering.gif)
+
+*Turning targets: the same filter loses its tracks in the turns. The side-by-side comparison with the IMM is in [findings.md](findings.md).*
+
+To draw your own scenario, use `uv run swarmtrack demo` (`src/swarmtrack/demo.py`): it reuses the swarm scenario, `simulate` and `animate`, with the drones on a ring around the ground radar.

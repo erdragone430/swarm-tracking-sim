@@ -16,16 +16,16 @@ from swarmtrack.experiments.runner import (
 COMM = {"perfect": (float("inf"), 0.0), "medium": (10_000.0, 0.2), "poor": (6_000.0, 0.5)}
 
 
-def swarm(base=None, n_drones=4, n_targets=6, comm="perfect", ring=6000.0):
+def swarm(base=None, n_drones=4, n_targets=6, comm="perfect", ring=6000.0, center=None):
     """A surveillance radar at the origin (every 5 steps) plus ``n_drones`` drones on a
-    ring of radius ``ring`` around the target area, each with one precise one-beam
-    radar and the information-driven controller.
+    ring of radius ``ring`` around ``center`` (x, y; default: the target area), each with one
+    precise one-beam radar and the information-driven controller.
 
     comm: "central" (one tracker with every sensor) or a key of COMM (one tracker per
     platform, CI fusion).
     """
     base = Config() if base is None else base
-    cx, cy = base.birth_pos[0], base.birth_pos[1]
+    cx, cy = base.birth_pos[:2] if center is None else center
     beam = SensorConfig(kind="radar", sigma_r=5.0, sigma_ang=0.001, capacity=1)
     drones = tuple(
         PlatformConfig(

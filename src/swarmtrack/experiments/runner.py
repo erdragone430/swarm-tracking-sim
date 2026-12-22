@@ -326,7 +326,7 @@ def _scans_at(sc, k):
     return k >= sc.offset and (k - sc.offset) % sc.period == 0
 
 
-def simulate(cfg, seed, record=False):
+def simulate(cfg, seed, record=False, progress=None):
     """Like ``run_once`` but returns ``(metrics, history)``.
 
     With ``record=True`` the history is a list with one dict per step:
@@ -334,6 +334,7 @@ def simulate(cfg, seed, record=False):
     or -1 for clutter), ``scans`` (every ``Scan`` of the step, in processing order),
     ``tracks`` [(id, status, x, P)] and ``match`` {truth id: track id}.
     Recording only reads state, so the metrics are identical either way.
+    ``progress(step, n_steps)``, if given, is called after every step.
     """
     if cfg.imm is not None and cfg.association == "jpda":
         raise ValueError("JPDA with the IMM is not supported (the IMM has no single gain)")
@@ -509,6 +510,8 @@ def simulate(cfg, seed, record=False):
                     else None,
                 }
             )
+        if progress is not None:
+            progress(k, cfg.n_steps)
 
     per_node = [node.score.metrics(node.tracker) for node in nodes]
     if len(per_node) == 1:
