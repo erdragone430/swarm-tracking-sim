@@ -18,7 +18,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-from swarmtrack.decision.policy import POLICIES
 from swarmtrack.experiments.compare import multi_study
 from swarmtrack.experiments.config_io import load_config
 from swarmtrack.experiments.results import load_results
@@ -27,6 +26,8 @@ from swarmtrack.viz.plots import CATEGORICAL
 
 n_runs, seed = ([int(a) for a in sys.argv[1:]] + [200, 14][len(sys.argv) - 1 :])[:2]
 cfg = load_config("configs/beams.toml")
+# the policies of T12b; "learned" and "lookahead" came later and have their own studies
+POLICIES = ("hungarian", "auction", "greedy", "random", "nearest", "round_robin")
 configs = {p: replace(cfg, policy=p) for p in POLICIES}
 pairs = [("hungarian", p) for p in POLICIES if p != "hungarian"]
 multi_study(configs, pairs, n_runs, seed, "docs/results/policies")
