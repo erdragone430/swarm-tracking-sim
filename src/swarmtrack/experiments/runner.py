@@ -160,6 +160,7 @@ class Config:
     policy: str = "hungarian"  # beam pointing for steerable sensors (decision/policy.py)
     auction_eps: float = 1e-3  # epsilon of the auction policy [nats]
     lookahead_horizon: int = 5  # steps the "lookahead" policy plans ahead
+    learned_model: str | None = None  # trained network for the "learned" policy
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -625,7 +626,9 @@ def _make_tracker(cfg, radars, P0):
 
 def _make_policy(cfg, rng):
     motion = (cv_F(cfg.dt), cv_Q(cfg.dt, _tracker_q(cfg)))
-    return Policy(cfg.policy, rng, cfg.auction_eps, motion, cfg.lookahead_horizon)
+    return Policy(
+        cfg.policy, rng, cfg.auction_eps, motion, cfg.lookahead_horizon, cfg.learned_model
+    )
 
 
 def _make_nodes(cfg, ss, radars, platforms, P0):

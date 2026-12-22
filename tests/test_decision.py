@@ -105,7 +105,8 @@ def test_unknown_policy():
         Policy("oracle")
 
 
-@pytest.mark.parametrize("name", POLICIES)
+# "learned" needs a trained model: covered in tests/test_learned_assignment.py
+@pytest.mark.parametrize("name", [p for p in POLICIES if p != "learned"])
 def test_run_once_every_policy_end_to_end(name):
     m = run_once(replace(BEAMS, policy=name, n_steps=40), 0)
     assert np.isfinite(m["ospa"]) and np.isfinite(m["trace_p"])

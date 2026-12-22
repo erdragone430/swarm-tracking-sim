@@ -10,7 +10,16 @@ import numpy as np
 
 from swarmtrack.decision.assignment import auction, greedy, hungarian
 
-POLICIES = ("hungarian", "auction", "greedy", "random", "nearest", "round_robin", "lookahead")
+POLICIES = (
+    "hungarian",
+    "auction",
+    "greedy",
+    "random",
+    "nearest",
+    "round_robin",
+    "lookahead",
+    "learned",
+)
 
 
 def info_gain(P, H, R, pd=1.0):
@@ -25,15 +34,22 @@ def info_gain(P, H, R, pd=1.0):
 
 class Policy:
     """name: one of POLICIES. rng: drives "random". eps: auction epsilon.
-    motion: (F, Q) of one step and horizon: steps, for "lookahead"."""
+    motion: (F, Q) of one step and horizon: steps, for "lookahead".
+    model: path of a trained assignment network, for "learned" (needs PyTorch)."""
 
-    def __init__(self, name, rng=None, eps=1e-3, motion=None, horizon=5):
+    def __init__(self, name, rng=None, eps=1e-3, motion=None, horizon=5, model=None):
         if name not in POLICIES:
             raise ValueError(f"unknown policy {name!r}; expected one of {POLICIES}")
         if name == "lookahead" and motion is None:
             raise ValueError("the lookahead policy needs motion=(F, Q)")
         self.name, self.rng, self.eps = name, rng, eps
         self.motion, self.horizon = motion, horizon
+        if name == "learned":
+            if model is None:
+                raise ValueError("the learned policy needs a model path")
+            from swarmtrack.decision import learned
+
+            self.model = learned.load(model)
         self.last_id = -1  # round robin: id of the last track served
 
     def gains(self, slots, tracks):
@@ -53,6 +69,12 @@ class Policy:
             from swarmtrack.decision.lookahead import lookahead_assign
 
             return lookahead_assign(slots, tracks, *self.motion, horizon=self.horizon)
+        if self.name == "learned":
+            from swarmtrack.decision import learned
+
+            G = self.gains(slots, tracks)
+            S = learned.scores(self.model, G, learned.distances(slots, tracks))
+            return learned.decode(S, G)
         if self.name in ("hungarian", "auction", "greedy"):
             G = self.gains(slots, tracks)
             solve = {"hungarian": hungarian, "greedy": greedy}.get(self.name)
