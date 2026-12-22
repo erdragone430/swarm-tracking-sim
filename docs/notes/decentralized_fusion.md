@@ -52,7 +52,24 @@ Each node is scored on its own picture, and the reported metrics are the **mean 
 | CI, dropout 0.5 | 48.14 ± 0.64 | 15.85 ± 0.30 | 0.571 | 0.653 |
 
 - Without fusion the drone nodes are blind: their beams can only aim at their own tracks, and they have none. CI fusion hands tracks over (OSPA −34.3 ± 1.0 m).
-- The gap to centralized is much larger here: **+15.1 ± 0.4 m OSPA** and **+0.35 false tracks per step**. A diagnosis (3 runs on tuning seeds) found that the extra false tracks sit mostly on the *surveillance* node: clutter-born tracks 1–3 km from any target, with no hit for more than 10 steps, coasting until five missed surveillance scans (25 steps) delete them. The centralized tracker kills such tracks fast, because its beam policy aims at uncertain tracks, and a look that finds nothing counts as a miss. In the decentralized version a drone looks, misses and drops its copy, but **track exchange only carries positive information**: the surveillance node never hears about the miss. Sharing deletions or misses ("negative information") is the obvious next step.
+- The gap to centralized is much larger here: **+15.1 ± 0.4 m OSPA** and **+0.35 false tracks per step**. A diagnosis (3 runs on tuning seeds) found that the extra false tracks sit mostly on the *surveillance* node: clutter-born tracks 1–3 km from any target, with no hit for more than 10 steps, coasting until five missed surveillance scans (25 steps) delete them. The centralized tracker kills such tracks fast, because its beam policy aims at uncertain tracks, and a look that finds nothing counts as a miss. In the decentralized version a drone looks, misses and drops its copy, but **track exchange only carries positive information**: the surveillance node never hears about the miss. This explains only about half of the gap; see the decomposition below.
+
+### Where the drone gap comes from: OSPA decomposition
+With p = 1, OSPA is the sum of four parts, each divided by max(|truth|, |tracks|): **localization** (assigned pairs closer than c = 100 m), **cut-off** (assigned pairs at or beyond c: a wrong track, i.e. a miss and a false track at once), **missed** (targets left without a track) and **false** (tracks left without a target). `Config(diagnostics=True)` adds these parts to the metrics, plus per-node values (`ospa_miss@uav0` etc.).
+
+`uv run python examples/ospa_breakdown.py 200 30 9` (`docs/results/ospa_breakdown*`; 200 paired runs, seed 30, decentralized CI at dropout 0 minus centralized; every row below is Bonferroni-significant over the 36-row table):
+
+| part [m] | centralized | node average | surveillance node | drone nodes |
+|---|---|---|---|---|
+| OSPA | 32.19 | +15.07 ± 0.49 | +21.66 ± 0.81 | +11.77 ± 0.42 |
+| localization | 4.85 | +0.39 ± 0.08 | −0.14 ± 0.07 | +0.66 ± 0.09 |
+| cut-off | 0.71 | +1.19 ± 0.20 | +2.07 ± 0.35 | +0.75 ± 0.14 |
+| missed | 19.21 | +6.45 ± 0.38 | +5.44 ± 0.46 | +6.96 ± 0.38 |
+| false | 7.42 | +7.04 ± 0.40 | +14.29 ± 0.81 | +3.41 ± 0.28 |
+
+- **False tracks explain less than half of the gap (+7.0 of +15.1 m).** On the surveillance node the false part is the same with CI fusion as with no fusion at all (+14.29 ± 0.81 vs. +14.30 ± 0.81): fusion never removes a clutter track, which fits the missing negative information above.
+- **Missed targets explain the other half (+6.5 m), and they have a different cause: slower confirmation.** On tuning seeds (20 runs, seed 1000), a target that one node misses is missed by every node, so it is not a sharing failure, and once a target has been tracked it is never lost (centralized or not). All the missed target-steps come before a target's first track: 20.7% of target-steps centralized, 31.7% decentralized. The centralized beam policy also aims at *tentative* tracks, so the precise drone beams confirm a new target within a few steps. Nodes only share *confirmed* tracks, so in the decentralized version the surveillance radar (one scan every 5 steps, 3 hits to confirm) must confirm every target alone. On seed 30, the confirmation delay is **+4.4 ± 0.2 s** and continuity **−0.107 ± 0.005**.
+- Sharing misses would address the false part only. Fixing the missed part needs tentative tracks (cues) shared with the drones.
 
 \* RMSE counts only truth–track pairs matched within 100 m.
 
@@ -60,4 +77,5 @@ Each node is scored on its own picture, and the reported metrics are the **mean 
 - **Wrong associations propagate:** a node fuses two different targets, then shares the result.
 - **CI is conservative,** so fused tracks are less precise than a centralized tracker would make them.
 - **No negative information:** a neighbour's failed look at a track is not shared (see the drone result above).
+- **Only confirmed tracks are shared:** a neighbour cannot help confirm a tentative track, so new targets take longer to appear (see the decomposition above).
 - **Delays and stale information:** messages carry the state at the current step, and links are instantaneous here. Real links add latency, which would require out-of-sequence handling.
