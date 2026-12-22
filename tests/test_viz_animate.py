@@ -1,8 +1,9 @@
 import numpy as np
 
+from swarmtrack.experiments.config_io import load_config
 from swarmtrack.experiments.runner import Config, run_once, simulate
 from swarmtrack.sensing.radar_sensor import RadarSensor
-from swarmtrack.viz.animate import animate, ellipse_params
+from swarmtrack.viz.animate import animate, ellipse_params, switch_events
 
 
 def test_ellipse_from_cov():
@@ -29,3 +30,19 @@ def test_animation_renders(tmp_path):
     sensor = RadarSensor(cfg.sigma_r, cfg.sigma_ang, cfg.sigma_ang)
     out = animate(history[20:25], sensor, tmp_path / "a.gif", title="test")
     assert out.stat().st_size > 1000
+
+
+def test_side_by_side_with_drones_renders(tmp_path):
+    cfg = load_config("configs/drones.toml")
+    _, history = simulate(cfg, 0, record=True)
+    assert history[0]["drones"] == ["uav0", "uav1"]  # the ground radar is not a drone
+    sensor = RadarSensor(cfg.sigma_r, cfg.sigma_ang, cfg.sigma_ang)
+    panels = {"a": history[40:43], "b": history[40:43]}
+    out = animate(panels, sensor, tmp_path / "b.gif", show_switches=True)
+    assert out.stat().st_size > 1000
+
+
+def test_switch_events_match_the_metric():
+    cfg = load_config("configs/maneuvering.toml")
+    metrics, history = simulate(cfg, 0, record=True)
+    assert len(switch_events(history)) == metrics["id_switches"] > 0

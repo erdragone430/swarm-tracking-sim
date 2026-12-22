@@ -494,6 +494,7 @@ def simulate(cfg, seed, record=False):
                     "tracks": tracks,  # node 0 (the only node when centralized)
                     "match": matches[0],
                     "platforms": {p.id: p.position.copy() for _, p, _, _ in platforms},
+                    "drones": [p.id for _, p, d, _ in platforms if d is not None],
                     # (sensor position, aim point) of every beam used at this step
                     "beams": [
                         (r[2].position.copy(), a.copy()) for r in steer_all for a in r[2].aims

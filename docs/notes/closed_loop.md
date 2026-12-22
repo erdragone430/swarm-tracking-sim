@@ -4,7 +4,9 @@
 
 ![Closed loop, seed 0](../media/closed_loop.gif)
 
-*configs/drones.toml, seed 0 (not cherry-picked): a static surveillance radar (bottom left) starts tracks; two drones (triangles, with trails) carry one-beam radars, aim them (dashed) at the tracks with the most expected information gain, and fly to where that gain is larger. Detections shown are the surveillance radar's. Tracks are drawn after the update, so a beam may point at a track that was deleted in the same step.*
+*configs/drones.toml, seed 0 (not cherry-picked). The ground radar scans everything every 5 s and starts the tracks. The two drones aim one radar beam each at the track with the most expected information gain, and fly to where that gain is larger. Detections and false alarms shown are the ground radar's. A red ring is a track with no target within 100 m.*
+
+**Example: what is track T4 at step 98?** A real track whose target has just gone. T4 followed target 2 from step 20, to within 28 m from its confirmation at step 21 on. Its last hit was at step 95, and target 2 leaves the simulation at step 96. The tracker cannot know that: a missing detection could also be bad luck (P_d = 0.9). So it coasts the track on its predicted path, and the beams keep looking there until five misses in a row delete the track at step 100. For those four steps T4 counts as a false track. In the top view it seems to lie on the path of target 0 (track T1), but the two are 3.4 km apart in altitude.
 
 ## What it is
 One simulation step runs the whole cycle:
