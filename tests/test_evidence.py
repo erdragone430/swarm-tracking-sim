@@ -145,3 +145,18 @@ def test_isolated_nodes_are_unaffected_by_the_flags():
 def test_sharing_needs_fusion():
     with pytest.raises(ValueError):
         simulate(_drones(fusion="none", share_looks=True), 0)
+
+
+def test_the_reacceptance_rule_can_be_switched_off():
+    ids = frozenset({(1, "radar", 0), (1, "radar", 5)})
+    for rule, taken_back in ((True, 0), (False, 1)):
+        ev = _node()
+        ev.reaccept_needs_hit = rule
+        ev.apply_tentative(1, {7: (X, P, ids)})
+        for node in (2, 3):  # two misses drop an unconfirmed track
+            ev.apply_looks([_look(6, False, node=node)], 6)
+        assert ev.tracker.tracks == []
+        assert len(ev.apply_tentative(1, {7: (X, P, ids)})) == taken_back
+    flags = {"share_looks": True, "share_tentative": True}
+    on, off = (run_once(_drones(reaccept_needs_hit=r, **flags), 7) for r in (True, False))
+    assert on["ospa"] != off["ospa"]  # the switch reaches the loop

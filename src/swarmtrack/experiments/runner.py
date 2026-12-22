@@ -129,6 +129,9 @@ class DecentralizedConfig:
     # (hit or miss) of every own look at a track, and unconfirmed tracks
     share_looks: bool = False
     share_tentative: bool = False
+    # with evidence sharing: a node that dropped a neighbour's track takes it back only
+    # after the neighbour hits it again. False only for the ablation of that rule
+    reaccept_needs_hit: bool = True
 
 
 @dataclass
@@ -770,6 +773,8 @@ def _make_nodes(cfg, ss, radars, platforms, P0):
             if dc.fusion == "none":
                 raise ValueError("evidence sharing needs track fusion ('ci' or 'naive')")
             pd = rs[0][2].pd
-            node.evidence = Evidence(i, node.tracker, pd, dc.share_looks, dc.share_tentative)
+            node.evidence = Evidence(
+                i, node.tracker, pd, dc.share_looks, dc.share_tentative, dc.reaccept_needs_hit
+            )
         nodes.append(node)
     return nodes

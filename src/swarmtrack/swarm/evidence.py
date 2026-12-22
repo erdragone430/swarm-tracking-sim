@@ -42,9 +42,10 @@ class Evidence:
     the ratio of the two log-likelihoods of missing an existing target.
     """
 
-    def __init__(self, index, tracker, pd, looks, tentative):
+    def __init__(self, index, tracker, pd, looks, tentative, reaccept_needs_hit=True):
         self.index, self.tracker, self.pd = index, tracker, pd
         self.share_looks, self.share_tentative = looks, tentative
+        self.reaccept_needs_hit = reaccept_needs_hit
         self.outbox = []  # this step's looks
         self.refuted = {}  # (node, remote track id) -> step at which this node dropped it
 
@@ -116,7 +117,9 @@ class Evidence:
 
     def accept(self, j, rid, last_hit):
         """False for a track of node j that this node looked for and dropped, unless j has
-        hit it again since."""
+        hit it again since (always True if ``reaccept_needs_hit`` is off)."""
+        if not self.reaccept_needs_hit:
+            return True
         return last_hit > self.refuted.get((j, rid), -1)
 
     def apply_tentative(self, j, received):
