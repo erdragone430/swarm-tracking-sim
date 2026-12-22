@@ -4,9 +4,61 @@ A Python simulator of a drone swarm that senses moving targets with noisy radars
 
 ![Two drones and a ground radar tracking six targets](docs/media/closed_loop.gif)
 
-*One run (seed 1, chosen for visual clarity only: every target stays above the ground and they stay well apart; no result depends on it). The ground radar scans everything every 5 s and starts the tracks. Each drone aims one beam at the track that promises the most information and flies to see it better. A black ring is a track on a real target; a red ring is a track with no target there, such as a false alarm or a target that has just left ([example](docs/notes/closed_loop.md)). `uv run python examples/animate_closed_loop.py 1`*
+*One run (seed 1, chosen for visual clarity only: every target stays above the ground and they stay well apart; no result depends on it). The ground radar scans everything every 5 s and starts the tracks. Each drone aims one beam at the track that promises the most information and flies to see it better. A black ring is a track on a real target; a red ring is a track with no target there, such as a false alarm or a target that has just left ([example](docs/notes/closed_loop.md)).*
 
-## Strongest results
+## Try it yourself
+
+**1. What you need:** [git](https://git-scm.com/downloads) and [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs Python and the packages for you. The demo needs no compiler, no GPU and no PyTorch.
+
+**2. Copy and paste:**
+
+```bash
+git clone https://github.com/erdragone430/swarm-tracking-sim.git
+cd swarm-tracking-sim
+uv sync
+uv run swarmtrack demo
+```
+
+**3. What you should see:** two progress bars, then an animation like the one above opens in your image viewer, this time with four drones in a ring around the ground radar. It is saved as `demo.gif` in the current folder. The terminal prints its path and a short summary: how many targets were tracked, how often a track was lost and replaced, how many tracks were false, and the overall error. On our test computer (16 threads, fast connection) the installation took under 10 seconds and the demo about 50 seconds; with more drones or steps it takes longer.
+
+**4. Options:**
+
+| option | default | meaning |
+|---|---|---|
+| `--drones N` | 4 | number of drones, 1 to 20, placed evenly on a ring 4 km from the ground radar |
+| `--targets N` | 6 | number of targets, 1 to 20; they appear and leave at different times |
+| `--steps N` | 100 | simulated seconds, 37 to 1000 |
+| `--seed N` | 1 | random seed; the same seed gives the same run |
+| `--mode MODE` | `decentralized` | `decentralized`: one tracker per drone and one for the radar, talking over radio; `centralized`: one tracker that receives everything |
+| `--comm-range KM` | unlimited | radio range in km (decentralized only) |
+| `--dropout P` | 0 | probability of losing a message, 0 to 1 (decentralized only) |
+| `--share-evidence on/off` | `on` | drones also share what each look found and tracks not confirmed yet (decentralized only) |
+| `--out FILE` | `demo.gif` | where to save the animation |
+| `--no-open` | off | do not open the animation when it is ready |
+
+**5. Two experiments:**
+
+Few drones against many:
+
+```bash
+uv run swarmtrack demo --drones 1 --out few.gif
+uv run swarmtrack demo --drones 8 --out many.gif
+```
+
+Look at the last line of the two summaries: with eight drones the tracking error and the number of false tracks are clearly lower.
+
+Evidence sharing on (the default) against off:
+
+```bash
+uv run swarmtrack demo --share-evidence on --out on.gif
+uv run swarmtrack demo --share-evidence off --out off.gif
+```
+
+Look for red rings: without sharing, tracks with no target behind them survive longer, because a drone that looked and found nothing does not tell the others.
+
+A single run is an illustration, not a measurement. The results below average hundreds of runs.
+
+## Main results
 
 The error is OSPA in metres: it combines position error, missed targets and false tracks, and lower is better. All differences are paired, with 95% confidence intervals.
 
@@ -22,7 +74,7 @@ When each platform runs its own tracker and shares only its confirmed tracks, th
 | 50% of messages lost | +16.8 ± 0.5 m | +5.8 ± 0.3 m |
 | 8 km range or less (both drones cut off) | +49.1 ± 0.9 m | +49.1 ± 0.9 m |
 
-*Tested conditions:* one scenario (a ground radar and two one-beam drones, 6 targets, equal detection probability 0.9, no delay), 200 paired runs, seed 36; the central tracker loses no measurements. Larger swarms were not tested. Both messages are off by default. ([details](docs/notes/shared_evidence.md); `uv run python examples/evidence_robustness.py links 200 36 9`)
+*Tested conditions:* one scenario (a ground radar and two one-beam drones, 6 targets, equal detection probability 0.9, no delay), 200 paired runs, seed 36; the central tracker loses no measurements. Larger swarms were not tested. Both messages are off by default. ([details](docs/notes/shared_evidence.md))
 
 **2. Staying connected matters more than clean links.** Drones that are out of radio range hold no tracks, and the error jumps by 16 to 21 m. Losing messages at random costs far less: with unlimited range, 50% loss adds only 0.6 to 1.5 m. This is without the two extra messages of result 1. ([details](docs/notes/swarm_scaling.md))
 
@@ -32,21 +84,33 @@ When each platform runs its own tracker and shares only its confirmed tracks, th
 
 ![Straight-flight filter and IMM on the same turning targets](docs/media/cv_vs_imm.gif)
 
-*Same targets, same measurements, seed 0. Left: the straight-flight filter with the true process noise. Each red cross is a track lost and replaced. `uv run python examples/animate_demo.py 0`*
+*Same targets, same measurements, seed 0. Left: the straight-flight filter with the true process noise. Each red cross is a track lost and replaced.*
 
 **4. Point the beams where the information is.** With 6 targets and 2 beams, choosing by expected information gain beats taking turns by 2.3 ± 0.2 m and random choice by 3.3 ± 0.3 m. Always taking the nearest target is worst. How the assignment is solved hardly matters. (200 runs, seed 14; [details](docs/notes/sensor_management.md))
 
 All 16 findings, with numbers, conditions and commands, are in **[docs/notes/findings.md](docs/notes/findings.md)**. Every number comes from a committed file in `docs/results/` that records its command, git revision and seed.
 
-## Quick start
+## Reproduce the results
+
+Run these from the repository folder after `uv sync`. The studies overwrite their files in `docs/results/` and leave two CPU cores free unless a job count is given.
+
+| what | command |
+|---|---|
+| result 1: evidence sharing and link quality | `uv run python examples/evidence_robustness.py links 200 36 9` |
+| result 2: drones × targets × links | `uv run python examples/sweep_swarm.py 100 19` |
+| result 2: message loss alone | `uv run python examples/sweep_dropout.py 100 33 9` |
+| result 3: IMM against straight-flight filters | `uv run python examples/compare_imm.py 1000 6` |
+| result 4: beam-pointing policies | `uv run python examples/compare_policies.py 200 14` |
+| the animation at the top | `uv run python examples/animate_closed_loop.py 1` |
+| the IMM animation | `uv run python examples/animate_demo.py 0` |
+
+The commands for all 16 findings are in [docs/notes/findings.md](docs/notes/findings.md).
+
+Tests:
 
 ```bash
-uv sync
-uv run pytest                                   # fast default suite
-uv run pytest -m slow                           # long statistical tests
-uv run python examples/demo_tracker.py          # one run, prints metrics, saves docs/ospa_demo.png
-uv run python examples/compare_init.py 1000 0   # paired study, writes docs/results/init_*
-uv run python examples/animate_closed_loop.py 1 # the animation above
+uv run pytest            # default suite
+uv run pytest -m slow    # long statistical tests
 ```
 
 Optional: `uv sync --group cpp` builds the C++ gating kernel (needs a C++17 compiler and CMake); without it everything falls back to NumPy. `--group bench` adds Numba for the kernel benchmark. `--group ml` adds PyTorch (CPU wheels) for the learned assignment of finding 15; its tests are skipped without it.

@@ -1,8 +1,9 @@
-"""Command line: ``swarmtrack run configs/<name>.toml [--runs N --seed S --jobs J --out STEM]``."""
+"""Command line: ``swarmtrack demo`` (one animated run) and ``swarmtrack run`` (Monte Carlo)."""
 
 import argparse
 from pathlib import Path
 
+from swarmtrack import demo
 from swarmtrack.experiments.config_io import load_config
 from swarmtrack.experiments.results import save_results
 from swarmtrack.experiments.runner import run_many, summarize
@@ -19,7 +20,11 @@ def main(argv=None):
         "--jobs", type=int, default=-3, help="worker processes (-1 = all, -3 = all but two)"
     )
     run.add_argument("--out", help="output stem (default: results/<config name>)")
+    demo_parser = sub.add_parser("demo", help="simulate one swarm run and save it as a GIF")
+    demo.add_arguments(demo_parser)
     args = parser.parse_args(argv)
+    if args.command == "demo":
+        return demo.run(args, demo_parser.error)
 
     cfg = load_config(args.config)
     runs = run_many(cfg, args.runs, args.seed, n_jobs=args.jobs)
