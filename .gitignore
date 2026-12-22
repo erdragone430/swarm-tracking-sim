@@ -32,6 +32,7 @@ cpp/build/
 .DS_Store
 
 # Local working files (never commit)
+.claude/
 TODO.md
 REPORT.md
 DECISIONS_TO_REVIEW.md
