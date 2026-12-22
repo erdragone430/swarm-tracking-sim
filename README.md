@@ -119,6 +119,8 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 
 ![Swarm sweep](docs/figures/swarm_sweep.png)
 
+**15. A graph neural network learns beam assignment, but Hungarian is better and faster.** A permutation-equivariant network trained to imitate the Hungarian assignment (`uv sync --group ml`) is closer to optimal than greedy at most training sizes (e.g. 0.22% vs. 0.85% gap at 2 drones × 12 targets). In the closed loop at a training size it is within noise of Hungarian (+0.15 ± 0.20 m OSPA), but it takes about 1 ms per decision against 6–21 µs for the exact solver. It degrades on unseen sizes: +0.61 ± 0.21 m OSPA at 8 × 24, and a 7.4% gap with a single drone, a case greedy solves exactly, because one input feature is constant when there is one row. A lookahead planner meant as a stronger teacher was no better than one-step Hungarian, so there was nothing to distil. Details: [docs/notes/gnn_assignment.md](docs/notes/gnn_assignment.md). Commands: `uv run python examples/train_assignment_gnn.py 10 5 20`, `uv run python examples/compare_learned_policy.py 100 21`.
+
 **Current baseline** (`Config()`: EKF, two-point init, 3 targets, P_d = 0.9, 3 clutter points per scan; 200 runs, seed 0): OSPA 28.05 ± 0.59 m, RMSE 27.94 ± 0.41 m\*, ID switches 0.070 ± 0.045, continuity 0.944 ± 0.002, false tracks 0.113 ± 0.003 per step, track NEES 6.13 ± 0.13 (6 = consistent). Command: `uv run python examples/baseline.py 200 0`; data: `docs/results/baseline_*`.
 
 \* RMSE counts only truth–track pairs matched within 100 m, so a tracker that loses targets can show a lower RMSE. Always read it together with OSPA and continuity.
