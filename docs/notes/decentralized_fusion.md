@@ -69,7 +69,7 @@ With p = 1, OSPA is the sum of four parts, each divided by max(|truth|, |tracks|
 
 - **False tracks explain less than half of the gap (+7.0 of +15.1 m).** On the surveillance node the false part is the same with CI fusion as with no fusion at all (+14.29 ± 0.81 vs. +14.30 ± 0.81): fusion never removes a clutter track, which fits the missing negative information above.
 - **Missed targets explain the other half (+6.5 m), and they have a different cause: slower confirmation.** On tuning seeds (20 runs, seed 1000), a target that one node misses is missed by every node, so it is not a sharing failure, and once a target has been tracked it is never lost (centralized or not). All the missed target-steps come before a target's first track: 20.7% of target-steps centralized, 31.7% decentralized. The centralized beam policy also aims at *tentative* tracks, so the precise drone beams confirm a new target within a few steps. Nodes only share *confirmed* tracks, so in the decentralized version the surveillance radar (one scan every 5 steps, 3 hits to confirm) must confirm every target alone. On seed 30, the confirmation delay is **+4.4 ± 0.2 s** and continuity **−0.107 ± 0.005**.
-- Sharing misses would address the false part only. Fixing the missed part needs tentative tracks (cues) shared with the drones.
+- Sharing misses addresses the false part only; the missed part needs unconfirmed tracks shared with the drones. Both now exist as opt-in flags, and together they close the gap: see [shared_evidence.md](shared_evidence.md).
 
 \* RMSE counts only truth–track pairs matched within 100 m.
 
@@ -86,6 +86,6 @@ With p = 1, OSPA is the sum of four parts, each divided by max(|truth|, |tracks|
 ## Failure modes
 - **Wrong associations propagate:** a node fuses two different targets, then shares the result.
 - **CI is conservative,** so fused tracks are less precise than a centralized tracker would make them.
-- **No negative information:** a neighbour's failed look at a track is not shared (see the drone result above).
-- **Only confirmed tracks are shared:** a neighbour cannot help confirm a tentative track, so new targets take longer to appear (see the decomposition above).
+- **No negative information by default:** a neighbour's failed look at a track is not shared (see the drone result above) unless `share_looks` is on.
+- **Only confirmed tracks are shared by default:** a neighbour cannot help confirm a tentative track, so new targets take longer to appear (see the decomposition above) unless `share_tentative` is on.
 - **Delays and stale information:** messages carry the state at the current step, and links are instantaneous here. Real links add latency, which would require out-of-sequence handling.

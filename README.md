@@ -1,6 +1,6 @@
 # swarm-tracking-sim
 
-> **v0.4: all four levels plus perception.** Level 1 is the tracking core (findings 1–10), Level 2 decides where steerable sensors look (11), Level 3 moves the drones and decentralizes tracking (12–14), Level 4 learns beam assignment (15), and a perception module turns detector boxes into tracks (16). Every number in this README comes from a committed result file in `docs/results/` (a JSON file records the command, git revision and seed), and the command is given next to it. Negative results are reported as they came out.
+> **v0.5: all four levels plus perception.** Level 1 is the tracking core (findings 1–10), Level 2 decides where steerable sensors look (11), Level 3 moves the drones and decentralizes tracking (12–14), Level 4 learns beam assignment (15), and a perception module turns detector boxes into tracks (16). Every number in this README comes from a committed result file in `docs/results/` (a JSON file records the command, git revision and seed), and the command is given next to it. Negative results are reported as they came out.
 
 A simulator of a drone swarm that **senses** targets with noisy sensors, **decides** whom to follow, and **acts** by moving to see better. The core is a multi-target tracker: radar and camera measurements with missed detections and clutter, Kalman-family and IMM filters, gating, GNN and JPDA association, track management, multi-sensor fusion, a fast path for hundreds of targets, and Monte Carlo evaluation with paired comparisons and confidence intervals. On top of it: beam assignment by expected information gain, drones that fly to where they see better, one tracker per drone with covariance-intersection fusion over a lossy network, a graph neural network for assignment, and a camera perception front end.
 
@@ -46,7 +46,7 @@ flowchart LR
     D -->|"point beams"| S
     TR --> C["control<br/>drone dynamics, info-driven planner,<br/>collision repulsion"]
     C -->|"move platforms"| S
-    TR <--> SW["swarm<br/>comm graph with dropout,<br/>covariance-intersection fusion"]
+    TR <--> SW["swarm<br/>comm graph with dropout,<br/>covariance-intersection fusion,<br/>shared looks and unconfirmed tracks"]
     PE["perception<br/>detector boxes → bearings,<br/>noise calibration"] --> TR
 ```
 
@@ -119,7 +119,7 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 
 *Two drones (triangles) aim their beams (dashed) at the tracks with the most expected information gain and fly to where that gain is larger; a static surveillance radar starts tracks. `uv run python examples/animate_closed_loop.py 0`; see [docs/notes/closed_loop.md](docs/notes/closed_loop.md).*
 
-**13. Decentralized tracking: consistent with covariance intersection, but not free.** With one tracker per platform exchanging tracks with its neighbours, covariance intersection keeps the fused tracks consistent (NEES 6.05; ideal 6). Naive fusion, which assumes the nodes' errors are independent, double counts and becomes wildly overconfident (NEES 553). Against a central tracker with every measurement, decentralization costs +6.2 ± 0.3 m OSPA for two static radars. Dropout hurts gracefully (+0.7 m at 50% lost links). With drones it costs +15.1 ± 0.4 m (200 paired runs, seeds 17 and 18). Splitting OSPA into its parts (seed 30) shows two causes of about equal size. False tracks add +7.0 ± 0.4 m: nodes exchange what they see, not what they failed to see, so a clutter track that a drone's beam has already refuted survives on the radar node. Missed targets add +6.5 ± 0.4 m: nodes share only confirmed tracks, so the drones' beams cannot help confirm a new target, and confirmation takes +4.4 ± 0.2 s longer. Counting the share window in each node's own scan periods instead of steps makes things worse (+7.5 ± 0.4 m, seed 31). Details: [docs/notes/decentralized_fusion.md](docs/notes/decentralized_fusion.md). Commands: `uv run python examples/compare_decentralized.py 200 17 18`, `uv run python examples/ospa_breakdown.py 200 30 9`, `uv run python examples/compare_window_unit.py 200 31 9`.
+**13. Decentralized tracking: sharing tracks is not enough, sharing evidence closes the gap.** With one tracker per platform exchanging tracks with its neighbours, covariance intersection keeps the fused tracks consistent (NEES 6.05; ideal 6). Naive fusion, which assumes the nodes' errors are independent, double counts and becomes wildly overconfident (NEES 553). Against a central tracker with every measurement, decentralization costs +6.2 ± 0.3 m OSPA for two static radars. Dropout hurts gracefully (+0.7 m at 50% lost links). With drones it costs +15.1 ± 0.4 m (200 paired runs, seeds 17 and 18). Splitting OSPA into its parts (seed 30) shows two causes of about equal size. False tracks add +7.0 ± 0.4 m: nodes exchange what they see, not what they failed to see, so a clutter track that a drone's beam has already refuted survives on the radar node. Missed targets add +6.5 ± 0.4 m: nodes share only confirmed tracks, so the drones' beams cannot help confirm a new target, and confirmation takes +4.4 ± 0.2 s longer. Two opt-in messages address one cause each (seed 34, 200 paired runs): the outcome of every look at a track, hit or miss (−9.0 ± 0.4 m), and unconfirmed tracks that the beams can help confirm (−5.6 ± 0.4 m). **With both, the drones match the central tracker** (−0.3 ± 0.3 m, not significant), and the tracks stay consistent (NEES 6.12). Unconfirmed tracks alone waste beams: the beam time spent on clutter tracks rises from 24% to 38%; with look outcomes it falls back to 21%. This was measured in one scenario with perfect links. Counting the share window in each node's own scan periods instead of steps makes things worse (+7.5 ± 0.4 m, seed 31). Details: [docs/notes/decentralized_fusion.md](docs/notes/decentralized_fusion.md), [docs/notes/shared_evidence.md](docs/notes/shared_evidence.md). Commands: `uv run python examples/compare_decentralized.py 200 17 18`, `uv run python examples/ospa_breakdown.py 200 30 9`, `uv run python examples/compare_window_unit.py 200 31 9`, `uv run python examples/compare_shared_evidence.py 200 34 14`.
 
 **14. At swarm scale, connectivity matters more than link quality.** In a sweep over 2–8 drones × 3–12 targets × four link qualities (36 cells, 100 runs each, seed 19), decentralized tracking costs +10.5 to +16.5 m OSPA against one central tracker, even with perfect links. Degraded links add little (+0.5 to +1 m for 20% dropout) as long as the communication graph stays connected. Once a drone is cut off, it has no tracks to aim its beam at, and OSPA jumps by +15.7 to +20.7 m. Instrumented runs confirm that drones cut off for the whole run hold no tracks (seed 32). With infinite range and dropout alone, 50% lost links cost only +0.6 to +1.5 m, and even 80% stays below +5.5 m (seed 33). More drones help most when targets outnumber beams (centrally −8.2 m from 2 to 8 drones with 12 targets). Details: [docs/notes/swarm_scaling.md](docs/notes/swarm_scaling.md). Commands: `uv run python examples/sweep_swarm.py 100 19`, `uv run python examples/scoring_views.py 100 32 9`, `uv run python examples/sweep_dropout.py 100 33 9`.
 
@@ -142,7 +142,7 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 ## Limitations (current)
 
 - Sensor and drone positions are known perfectly, and communication is instantaneous (no latency, only dropout).
-- Decentralized nodes exchange confirmed tracks only (no measurements, no negative information).
+- By default, decentralized nodes exchange confirmed tracks only. Sharing look outcomes and unconfirmed tracks is opt-in, was tested in one scenario with perfect links, and is not used in the swarm-scale sweep (finding 14).
 - Drones are point masses (no attitude dynamics, drag or wind), and their planning looks one replan ahead.
 - Triangulation needs the two cameras to take frames at the same time.
 - Clutter is uniform in range/azimuth/elevation, so it is denser near the radar.
@@ -156,6 +156,18 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 - Perception is validated on synthetic detections only: no detector, weights or video are bundled, for license reasons (see docs/notes/perception.md).
 
 A storyboard for a short demo video, built from the assets above, is in [docs/storyboard.md](docs/storyboard.md).
+
+## Future work
+
+Ideas that are not planned for this version:
+
+- **Evidence sharing in harder conditions:** message dropout, larger swarms, unequal sensors, and its bandwidth cost. Then decide whether it should be the default.
+- **Existence probability** per track (e.g. integrated PDA) instead of hit and miss counters, so that evidence from different sensors adds up properly.
+- **Coordinated beams between nodes:** each drone picks its beam alone, so two drones may look at the same target.
+- **Realistic links and platforms:** latency with out-of-sequence updates, errors in the drones' own positions, attitude dynamics.
+- **Learned assignment:** training data with a single drone, closed-loop tests of the partial-information network, and a stronger teacher than one-step Hungarian.
+- **Real video** through the perception module, with a permissively licensed detector and hand-labelled frames.
+- **Multi-hypothesis tracking** for dense clutter and crossing targets.
 
 ## License
 
