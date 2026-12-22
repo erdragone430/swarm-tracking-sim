@@ -1,8 +1,8 @@
 # swarm-tracking-sim
 
-> **v0.2: Level 1 (the tracking core) and Level 2 (sensor management).** Every number in this README comes from a committed result file in `docs/results/` (a JSON file records the command, git revision and seed), and the command is given next to it. Level 2 decides where steerable sensors look (finding 11). Mobile drones and decentralized tracking are the next levels.
+> **v0.4: all four levels plus perception.** Level 1 is the tracking core (findings 1–10), Level 2 decides where steerable sensors look (11), Level 3 moves the drones and decentralizes tracking (12–14), Level 4 learns beam assignment (15), and a perception module turns detector boxes into tracks (16). Every number in this README comes from a committed result file in `docs/results/` (a JSON file records the command, git revision and seed), and the command is given next to it. Negative results are reported as they came out.
 
-A simulator of a drone swarm that **senses** targets with noisy sensors, **decides** whom to follow, and **acts** by moving to see better. Level 1 is the multi-target tracking core: radar and camera measurements with missed detections and clutter, Kalman-family and IMM filters, gating, GNN and JPDA association, track management, multi-sensor fusion, a fast path for hundreds of targets, and Monte Carlo evaluation with paired comparisons and confidence intervals.
+A simulator of a drone swarm that **senses** targets with noisy sensors, **decides** whom to follow, and **acts** by moving to see better. The core is a multi-target tracker: radar and camera measurements with missed detections and clutter, Kalman-family and IMM filters, gating, GNN and JPDA association, track management, multi-sensor fusion, a fast path for hundreds of targets, and Monte Carlo evaluation with paired comparisons and confidence intervals. On top of it: beam assignment by expected information gain, drones that fly to where they see better, one tracker per drone with covariance-intersection fusion over a lossy network, a graph neural network for assignment, and a camera perception front end.
 
 ![Tracking maneuvering targets (seed 0)](docs/media/tracking_maneuvering.gif)
 
@@ -18,15 +18,15 @@ uv run python examples/demo_tracker.py          # one run, prints metrics, saves
 uv run python examples/compare_init.py 1000 0   # paired study, writes docs/results/init_*
 ```
 
-Optional: `uv sync --group cpp` builds the C++ gating kernel (needs a C++17 compiler and CMake); without it everything falls back to NumPy. `--group bench` adds Numba for the kernel benchmark.
+Optional: `uv sync --group cpp` builds the C++ gating kernel (needs a C++17 compiler and CMake); without it everything falls back to NumPy. `--group bench` adds Numba for the kernel benchmark. `--group ml` adds PyTorch (CPU wheels) for the learned assignment of finding 15; its tests are skipped without it.
 
 Run any configuration from a TOML file in `configs/` (keys are `Config` fields; unknown keys are an error):
 
 ```bash
-uv run swarmtrack run configs/baseline.toml --runs 200 --seed 0 --jobs -1 --out results/baseline
+uv run swarmtrack run configs/baseline.toml --runs 200 --seed 0 --out results/baseline
 ```
 
-It prints mean ± 95% CI per metric and writes `<out>.csv` (one row per run) and `<out>.json` (command, git revision, seed, config, summary).
+Parallel runs leave two CPU cores free by default (`--jobs -3`). It prints mean ± 95% CI per metric and writes `<out>.csv` (one row per run) and `<out>.json` (command, git revision, seed, config, summary).
 
 ## Architecture
 
@@ -42,9 +42,15 @@ flowchart LR
     end
     TR --> M["metrics<br/>OSPA, RMSE, ID switches, continuity,<br/>false tracks, confirmation delay, NEES"]
     M --> E["experiments<br/>SeedSequence Monte Carlo,<br/>common random numbers, paired 95% CIs"]
+    TR --> D["decision<br/>beam assignment by information gain:<br/>Hungarian, auction, greedy, learned"]
+    D -->|"point beams"| S
+    TR --> C["control<br/>drone dynamics, info-driven planner,<br/>collision repulsion"]
+    C -->|"move platforms"| S
+    TR <--> SW["swarm<br/>comm graph with dropout,<br/>covariance-intersection fusion"]
+    PE["perception<br/>detector boxes → bearings,<br/>noise calibration"] --> TR
 ```
 
-Package layout follows the boxes: `src/swarmtrack/{world,sensing,estimation,association,tracking,metrics,experiments,viz}`. Gating and assignment have an opt-in fast path (`association/fast.py`) and a batched kernel with an optional C++ backend (`association/kernels.py`, `cpp/`); the plain loops stay the reference.
+Package layout follows the boxes: `src/swarmtrack/{world,sensing,estimation,association,tracking,metrics,experiments,decision,control,swarm,perception,viz}`. With decentralized tracking, each platform runs its own tracker and exchanges tracks with its neighbours (finding 13). Gating and assignment have an opt-in fast path (`association/fast.py`) and a batched kernel with an optional C++ backend (`association/kernels.py`, `cpp/`); the plain loops stay the reference.
 
 Each component has a short learning note in [docs/notes/](docs/notes/README.md): what it is, why it is needed, the key equations and how it fails.
 
@@ -146,6 +152,10 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 - Association is single-scan (GNN or JPDA); there is no multi-hypothesis tracking.
 - The fast path and the batched kernel are opt-in: the default loops are slow beyond ~100 targets.
 - Benchmarks are single runs on one machine; treat small timing differences as noise.
+- The learned assignment is trained by imitation on states the Hungarian policy visits, with one architecture and no hyperparameter search; the partial-information study is static (recorded decisions), not in the decentralized loop.
+- Perception is validated on synthetic detections only: no detector, weights or video are bundled, for license reasons (see docs/notes/perception.md).
+
+A storyboard for a short demo video, built from the assets above, is in [docs/storyboard.md](docs/storyboard.md).
 
 ## License
 
