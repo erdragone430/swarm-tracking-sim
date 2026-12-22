@@ -19,12 +19,13 @@ LINK_OPTIONS = {"comm_range": math.inf, "dropout": 0.0, "share_evidence": "on"}
 # the other scenario is reported instead of ignored.
 DEFAULTS = {
     "swarm": {"drones": 4, "targets": 6, "steps": 100, "mode": "decentralized"},
-    "urban": {"drones": 5, "targets": 5, "steps": 450, "map": "suburb", "map_seed": 1},
+    "urban": {"drones": 5, "targets": 5, "steps": 900, "map": "suburb", "map_seed": 1},
 }
 MAP_OPTIONS = ("density", "map_size", "building_size", "building_height")
+SPEED_OPTIONS = ("target_speed", "drone_speed")
 ONLY = {
     "swarm": ("mode", *LINK_OPTIONS),
-    "urban": ("map", "map_seed", *MAP_OPTIONS),
+    "urban": ("map", "map_seed", *MAP_OPTIONS, *SPEED_OPTIONS),
 }
 
 
@@ -62,7 +63,7 @@ def add_arguments(parser):
         type=count(MIN_SCENARIO_STEPS, 1000),
         metavar="N",
         help=f"time steps, {MIN_SCENARIO_STEPS} to 1000; 1 s each, urban: 0.1 s "
-        "(default: 100, urban: 450)",
+        "(default: 100, urban: 900)",
     )
     add(
         "--seed",
@@ -94,7 +95,7 @@ def add_arguments(parser):
         choices=("on", "off"),
         help="also share look outcomes and unconfirmed tracks; decentralized only (default: on)",
     )
-    city = parser.add_argument_group("map options (--scenario urban)")
+    city = parser.add_argument_group("options of --scenario urban")
     add_map = city.add_argument
     add_map(
         "--map",
@@ -116,9 +117,9 @@ def add_arguments(parser):
     length = _number(float, 1, 300, "a length from 1 to 300 m")
     add_map(
         "--map-size",
-        type=_number(float, 50, 300, "a length from 50 to 300 m"),
+        type=_number(float, 50, 600, "a length from 50 to 600 m"),
         metavar="M",
-        help="side of the square map in metres (default: 100)",
+        help="side of the square map in metres (default: 300)",
     )
     for name in ("size", "height"):
         add_map(
@@ -128,6 +129,19 @@ def add_arguments(parser):
             metavar=("MIN", "MAX"),
             help=f"range of the building {name}s in metres (default: the preset's)",
         )
+    add_map(
+        "--target-speed",
+        type=_number(float, 1, 30, "a speed from 1 to 30 m/s"),
+        nargs=2,
+        metavar=("MIN", "MAX"),
+        help="range of the targets' cruising speeds in m/s (default: 5 8)",
+    )
+    add_map(
+        "--drone-speed",
+        type=_number(float, 1, 30, "a speed from 1 to 30 m/s"),
+        metavar="V",
+        help="top speed of the drones in m/s (default: 15)",
+    )
     add("--out", default="demo.gif", metavar="FILE", help="output GIF (default: demo.gif)")
     add("--no-open", action="store_true", help="do not open the GIF when it is ready")
 
@@ -271,6 +285,19 @@ def _run_urban(args, out, error):
     try:
         city = citymap.generate(cfg, args.map_seed)
         run = pursuit.PursuitConfig(cfg, args.drones, args.targets, args.steps)
+        run = replace(
+            run,
+            target_speed=tuple(args.target_speed or run.target_speed),
+            v_max=args.drone_speed or run.v_max,
+        )
+        if run.target_speed[0] > run.target_speed[1]:
+            raise ValueError("--target-speed must be a range, smallest first")
+        if run.v_max < 1.5 * run.target_speed[1]:
+            print(
+                f"Warning: the drones ({run.v_max:g} m/s) are less than 1.5 times faster than the "
+                f"fastest targets ({run.target_speed[1]:g} m/s); they may not keep up.",
+                file=sys.stderr,
+            )
         metrics, history, _ = pursuit.simulate(
             run, seed=args.seed, city=city, progress=_progress("Simulating")
         )
@@ -289,5 +316,10 @@ def _run_urban(args, out, error):
         f"(estimate within {run.cutoff:g} m)\n"
         f"Back in view:     {wait}  (average time after losing sight)\n"
         f"ID switches:      {metrics['id_switches']}  (two targets confused)\n"
-        f"Collisions:       {metrics['collisions']}"
+        f"Collisions:       {metrics['collisions']}\n"
+        f"Closest drones:   {metrics['min_drone_gap']:.1f} m between centres "
+        f"(safety distance {run.drone_gap:g} m)\n"
+        f"Closest wall:     {metrics['min_wall_gap']:.1f} m from a drone's centre "
+        f"(safety distance {run.wall_gap:g} m)\n"
+        f"Safety violations: {metrics['violations']}"
     )

@@ -2,7 +2,8 @@
 
 Every building is an axis-aligned box standing on flat ground. Buildings keep at least
 ``street`` metres between each other and to the map edge, so the streets are connected by
-construction; ``generate`` still checks it on the routing grid.
+construction; ``generate`` still checks it on the routing grid. A square around the centre
+stays free: the drones start there.
 """
 
 from dataclasses import dataclass, field
@@ -17,16 +18,16 @@ from scipy.spatial import cKDTree
 @dataclass(frozen=True)
 class MapConfig:
     density: float = 0.15  # fraction of the ground covered by buildings
-    size: float = 100.0  # side of the square map [m]
-    building_size: tuple = (9.0, 16.0)  # range of the side lengths [m]
+    size: float = 300.0  # side of the square map [m]
+    building_size: tuple = (20.0, 40.0)  # range of the side lengths [m]
     building_height: tuple = (6.0, 20.0)  # [m]
-    street: float = 6.0  # minimum gap between buildings and to the map edge [m]
+    street: float = 12.0  # minimum gap between buildings and to the map edge [m]
 
 
 PRESETS = {
     "open": MapConfig(density=0.0),
     "suburb": MapConfig(),
-    "city": MapConfig(density=0.28, building_size=(12.0, 24.0), building_height=(10.0, 40.0)),
+    "city": MapConfig(density=0.24, building_size=(25.0, 45.0), building_height=(10.0, 40.0)),
 }
 DENSITY_TOL = 0.02  # |achieved - requested| density of an accepted map
 
@@ -92,13 +93,18 @@ class CityMap:
 
     @cached_property
     def streets(self):
-        """Routes for the ground targets: 1 m from every building."""
-        return Grid(self.boxes, self.cfg.size, step=1.0, clearance=1.0)
+        """Routes for the ground targets: 3 m from every building."""
+        return Grid(self.boxes, self.cfg.size, step=2.0, clearance=3.0)
 
     def visible(self, a, b):
         """Line of sight between points a and b (..., 3), broadcast: True if no building
         crosses the open segment."""
         return ~crosses(a, b, self.boxes)
+
+
+def base_side(size):
+    """Side of the square around the map centre that stays free of buildings [m]."""
+    return min(36.0, 0.4 * size)
 
 
 def inside(p, boxes, margin=0.0):
@@ -111,7 +117,11 @@ def inside(p, boxes, margin=0.0):
 def crosses(a, b, boxes, margin=0.0):
     """True where the segment a-b passes through a box (slab method). Points are 3-D; the
     boxes, grown by ``margin`` in x and y, go from the ground to their height."""
-    a, b = np.asarray(a, float)[..., None, :], np.asarray(b, float)[..., None, :]
+    a, b = np.asarray(a, float), np.asarray(b, float)
+    ends = np.vstack([a[..., :2].reshape(-1, 2), b[..., :2].reshape(-1, 2)])
+    lo, hi = ends.min(0) - margin, ends.max(0) + margin  # only boxes near the segments matter
+    boxes = boxes[(boxes[:, :2] < hi).all(1) & (boxes[:, 2:4] > lo).all(1)]
+    a, b = a[..., None, :], b[..., None, :]
     lo = np.column_stack([boxes[:, :2] - margin, np.full(len(boxes), -1.0)])
     hi = np.column_stack([boxes[:, 2:4] + margin, boxes[:, 4]])
     d = b - a
@@ -159,6 +169,7 @@ def _layout(cfg, rng, tries=300):
     """Buildings placed one by one at random free spots until the density is reached or
     ``tries`` spots in a row are taken."""
     (s0, s1), g = cfg.building_size, cfg.street
+    c = cfg.size / 2
     boxes, left, failed = np.empty((0, 5)), cfg.density * cfg.size**2, 0
     while left >= s0**2 and failed < tries:
         w = rng.uniform(s0, min(s1, left / s0))
@@ -170,7 +181,10 @@ def _layout(cfg, rng, tries=300):
         h = rng.uniform(*cfg.building_height)
         gap = (boxes[:, 0] < x + w + g) & (boxes[:, 2] > x - g)
         gap &= (boxes[:, 1] < y + d + g) & (boxes[:, 3] > y - g)
-        if gap.any():
+        at_base = (
+            max(abs(x + w / 2 - c) - w / 2, abs(y + d / 2 - c) - d / 2) < base_side(cfg.size) / 2
+        )
+        if gap.any() or at_base:
             failed += 1
             continue
         boxes, failed = np.vstack([boxes, [x, y, x + w, y + d, h]]), 0
