@@ -85,6 +85,7 @@ class CityMap:
     cfg: MapConfig
     seed: int
     boxes: np.ndarray = field(repr=False)  # (n, 5): x0, y0, x1, y1, height
+    rejected: tuple = (0, 0)  # layouts drawn before this one: density missed, streets cut
 
     @property
     def density(self):
@@ -141,12 +142,16 @@ def generate(cfg=None, seed=0, attempts=40):
     cfg = MapConfig() if cfg is None else cfg
     _check(cfg)
     rng = np.random.default_rng([seed, 0x0C17])  # separate from the run's streams
-    best = 0.0
+    best, sparse, cut = 0.0, 0, 0
     for _ in range(attempts):
         boxes = _layout(cfg, rng)
-        city = CityMap(cfg, seed, boxes)
+        city = CityMap(cfg, seed, boxes, (sparse, cut))
         best = max(best, city.density)
-        if abs(city.density - cfg.density) <= DENSITY_TOL and city.streets.connected():
+        if abs(city.density - cfg.density) > DENSITY_TOL:
+            sparse += 1
+        elif not city.streets.connected():
+            cut += 1
+        else:
             return city
     raise ValueError(
         f"density {cfg.density:g} is too high for this map: the fullest of {attempts} layouts "

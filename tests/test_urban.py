@@ -22,6 +22,7 @@ from swarmtrack.urban.pursuit import (
     GroundCamera,
     Planner,
     PursuitConfig,
+    _swaps,
     assign,
     base_positions,
     closest_approach,
@@ -127,6 +128,19 @@ def test_camera_noise_matches_its_covariance():
     assert cam.in_fov(x) and not cam.in_fov([70.0, 70.0])  # out of range
 
 
+def test_narrow_camera_sees_only_where_it_points():
+    cfg = PursuitConfig(PRESETS["open"], fov=90.0)
+    cam = GroundCamera(0, cfg, generate(cfg.map, 0))
+    cam.position = np.array([150.0, 150.0, 15.0])
+    e = Estimate(np.array([150.0, 170.0]), cfg, np.random.default_rng(0))
+    cam.aim(e)  # north
+    points = np.array([[150.0, 170], [160, 161], [161, 160], [150, 130], [150, 190]])
+    assert cam.sees(points).tolist() == [True, True, False, False, False]
+    e.cloud = np.column_stack([np.full(9, 130.0), np.full(9, 150.0), np.zeros((9, 2))])
+    cam.aim(e)  # west, where the places are
+    assert cam.sees(e.cloud[:, :2]).all()
+
+
 # --- assignment
 
 
@@ -156,6 +170,23 @@ def test_pairs_change_only_for_a_clear_gain():
     before = {0: [0], 1: [1]}
     assert assign(np.array([[10.0, 7.0], [7.0, 10.0]]), [1, 1], before, 8.0) == before
     assert assign(np.array([[30.0, 7.0], [7.0, 30.0]]), [1, 1], before, 8.0) == {0: [1], 1: [0]}
+
+
+def test_keep_one_target_never_changes_and_leaves_the_rest():
+    cfg = PursuitConfig(PRESETS["open"], n_drones=2, n_targets=4, n_steps=80, keep_one=True)
+    m, history, _ = simulate(cfg, 0, 1000)
+    assert all(h["pairs"] == history[0]["pairs"] for h in history)
+    assert [len(js) for js in history[0]["pairs"].values()] == [1, 1]
+    assert m["seen_worst"] <= m["seen"]
+
+
+def test_swaps_count_settled_changes_of_target():
+    own, crossed = {0: 0, 1: 1}, {0: 1, 1: 0}
+    assert _swaps([own] * 9, 2, 3) == 0
+    assert _swaps([own] * 9 + [crossed] * 2 + [own] * 9, 2, 3) == 0  # a flicker
+    assert _swaps([own] * 9 + [crossed] * 5, 2, 3) == 2  # both estimates changed target
+    assert _swaps([crossed] * 5, 2, 3) == 2  # wrong from the start
+    assert _swaps([own] * 3 + [{}] * 5 + [{1: 0}] * 5, 2, 3) == 1
 
 
 # --- motion
@@ -299,9 +330,12 @@ def test_a_drone_keeps_its_standoff_and_moves_with_the_target():
 
 def test_a_lost_target_is_ruled_out_where_cameras_look():
     cfg = PursuitConfig(PRESETS["open"])
+    city = generate(cfg.map, 0)
     e = Estimate(np.array([150.0, 150.0]), cfg, np.random.default_rng(0))
+    cam = GroundCamera(0, cfg, city)
+    cam.position = np.array([130.0, 150.0, 15.0])
     for _ in range(60):
-        e.search(generate(cfg.map, 0), [np.array([130.0, 150.0, 15.0])])
+        e.search(city, [cam])
     assert (np.linalg.norm(e.cloud[:, :2] - [130, 150], axis=1) > 35).mean() > 0.8
     assert e.x[0] > 160 and e.spread > 3 * cfg.cue_sigma
 
