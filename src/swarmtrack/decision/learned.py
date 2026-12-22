@@ -52,8 +52,9 @@ def distances(slots, tracks):
     return np.array([[np.linalg.norm(t.kf.x[:3] - s.position) for t in tracks] for s in slots])
 
 
-def record_instances(cfg, seed):
-    """Run one closed-loop simulation and return the (G, D) of every pointing decision.
+def record_instances(cfg, seed, positions=False):
+    """Run one closed-loop simulation and return the (G, D) of every pointing decision,
+    or (G, D, X) with the slots' sensor positions X (n_slots, 3) if ``positions``.
 
     ponytail: wraps Policy.gains for the duration of the call (worker-local under
     joblib); a recorder hook on Policy is the upgrade if this is ever needed online.
@@ -65,7 +66,8 @@ def record_instances(cfg, seed):
 
     def gains(self, slots, tracks):
         G = original(self, slots, tracks)
-        out.append((G, distances(slots, tracks)))
+        X = np.array([s.position for s in slots])
+        out.append((G, distances(slots, tracks), X) if positions else (G, distances(slots, tracks)))
         return G
 
     policy_mod.Policy.gains = gains
@@ -76,12 +78,12 @@ def record_instances(cfg, seed):
     return out
 
 
-def make_dataset(cfgs, n_runs, seed, n_jobs=-3):
+def make_dataset(cfgs, n_runs, seed, n_jobs=-3, positions=False):
     """Instances from ``n_runs`` runs of each config (run i uses child i of seed)."""
     from joblib import Parallel, delayed
 
     seeds = np.random.SeedSequence(seed).spawn(n_runs)
-    jobs = [delayed(record_instances)(c, ss) for c in cfgs for ss in seeds]
+    jobs = [delayed(record_instances)(c, ss, positions) for c in cfgs for ss in seeds]
     return [inst for run in Parallel(n_jobs=n_jobs)(jobs) for inst in run]
 
 
@@ -145,19 +147,23 @@ def decode(S, G, method="hungarian"):
 
 def train(model, instances, epochs=30, lr=3e-3, seed=0, log=None):
     """Supervised imitation: per-slot cross entropy over (tracks + idle) against the
-    Hungarian label. Instances are shuffled with ``seed``; returns the loss per epoch."""
+    label: the Hungarian assignment of G, or y if an instance is (G, D, y) with y as
+    from ``label``. Instances are shuffled with ``seed``; returns the loss per epoch."""
     import torch
 
     torch.manual_seed(seed)
     rng = np.random.default_rng(seed)
-    data = [
-        (
-            torch.as_tensor(edge_features(G, D), dtype=torch.float32),
-            torch.as_tensor(np.where(label(G) < 0, G.shape[1], label(G))),
-        )
-        for G, D in instances
-        if G.size
-    ]
+    data = []
+    for inst in instances:
+        G, D = inst[0], inst[1]
+        if G.size:
+            y = inst[2] if len(inst) > 2 else label(G)
+            data.append(
+                (
+                    torch.as_tensor(edge_features(G, D), dtype=torch.float32),
+                    torch.as_tensor(np.where(y < 0, G.shape[1], y)),
+                )
+            )
     opt = torch.optim.Adam(model.parameters(), lr=lr)
     sched = torch.optim.lr_scheduler.CosineAnnealingLR(opt, epochs)
     losses = []
