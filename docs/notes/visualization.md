@@ -4,7 +4,15 @@
 
 ## What it is
 - **Recorded history.** `simulate(..., record=True)` returns, for every step: the truth states, the scan (measurements plus their hidden origin), every track (id, status, x, P) and the truth-to-track match. Recording only reads state, so the metrics are identical with or without it (tested).
-- **Animation.** A top view (x–y) per step: truth trails (one categorical color per target, live targets only), detections (dark dots), clutter (grey crosses), confirmed tracks (square plus ID label plus solid 2σ ellipse) and tentative tracks (dotted grey ellipse). GIFs are written with the Pillow writer, which matplotlib already depends on, so no ffmpeg is needed.
+- **Animation.** A top view (x–y) per step, with one shape and one color per role, and the same legend in every frame:
+  - targets: orange arrowheads along the velocity, at the true position, with a trail (live targets only);
+  - drones: blue quadcopters with their trail and a line for each radar beam; ground stations: a black radar dish;
+  - detections: grey dots; false alarms (clutter): light grey crosses;
+  - confirmed tracks: a ring with the track number and a 2σ ellipse. Black if a target is within the 100 m matching distance; red, with a question mark after the number, if not;
+  - unconfirmed tracks: a dotted grey ellipse without a number.
+- **Side by side.** `animate({"title a": run_a, "title b": run_b}, ...)` draws several runs of one scenario with the same view. `show_switches=True` marks every place where a target's track was lost and replaced, and counts them.
+
+GIFs are written with the Pillow writer, which matplotlib already depends on, so no ffmpeg is needed.
 
 ## Why we need it
 Metrics say *that* something went wrong. A picture says *what*. A track coasting off on a straight line during a turn, a clutter point captured by a fresh track, or a duplicate track next to a real one are each obvious in two frames and invisible in an OSPA number.
@@ -16,5 +24,5 @@ In 2-D, the 2σ ellipse contains the true position with probability $1 - e^{-2} 
 
 ## Failure modes
 - The view is fixed around the truth trajectories. Clutter far away is simply not shown.
-- The top view hides altitude. Errors in z are invisible.
+- The top view hides altitude. Errors in z are invisible, and two objects that look close can be kilometres apart in height (see the T4 example in [closed_loop.md](closed_loop.md)).
 - Track colors do not follow the matched target. Identity is shown by the `T<id>` label, so an ID switch appears as the label changing.
