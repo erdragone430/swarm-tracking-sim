@@ -2,6 +2,8 @@
 
 Short notes, one per component: what it is, why it is needed, the key equations and the intuition behind them, and how it fails. They are written for a reader who knows linear algebra and probability but not tracking.
 
+All results with their numbers and commands: [findings.md](findings.md).
+
 **Suggested reading order** (follows the data flow):
 
 1. [scenario.md](scenario.md): the simulated world (targets, detections, clutter)
