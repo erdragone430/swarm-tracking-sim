@@ -9,7 +9,7 @@ differences decentralized - central per (drones, targets), Bonferroni over all o
 Usage: uv run python examples/sweep_swarm.py [n_runs] [seed] [--plot]   defaults: 100, 19
   --plot: only redraw the figure from docs/results/swarm_sweep.csv.
 Writes docs/results/swarm_sweep{,_diffs}.csv, swarm_sweep.json and
-docs/figures/swarm_sweep.png.
+docs/figures/swarm_sweep.png (every cell) and swarm_simple.png (6 targets, OSPA only).
 """
 
 import csv
@@ -20,12 +20,14 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+import numpy as np
 
 from swarmtrack.experiments.compare import bonferroni_z, paired_diff
 from swarmtrack.experiments.results import config_to_dict, git_revision
 from swarmtrack.experiments.runner import Config
 from swarmtrack.experiments.scenarios import COMM, swarm
 from swarmtrack.experiments.sweep import save_table, sweep, sweep_table
+from swarmtrack.swarm.comm import comm_graph
 from swarmtrack.viz.plots import CATEGORICAL
 
 PLOT_ONLY = "--plot" in sys.argv  # redraw the figure from the saved CSV
@@ -137,6 +139,65 @@ def plot():
     print("wrote docs/figures/swarm_sweep.png")
 
 
+def cut_off(n_drones, link):
+    """Drones with no neighbour in range at the start of a run."""
+    if link == "central":
+        return 0
+    positions = [p.position for p in swarm(base, n_drones).platforms]
+    graph = comm_graph(positions, COMM[link][0], 0.0, np.random.default_rng(0))
+    return int((graph[1:].sum(axis=1) == 0).sum())  # node 0 is the ground radar
+
+
+def plot_simple(n_targets=6):
+    """One panel for the README: OSPA vs. drones, hollow markers where drones are cut off."""
+    with open("docs/results/swarm_sweep.csv") as f:
+        rows = [r for r in csv.DictReader(f) if r["metric"] == "ospa"]
+    rows = [r for r in rows if int(r["n_targets"]) == n_targets]
+    meta = json.load(open("docs/results/swarm_sweep.json"))
+    styles = {
+        "poor": (CATEGORICAL[2], "6 km range, 50% lost"),
+        "medium": (CATEGORICAL[1], "10 km range, 20% lost"),
+        "perfect": (CATEGORICAL[0], "perfect links"),
+        "central": ("#666666", "one central tracker"),
+    }
+    offsets = {"poor": 6, "medium": 3, "perfect": -10, "central": 0}
+    fig, ax = plt.subplots(figsize=(7.2, 4.4))
+    for link, (color, label) in styles.items():
+        cells = {int(r["n_drones"]): r for r in rows if r["comm"] == link}
+        y = [float(cells[n]["mean"]) for n in DRONES]
+        err = [float(cells[n]["ci"]) for n in DRONES]
+        ls = "--" if link == "central" else "-"
+        ax.errorbar(range(len(DRONES)), y, yerr=err, color=color, lw=2, ls=ls)
+        for x, n in enumerate(DRONES):
+            face = "white" if cut_off(n, link) else color
+            ax.plot(x, y[x], "o", ms=9, mfc=face, mec=color, mew=2, zorder=3)
+        ax.annotate(
+            label,
+            (len(DRONES) - 1, y[-1]),
+            xytext=(12, offsets[link]),
+            textcoords="offset points",
+            va="center",
+            fontsize=9,
+        )
+    ax.plot([], [], "o", ms=9, mfc="white", mec="#191919", mew=2, label="some drones cut off")
+    ax.plot([], [], "o", ms=9, color="#191919", label="every drone connected")
+    ax.legend(loc="lower left", fontsize=9, frameon=False, bbox_to_anchor=(0, 0.12))
+    ax.set_xticks(range(len(DRONES)), [f"{n} drones" for n in DRONES])
+    ax.set_xlim(-0.2, len(DRONES) - 0.35)
+    ax.set_ylim(0, None)
+    ax.set_ylabel("tracking error, OSPA [m]  (lower is better)")
+    ax.grid(axis="y", color="#e5e5e5", lw=0.8)
+    ax.set_axisbelow(True)
+    ax.spines[["top", "right"]].set_visible(False)
+    ax.set_title("Cutting drones off costs far more than losing messages", loc="left", fontsize=12)
+    note = f"{n_targets} targets, {meta['n_runs']} runs per point, seed {meta['seed']}, 95% CI"
+    fig.text(0.99, 0.01, note, ha="right", fontsize=8, color="#666666")
+    fig.tight_layout(rect=(0, 0.03, 1, 1))
+    fig.savefig("docs/figures/swarm_simple.png", dpi=150)
+    print("wrote docs/figures/swarm_simple.png")
+
+
 if not PLOT_ONLY:
     run()
 plot()
+plot_simple()
