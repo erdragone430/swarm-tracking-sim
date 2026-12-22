@@ -1,6 +1,6 @@
 [project]
 name = "swarmtrack"
-version = "0.2.0"
+version = "0.3.0"
 description = "Multi-target tracking and sensor management for drone swarms (sense, decide, act)"
 readme = "README.md"
 license = "MIT"
