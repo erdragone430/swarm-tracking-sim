@@ -1,6 +1,5 @@
 """Paired Monte Carlo comparison of two configurations on common random numbers."""
 
-
 import numpy as np
 from scipy.stats import norm
 

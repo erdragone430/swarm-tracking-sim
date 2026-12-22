@@ -129,8 +129,8 @@ The saved v2 model is no better with one drone and two targets and far worse wit
 the opposite of what the tuning run suggested. It is better at 16 × 24, the largest
 unseen size, where it also beats greedy.
 
-**Is that the feature or the training run?** The recipe seeds the data order but not the
-weight initialization, so every training gives a different model. Four more v2 models,
+**Is that the feature or the training run?** The recipe seeded the data order but not the
+weight initialization then, so every training gave a different model. Four more v2 models,
 initialization and data order seeded 1–4, on the same fresh instances as both saved
 models (`uv run python examples/gnn_training_runs.py 4 20 62 4` →
 `docs/results/gnn_training_runs.json`; 20 runs per size, seed 62, 1348–1819 instances;
