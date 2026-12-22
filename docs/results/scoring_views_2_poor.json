@@ -1,0 +1,412 @@
+{
+  "command": "python3 examples/scoring_views.py 100 32 9",
+  "git": "e620127",
+  "seed": 32,
+  "n_runs": 100,
+  "config": {
+    "n_targets": 6,
+    "n_steps": 100,
+    "dt": 1.0,
+    "q": 0.5,
+    "pd": 0.9,
+    "clutter_rate": 3.0,
+    "sigma_r": 20.0,
+    "sigma_ang": 0.005,
+    "n_confirm": 3,
+    "max_miss_confirmed": 5,
+    "filter_cls": "ExtendedKalmanFilter",
+    "r_min": 500.0,
+    "birth_pos": [
+      4000,
+      3000,
+      1500
+    ],
+    "birth_vel": [
+      60,
+      40,
+      0
+    ],
+    "init": "two_point",
+    "v_max": 200.0,
+    "gnn_cost": "d2",
+    "maneuver": null,
+    "tracker_q": null,
+    "imm": null,
+    "tracker_sigma_r": null,
+    "tracker_sigma_ang": null,
+    "sensors": null,
+    "association": "gnn",
+    "jpda_cap": 10000,
+    "tracker_pd": null,
+    "fast": false,
+    "birth_spread": 1000.0,
+    "gate_kernel": null,
+    "platforms": [
+      {
+        "id": "surveillance",
+        "position": [
+          0.0,
+          0.0,
+          0.0
+        ],
+        "heading": 0.0,
+        "sensors": [
+          {
+            "kind": "radar",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "period": 5,
+            "offset": 0,
+            "sigma_r": null,
+            "sigma_ang": null,
+            "pd": null,
+            "clutter_rate": null,
+            "boresight": [
+              0.0,
+              0.0
+            ],
+            "half_fov": [
+              1.0471975511965976,
+              0.7853981633974483
+            ],
+            "max_range": 15000.0,
+            "capacity": null,
+            "beam_half_width": 0.05
+          }
+        ],
+        "drone": null
+      },
+      {
+        "id": "uav0",
+        "position": [
+          10000.0,
+          3000.0,
+          500.0
+        ],
+        "heading": 0.0,
+        "sensors": [
+          {
+            "kind": "radar",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "period": 1,
+            "offset": 0,
+            "sigma_r": 5.0,
+            "sigma_ang": 0.001,
+            "pd": null,
+            "clutter_rate": null,
+            "boresight": [
+              0.0,
+              0.0
+            ],
+            "half_fov": [
+              1.0471975511965976,
+              0.7853981633974483
+            ],
+            "max_range": 15000.0,
+            "capacity": 1,
+            "beam_half_width": 0.05
+          }
+        ],
+        "drone": {
+          "v_max": 30.0,
+          "a_max": 5.0,
+          "controller": "info",
+          "waypoint": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "radius": 500.0,
+          "speed": 20.0,
+          "substeps": 10,
+          "n_candidates": 16,
+          "standoff": 1500.0,
+          "replan_period": 5,
+          "d_min": 50.0,
+          "d_act": 300.0,
+          "k_rep": 10000.0
+        }
+      },
+      {
+        "id": "uav1",
+        "position": [
+          -2000.0,
+          3000.000000000001,
+          500.0
+        ],
+        "heading": 0.0,
+        "sensors": [
+          {
+            "kind": "radar",
+            "position": [
+              0.0,
+              0.0,
+              0.0
+            ],
+            "period": 1,
+            "offset": 0,
+            "sigma_r": 5.0,
+            "sigma_ang": 0.001,
+            "pd": null,
+            "clutter_rate": null,
+            "boresight": [
+              0.0,
+              0.0
+            ],
+            "half_fov": [
+              1.0471975511965976,
+              0.7853981633974483
+            ],
+            "max_range": 15000.0,
+            "capacity": 1,
+            "beam_half_width": 0.05
+          }
+        ],
+        "drone": {
+          "v_max": 30.0,
+          "a_max": 5.0,
+          "controller": "info",
+          "waypoint": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "center": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "radius": 500.0,
+          "speed": 20.0,
+          "substeps": 10,
+          "n_candidates": 16,
+          "standoff": 1500.0,
+          "replan_period": 5,
+          "d_min": 50.0,
+          "d_act": 300.0,
+          "k_rep": 10000.0
+        }
+      }
+    ],
+    "decentralized": {
+      "comm_range": 6000.0,
+      "dropout": 0.5,
+      "fusion": "ci",
+      "ci_criterion": "det",
+      "max_stale": 10,
+      "share_window": 3,
+      "window_unit": "steps"
+    },
+    "policy": "hungarian",
+    "auction_eps": 0.001,
+    "lookahead_horizon": 5,
+    "learned_model": null,
+    "diagnostics": true
+  },
+  "summary": {
+    "ospa": {
+      "mean": 63.60675475242192,
+      "ci95": 0.7559830671624528
+    },
+    "rmse": {
+      "mean": 21.72850194384497,
+      "ci95": 0.6170911339361754
+    },
+    "id_switches": {
+      "mean": 0.056666666666666664,
+      "ci95": 0.03481349635729697
+    },
+    "continuity": {
+      "mean": 0.42869587080964394,
+      "ci95": 0.011057301169363896
+    },
+    "false_tracks": {
+      "mean": 0.44145214521452153,
+      "ci95": 0.0163262870759662
+    },
+    "confirmation_delay": {
+      "mean": 14.691833333333333,
+      "ci95": 0.42018222368329533
+    },
+    "nees": {
+      "mean": 5.928627370001106,
+      "ci95": 0.1185031843566509
+    },
+    "jpda_fallback": {
+      "mean": 0.0,
+      "ci95": 0.0
+    },
+    "trace_p": {
+      "mean": 1249.798898669703,
+      "ci95": 86.29293149490456
+    },
+    "ospa_loc": {
+      "mean": 5.450979174864167,
+      "ci95": 0.23882687393353344
+    },
+    "ospa_cut": {
+      "mean": 1.7182618261826184,
+      "ci95": 0.2530173947904148
+    },
+    "ospa_miss": {
+      "mean": 46.132838283828384,
+      "ci95": 0.7814147933938647
+    },
+    "ospa_false": {
+      "mean": 10.304675467546756,
+      "ci95": 0.5733366276632038
+    },
+    "n_tracks": {
+      "mean": 1.7667986798679869,
+      "ci95": 0.05967299295178098
+    },
+    "ospa@surveillance": {
+      "mean": 57.967359881850946,
+      "ci95": 1.3427323016781902
+    },
+    "ospa_loc@surveillance": {
+      "mean": 8.672522540973995,
+      "ci95": 0.416739401602453
+    },
+    "ospa_cut@surveillance": {
+      "mean": 3.237458745874588,
+      "ci95": 0.5321709752349116
+    },
+    "ospa_miss@surveillance": {
+      "mean": 24.43267326732674,
+      "ci95": 0.7755712495123491
+    },
+    "ospa_false@surveillance": {
+      "mean": 21.62470532767562,
+      "ci95": 1.3548034952520696
+    },
+    "false_tracks@surveillance": {
+      "mean": 0.9972277227722772,
+      "ci95": 0.04086208016335389
+    },
+    "n_tracks@surveillance": {
+      "mean": 3.0194059405940594,
+      "ci95": 0.08139048801677876
+    },
+    "ospa@uav0": {
+      "mean": 86.11881188118811,
+      "ci95": 1.6549395774096183
+    },
+    "ospa_loc@uav0": {
+      "mean": 0.0,
+      "ci95": 0.0
+    },
+    "ospa_cut@uav0": {
+      "mean": 0.0,
+      "ci95": 0.0
+    },
+    "ospa_miss@uav0": {
+      "mean": 86.11881188118811,
+      "ci95": 1.6549395774096183
+    },
+    "ospa_false@uav0": {
+      "mean": 0.0,
+      "ci95": 0.0
+    },
+    "false_tracks@uav0": {
+      "mean": 0.0,
+      "ci95": 0.0
+    },
+    "n_tracks@uav0": {
+      "mean": 0.0,
+      "ci95": 0.0
+    },
+    "ospa@uav1": {
+      "mean": 46.734092494226715,
+      "ci95": 0.8851918432061614
+    },
+    "ospa_loc@uav1": {
+      "mean": 7.680414983618505,
+      "ci95": 0.33406012517206773
+    },
+    "ospa_cut@uav1": {
+      "mean": 1.9173267326732673,
+      "ci95": 0.30226536115345265
+    },
+    "ospa_miss@uav1": {
+      "mean": 27.847029702970293,
+      "ci95": 0.8668657792422776
+    },
+    "ospa_false@uav1": {
+      "mean": 9.28932107496464,
+      "ci95": 0.5464838507177803
+    },
+    "false_tracks@uav1": {
+      "mean": 0.3271287128712871,
+      "ci95": 0.011831275523877955
+    },
+    "n_tracks@uav1": {
+      "mean": 2.280990099009901,
+      "ci95": 0.10021555864234666
+    },
+    "ospa_best": {
+      "mean": 46.719025286272064,
+      "ci95": 0.8814840896198533
+    },
+    "isolated_frac": {
+      "mean": 0.6699009900990098,
+      "ci95": 0.007207861196129674
+    },
+    "ospa_connected": {
+      "mean": 50.86986633383471,
+      "ci95": 1.1247587434985298
+    },
+    "ospa_isolated": {
+      "mean": 69.95228626362982,
+      "ci95": 0.8681494274367116
+    },
+    "tracks_connected": {
+      "mean": 2.7058277776739335,
+      "ci95": 0.09166543657585571
+    },
+    "tracks_isolated": {
+      "mean": 1.2991157210712254,
+      "ci95": 0.04974281290640614
+    },
+    "isolated_with_tracks": {
+      "mean": 0.3840324655077901,
+      "ci95": 0.009421582443892388
+    },
+    "isolated_frac_drones": {
+      "mean": 0.7524257425742574,
+      "ci95": 0.005405895897097259
+    },
+    "tracks_isolated_drones": {
+      "mean": 0.7364034611679806,
+      "ci95": 0.03649635410609305
+    },
+    "isolated_with_tracks_drones": {
+      "mean": 0.24538724610097243,
+      "ci95": 0.007894498118033347
+    },
+    "never_connected": {
+      "mean": 1.0,
+      "ci95": 0.0
+    },
+    "tracks_never_connected": {
+      "mean": 0.0,
+      "ci95": 0.0
+    },
+    "min_separation": {
+      "mean": 10338.559669524548,
+      "ci95": 39.76245160338336
+    }
+  }
+}
