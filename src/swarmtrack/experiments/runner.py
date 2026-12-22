@@ -499,7 +499,9 @@ def simulate(cfg, seed, record=False):
     else:  # decentralized: every node's own picture is scored; report the node average
         metrics = {k: _nanmean([m[k] for m in per_node]) for k in per_node[0]}
         if cfg.diagnostics:
-            metrics.update(_node_diagnostics(nodes, per_node, [pc.id for pc, *_ in platforms]))
+            ids = [pc.id for pc, *_ in platforms]
+            is_drone = [pc.drone is not None for pc, *_ in platforms]
+            metrics.update(_node_diagnostics(nodes, per_node, ids, is_drone))
     if len(drones) >= 2:  # closest approach between any two drones over the run [m]
         metrics["min_separation"] = float(min_sep)
     return metrics, history
@@ -549,10 +551,12 @@ class _Node:
         return self.local_picture()
 
 
-def _node_diagnostics(nodes, per_node, ids):
+def _node_diagnostics(nodes, per_node, ids, is_drone):
     """Per-node metrics, the best node, and connected vs isolated node-steps.
 
     A node-step is isolated when the node has no neighbour in that step's comm graph.
+    The "_drones" keys repeat the isolation counts for drone nodes only, and
+    "never_connected" counts drone nodes without a neighbour in any step of the run.
     """
     keys = ("ospa", "ospa_loc", "ospa_cut", "ospa_miss", "ospa_false", "false_tracks")
     out = {
@@ -572,6 +576,16 @@ def _node_diagnostics(nodes, per_node, ids):
     out["tracks_isolated"] = _nanmean(tracks[iso])
     # fraction of isolated node-steps in which the node holds at least one confirmed track
     out["isolated_with_tracks"] = _nanmean(tracks[iso] > 0) if iso.any() else float("nan")
+    drones = [n for n, d in zip(nodes, is_drone, strict=True) if d]
+    tr = np.array([t for n in drones for t in n.score.n_confirmed])
+    di = np.array([d == 0 for n in drones for d in n.score.degree], bool)
+    out["isolated_frac_drones"] = _nanmean(di)
+    out["tracks_isolated_drones"] = _nanmean(tr[di])
+    out["isolated_with_tracks_drones"] = _nanmean(tr[di] > 0) if di.any() else float("nan")
+    never = [n for n in drones if not any(n.score.degree)]
+    out["never_connected"] = float(len(never))
+    # confirmed tracks per step held by never-connected drones (NaN if there are none)
+    out["tracks_never_connected"] = _nanmean([t for n in never for t in n.score.n_confirmed])
     return out
 
 

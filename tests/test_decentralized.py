@@ -117,6 +117,7 @@ def test_diagnostics_are_opt_in_and_consistent():
     assert m["ospa_best"] == min(m["ospa@a"], m["ospa@b"])
     assert m["isolated_frac"] == 1.0 and np.isnan(m["ospa_connected"])
     assert m["isolated_with_tracks"] > 0.5  # each radar still tracks on its own
+    assert m["never_connected"] == 0.0 and np.isnan(m["tracks_never_connected"])  # no drones
     linked = run_once(replace(_two_radars(), diagnostics=True), 3)
     assert linked["isolated_frac"] == 0.0 and np.isnan(linked["ospa_isolated"])
 
