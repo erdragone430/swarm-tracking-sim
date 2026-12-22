@@ -125,3 +125,23 @@ def test_diagnostics_central_has_parts_only():
     m = run_once(Config(n_steps=40, diagnostics=True), 0)
     assert "ospa_miss" in m and "ospa_best" not in m
     assert np.isclose(m["ospa_loc"] + m["ospa_cut"] + m["ospa_miss"] + m["ospa_false"], m["ospa"])
+
+
+def test_window_unit_scans_scales_by_the_node_scan_period():
+    from swarmtrack.experiments.runner import _Node
+
+    slow = _Node(0, [(SensorConfig(period=5),), (SensorConfig(period=2),)], None, None)
+    assert slow.unit(DecentralizedConfig()) == 1
+    assert slow.unit(DecentralizedConfig(window_unit="scans")) == 2  # fastest sensor
+    with pytest.raises(ValueError):
+        slow.unit(DecentralizedConfig(window_unit="seconds"))
+    # every sensor scans each step here, so "scans" must equal "steps" exactly
+    assert run_once(_two_radars(window_unit="scans"), 4) == run_once(_two_radars(), 4)
+
+
+def test_window_unit_scans_changes_a_slow_radar_node():
+    cfg = load_config("configs/drones.toml")
+    steps = replace(cfg, n_steps=60, decentralized=DecentralizedConfig())
+    scans = replace(steps, decentralized=DecentralizedConfig(window_unit="scans"))
+    a, b = run_once(steps, 5), run_once(scans, 5)
+    assert np.isfinite(b["ospa"]) and a != b

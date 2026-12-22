@@ -121,6 +121,9 @@ class DecentralizedConfig:
     # imported tracks are never forwarded, and two nodes cannot keep a dead track alive
     # by re-importing each other's copy
     share_window: int = 3
+    # unit of share_window and max_stale: "steps", or "scans" = multiples of the node's
+    # own scan period (its fastest sensor), so a slow radar is not penalized (opt-in)
+    window_unit: str = "steps"
 
 
 @dataclass
@@ -451,7 +454,7 @@ def simulate(cfg, seed, record=False):
                 node.score.degree.append(len(neighbours(adjacency, node.index)))
             for node in nodes:
                 _count_hits(node)
-            sent = [node.shared_picture(dc.share_window) for node in nodes]  # snapshot
+            sent = [node.shared_picture(dc.share_window * node.unit(dc)) for node in nodes]
             for node in nodes:
                 node.inbox = [(j, sent[j]) for j in neighbours(adjacency, node.index)]
                 if dc.fusion != "none":
@@ -518,6 +521,14 @@ class _Node:
         self.index, self.radars, self.tracker, self.policy = index, radars, tracker, policy
         self.score = _Score()
         self.inbox = []
+
+    def unit(self, dc):
+        """Steps per window unit: 1, or the node's own scan period (fastest sensor)."""
+        if dc.window_unit == "steps":
+            return 1
+        if dc.window_unit == "scans":
+            return min(r[0].period for r in self.radars)
+        raise ValueError(f"unknown window_unit {dc.window_unit!r}")
 
     def local_picture(self, copy=False):
         """{track id: (x, P)} of the confirmed local tracks (what a node broadcasts)."""
@@ -647,7 +658,7 @@ def _fuse_node(node, dc, global_ids):
     for t in tracker.tracks:
         refreshed = t.fused_now or getattr(t, "since_hit", 0) == 0
         t.stale = 0 if refreshed else getattr(t, "stale", 0) + 1
-        if not (t.imported and t.stale >= dc.max_stale):
+        if not (t.imported and t.stale >= dc.max_stale * node.unit(dc)):
             keep.append(t)
     tracker.tracks = keep
 
