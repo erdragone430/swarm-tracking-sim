@@ -39,6 +39,14 @@ def git_revision():
     return rev + ("-dirty" if dirty else "")
 
 
+def command_line():
+    """The running command with repo paths relative and any other home path as ``~``, so
+    published result files never contain a local path."""
+    command = " ".join([Path(sys.executable).name, *sys.argv])
+    root = Path(__file__).resolve().parents[3]  # src layout: <root>/src/swarmtrack/experiments
+    return command.replace(f"{root}/", "").replace(str(Path.home()), "~")
+
+
 def save_results(stem, runs, cfg, seed, extra=None):
     """Write ``<stem>.csv`` (one row per run) and ``<stem>.json`` (everything to re-run it).
 
@@ -58,7 +66,7 @@ def save_results(stem, runs, cfg, seed, extra=None):
             writer.writerow({"run": i, **r})
 
     meta = {
-        "command": " ".join([Path(sys.executable).name, *sys.argv]),
+        "command": command_line(),
         "git": git_revision(),
         "seed": seed,
         "n_runs": len(runs),

@@ -1,7 +1,5 @@
 """Paired Monte Carlo comparison of two configurations on common random numbers."""
 
-import sys
-from pathlib import Path
 
 import numpy as np
 from scipy.stats import norm
@@ -94,7 +92,7 @@ def multi_study(
     """
     import json
 
-    from swarmtrack.experiments.results import git_revision, save_results
+    from swarmtrack.experiments.results import command_line, git_revision, save_results
 
     runs = {}
     for name, cfg in configs.items():
@@ -127,7 +125,7 @@ def multi_study(
                     flush=True,
                 )
     meta = {
-        "command": " ".join([Path(sys.executable).name, *sys.argv]),
+        "command": command_line(),
         "git": git_revision(),
         "seed": seed,
         "n_runs": n_runs,

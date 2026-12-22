@@ -88,3 +88,27 @@ def test_save_results_keeps_dots_in_the_stem(tmp_path):
     csv_path, _ = save_results(tmp_path / "cell_q0.5", runs, Config(n_steps=40), 0)
     assert csv_path.name == "cell_q0.5.csv"
     assert load_results(tmp_path / "cell_q0.5")[0][0]["ospa"] == runs[0]["ospa"]
+
+
+def test_recorded_command_has_no_local_path(monkeypatch):
+    import sys
+    from pathlib import Path
+
+    from swarmtrack.experiments.results import command_line
+
+    root = Path(__file__).resolve().parents[1]
+    out = Path.home() / "elsewhere" / "x"
+    argv = [f"{root}/.venv/bin/swarmtrack", "run", f"{root}/configs/a.toml", f"--out={out}"]
+    monkeypatch.setattr(sys, "argv", argv)
+    assert command_line().endswith(" .venv/bin/swarmtrack run configs/a.toml --out=~/elsewhere/x")
+
+
+def test_committed_results_contain_no_home_path():
+    import re
+    from pathlib import Path
+
+    results = Path(__file__).resolve().parents[1] / "docs" / "results"
+    files = [f for f in results.rglob("*") if f.is_file()]
+    assert files
+    home = re.compile(rb"/home/|/Users/|/root/|[A-Za-z]:\\+Users")
+    assert [f.name for f in files if home.search(f.read_bytes())] == []

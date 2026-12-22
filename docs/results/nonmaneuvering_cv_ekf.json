@@ -1,5 +1,5 @@
 {
-  "command": "python3 /home/king/Desktop/swarm-tracking-sim/.venv/bin/swarmtrack run configs/baseline.toml --runs 1000 --seed 5 --out docs/results/nonmaneuvering_cv_ekf",
+  "command": "python3 .venv/bin/swarmtrack run configs/baseline.toml --runs 1000 --seed 5 --out docs/results/nonmaneuvering_cv_ekf",
   "git": "91ed934",
   "seed": 5,
   "n_runs": 1000,
