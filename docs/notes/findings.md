@@ -89,9 +89,9 @@ With steerable sensors (one beam each) and more targets than beams, assigning be
 
 The two beam radars of finding 11, mounted on drones (point-mass dynamics, |v| ≤ 30 m/s, |a| ≤ 5 m/s²), pick their next position by expected information gain on their assigned tracks. Against hovering drones this lowers position uncertainty by 9% (trace(P) −10.1 ± 1.5 m²) and OSPA by 0.30 ± 0.15 m (100 paired runs, seed 15). The gain is modest because the targets outrun the drones. A barrier-shaped repulsion keeps drones apart. The first gain was too weak for drones flying head-on (a unit test caught it); after re-sizing it from the braking distance, the closest approach over 100 stress runs is 232.9 m (minimum 50 m). Details: [drones.md](drones.md). Command: `uv run python examples/compare_drones.py 100 15 16`.
 
-![Closed sense → decide → act loop (seed 0)](../media/closed_loop.gif)
+![Closed sense → decide → act loop (seed 1)](../media/closed_loop.gif)
 
-*Two drones aim their beams at the tracks with the most expected information gain and fly to where that gain is larger; a ground radar starts the tracks. `uv run python examples/animate_closed_loop.py 0`; see [closed_loop.md](closed_loop.md).*
+*Two drones aim their beams at the tracks with the most expected information gain and fly to where that gain is larger; a ground radar starts the tracks. `uv run python examples/animate_closed_loop.py 1`; see [closed_loop.md](closed_loop.md).*
 
 ## 13. Decentralized tracking: sharing tracks is not enough, sharing evidence closes the gap when links are reliable
 

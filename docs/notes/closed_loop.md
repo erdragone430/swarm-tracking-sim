@@ -2,11 +2,11 @@
 
 **Code:** `src/swarmtrack/experiments/closed_loop.py` (`run_closed_loop`), which calls `runner.simulate`; animation: `examples/animate_closed_loop.py` → `docs/media/closed_loop.gif`.
 
-![Closed loop, seed 0](../media/closed_loop.gif)
+![Closed loop, seed 1](../media/closed_loop.gif)
 
-*configs/drones.toml, seed 0 (not cherry-picked). The ground radar scans everything every 5 s and starts the tracks. The two drones aim one radar beam each at the track with the most expected information gain, and fly to where that gain is larger. Detections and false alarms shown are the ground radar's. A red ring is a track with no target within 100 m.*
+*configs/drones.toml, seed 1, chosen for visual clarity only: it is the first seed whose targets all stay above the ground and never come within 600 m of each other in the top view. No result depends on it. The ground radar scans everything every 5 s and starts the tracks. The two drones aim one radar beam each at the track with the most expected information gain, and fly to where that gain is larger. Detections and false alarms shown are the ground radar's. A red ring is a track with no target within 100 m. Tracks are drawn after the update, so a beam that ends in empty space was aimed at an unconfirmed track, or at one deleted in the same step.*
 
-**Example: what is track T4 at step 98?** A real track whose target has just gone. T4 followed target 2 from step 20, to within 28 m from its confirmation at step 21 on. Its last hit was at step 95, and target 2 leaves the simulation at step 96. The tracker cannot know that: a missing detection could also be bad luck (P_d = 0.9). So it coasts the track on its predicted path, and the beams keep looking there until five misses in a row delete the track at step 100. For those four steps T4 counts as a false track. In the top view it seems to lie on the path of target 0 (track T1), but the two are 3.4 km apart in altitude.
+**Example: what is track T4 at step 98 of seed 0?** (An earlier version of the clip showed seed 0; `uv run python examples/animate_closed_loop.py 0` draws it again, overwriting the clip.) A real track whose target has just gone. T4 followed target 2 from step 20, to within 28 m from its confirmation at step 21 on. Its last hit was at step 95, and target 2 leaves the simulation at step 96. The tracker cannot know that: a missing detection could also be bad luck (P_d = 0.9). So it coasts the track on its predicted path, and the beams keep looking there until five misses in a row delete the track at step 100. For those four steps T4 counts as a false track. In the top view it seems to lie on the path of target 0 (track T1), but the two are 3.4 km apart in altitude: by then target 0 has descended below the ground, which the simulator does not prevent.
 
 ## What it is
 One simulation step runs the whole cycle:

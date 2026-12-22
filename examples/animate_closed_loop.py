@@ -1,7 +1,9 @@
 """Animated GIF of one closed-loop run: drones reposition, beams follow the tracks.
 
-Scenario configs/drones.toml (seed from the first argument, default 0, not
-cherry-picked). Writes docs/media/closed_loop.gif and prints the run's metrics.
+Scenario configs/drones.toml, seed from the first argument. The default, 1, was chosen for
+visual clarity only: it is the first seed whose targets all stay above the ground and never
+come within 600 m of each other in the top view. Writes docs/media/closed_loop.gif and
+prints the run's metrics.
 
 Usage: uv run python examples/animate_closed_loop.py [seed]
 """
@@ -14,7 +16,7 @@ from swarmtrack.experiments.config_io import load_config
 from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.viz.animate import animate
 
-seed = int(sys.argv[1]) if len(sys.argv) > 1 else 0
+seed = int(sys.argv[1]) if len(sys.argv) > 1 else 1
 cfg = load_config("configs/drones.toml")
 run = run_closed_loop(cfg, seed)
 # Detections drawn are those of the static surveillance radar (radar0, at the origin)

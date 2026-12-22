@@ -4,7 +4,7 @@ A Python simulator of a drone swarm that senses moving targets with noisy radars
 
 ![Two drones and a ground radar tracking six targets](docs/media/closed_loop.gif)
 
-*One run (seed 0, not cherry-picked). The ground radar scans everything every 5 s and starts the tracks. Each drone aims one beam at the track that promises the most information and flies to see it better. A black ring is a track on a real target; a red ring is a track with no target there, such as a false alarm or a target that has just left (T4 at the end, [explained here](docs/notes/closed_loop.md)). `uv run python examples/animate_closed_loop.py 0`*
+*One run (seed 1, chosen for visual clarity only: every target stays above the ground and they stay well apart; no result depends on it). The ground radar scans everything every 5 s and starts the tracks. Each drone aims one beam at the track that promises the most information and flies to see it better. A black ring is a track on a real target; a red ring is a track with no target there, such as a false alarm or a target that has just left ([example](docs/notes/closed_loop.md)). `uv run python examples/animate_closed_loop.py 1`*
 
 ## Strongest results
 
@@ -46,7 +46,7 @@ uv run pytest                                   # fast default suite
 uv run pytest -m slow                           # long statistical tests
 uv run python examples/demo_tracker.py          # one run, prints metrics, saves docs/ospa_demo.png
 uv run python examples/compare_init.py 1000 0   # paired study, writes docs/results/init_*
-uv run python examples/animate_closed_loop.py 0 # the animation above
+uv run python examples/animate_closed_loop.py 1 # the animation above
 ```
 
 Optional: `uv sync --group cpp` builds the C++ gating kernel (needs a C++17 compiler and CMake); without it everything falls back to NumPy. `--group bench` adds Numba for the kernel benchmark. `--group ml` adds PyTorch (CPU wheels) for the learned assignment of finding 15; its tests are skipped without it.
@@ -116,7 +116,7 @@ Each component has a short learning note in [docs/notes/](docs/notes/README.md):
 
 - Sensor and drone positions are known perfectly, and communication is instantaneous (no latency, only dropout).
 - By default, decentralized nodes exchange confirmed tracks only. Sharing look outcomes and unconfirmed tracks is opt-in, was tested in one scenario (three platforms), matches the central tracker only with reliable links, and is not used in the swarm-scale sweep (finding 14).
-- Targets are free points in space: nothing stops one from descending below the ground (target 0 does in the run shown above).
+- Targets are free points in space: nothing stops one from descending below the ground (the demo seed was chosen so that none does, but it happens in other runs, including those behind the results).
 - Drones are point masses (no attitude dynamics, drag or wind), and their planning looks one replan ahead.
 - Triangulation needs the two cameras to take frames at the same time.
 - Clutter is uniform in range/azimuth/elevation, so it is denser near the radar.
