@@ -19,7 +19,7 @@ LINK_OPTIONS = {"comm_range": math.inf, "dropout": 0.0, "share_evidence": "on"}
 # the other scenario is reported instead of ignored.
 DEFAULTS = {
     "swarm": {"drones": 4, "targets": 6, "steps": 100, "mode": "decentralized"},
-    "urban": {"drones": 5, "targets": 5, "steps": 900, "map": "suburb", "map_seed": 1},
+    "urban": {"drones": 5, "targets": 5, "steps": 900, "map": "city", "map_seed": 1},
 }
 MAP_OPTIONS = ("density", "map_size", "building_size", "building_height")
 SPEED_OPTIONS = ("target_speed", "drone_speed")
@@ -100,7 +100,7 @@ def add_arguments(parser):
     add_map(
         "--map",
         choices=("open", "suburb", "city"),
-        help="preset: open field, scattered low buildings, or dense tall ones (default: suburb)",
+        help="preset: open field, scattered low buildings, or dense tall ones (default: city)",
     )
     add_map(
         "--map-seed",
@@ -315,7 +315,9 @@ def _run_urban(args, out, error):
         f"Targets tracked:  {metrics['tracked']:.0%} of the time "
         f"(estimate within {run.cutoff:g} m)\n"
         f"Back in view:     {wait}  (average time after losing sight)\n"
-        f"ID switches:      {metrics['id_switches']}  (two targets confused)\n"
+        f"Right target:     {metrics['follows']:.0%} of the time a drone sees the target it was "
+        "assigned\n"
+        f"Swaps:            {metrics['swaps']}  (an estimate moved to another target)\n"
         f"Collisions:       {metrics['collisions']}\n"
         f"Closest drones:   {metrics['min_drone_gap']:.1f} m between centres "
         f"(safety distance {run.drone_gap:g} m)\n"
