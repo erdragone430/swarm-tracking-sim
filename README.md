@@ -25,6 +25,7 @@ uv run swarmtrack demo
 
 | option | default | meaning |
 |---|---|---|
+| `--scenario NAME` | `swarm` | `swarm`: radar drones track aircraft; `urban`: camera drones follow ground targets between buildings (experimental; defaults: 5 drones, 5 targets, 450 steps of 0.1 s) |
 | `--drones N` | 4 | number of drones, 1 to 20, placed evenly on a ring 4 km from the ground radar |
 | `--targets N` | 6 | number of targets, 1 to 20; they appear and leave at different times |
 | `--steps N` | 100 | simulated seconds, 37 to 1000 |
@@ -33,6 +34,12 @@ uv run swarmtrack demo
 | `--comm-range KM` | unlimited | radio range in km (decentralized only) |
 | `--dropout P` | 0 | probability of losing a message, 0 to 1 (decentralized only) |
 | `--share-evidence on/off` | `on` | drones also share what each look found and tracks not confirmed yet (decentralized only) |
+| `--map NAME` | `suburb` | urban only: `open` field, `suburb` or `city` |
+| `--map-seed N` | 1 | urban only: draws the buildings; `--seed` changes only the targets and the noise |
+| `--density F` | from the map | urban only: fraction of the ground covered by buildings, 0 = open field |
+| `--map-size M` | 100 | urban only: side of the square map in metres |
+| `--building-size MIN MAX` | from the map | urban only: range of the building sides in metres |
+| `--building-height MIN MAX` | from the map | urban only: range of the building heights in metres |
 | `--out FILE` | `demo.gif` | where to save the animation |
 | `--no-open` | off | do not open the animation when it is ready |
 

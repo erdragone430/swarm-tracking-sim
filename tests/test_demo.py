@@ -20,7 +20,7 @@ def _parser():
 
 
 def _config(*argv):
-    return demo.build_config(_parser().parse_args(argv))
+    return demo.build_config(demo.resolve(_parser().parse_args(argv), pytest.fail))
 
 
 def test_defaults_put_the_drones_on_a_ring_around_the_ground_radar():
@@ -59,6 +59,11 @@ def test_options_reach_the_config():
         ("--share-evidence maybe", "argument --share-evidence: invalid choice"),
         ("--mode centralized --dropout 0.2", "--dropout only applies to --mode decentralized"),
         ("--mode centralized --share-evidence off", "--share-evidence only applies to"),
+        ("--scenario urban --dropout 0.2", "--dropout only applies to --scenario swarm"),
+        ("--map city", "--map only applies to --scenario urban"),
+        ("--scenario urban --density 2", "argument --density: must be a fraction from 0 to 0.9"),
+        ("--scenario urban --density 0.6 --no-open", "density 0.6 is too high for this map"),
+        ("--scenario urban --building-size 20 10", "ranges, smallest first"),
         ("--out demo.mp4", "--out must end in .gif, got 'demo.mp4'"),
         ("--out no/such/folder/a.gif", "the folder 'no/such/folder' must exist"),
     ],
@@ -136,6 +141,8 @@ def test_readme_lists_every_option():
     readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
     rows = dict(re.findall(r"^\| `(--[\w-]+)[^|]*\| ([^|]+?) \|", readme, flags=re.M))
     options = {a.option_strings[0]: a.default for a in _parser()._actions if a.dest != "help"}
+    for key, value in demo.DEFAULTS["swarm"].items():
+        options["--" + key] = value
     assert rows.keys() == options.keys()
     for name in ("--drones", "--targets", "--steps", "--seed", "--mode", "--out"):
         assert rows[name].strip("`") == str(options[name]), name
