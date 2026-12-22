@@ -153,9 +153,58 @@ the extra models are not saved):
    beat the original; at 1 × 6 three of five do. A model that must handle one drone
    should be trained on one-drone instances (on the tuning seed that removed the error),
    or checked on that size before use.
-3. **16 × 24 improves in every run** (1.3–2.6% vs. 3.1%): the margin is a better
-   description of competition between many drones than the ratio to the column maximum.
-4. The original model is also a single draw; its numbers would vary in the same way.
+3. **16 × 24 improves in every run** over the saved original model (1.3–2.6% vs. 3.1%),
+   possibly because the margin describes competition between many drones better than the
+   ratio to the column maximum. See point 4.
+4. **The original model is also a single draw**, and this comparison used only that one.
+   Five trainings of the original network (next section) range from 0.4% to 42% at 1 × 2,
+   1.9% to 16% at 1 × 6 and 1.7% to 6.3% at 16 × 24 on another test seed. The ranges of the
+   two feature sets overlap at every size, so points 2 and 3 are suggestive, not
+   established: the feature's effect was never tested over trainings on common test runs.
+
+## Five training seeds of the original network
+`uv run python examples/gnn_seed_spread.py 40 35 10` → `docs/results/gnn_seed_spread.json`.
+Both recipes of this note (the assignment network and the partial-information network of
+variant (b) below), unchanged except that the training seed 1–5 now also fixes the initial
+weights. Training data: tuning seed 1000. Test: the same 40 runs per setting for all models,
+seed 35; one sample per run (its mean gap); differences to the baseline are paired over
+runs, Bonferroni over 75 comparisons (15 settings × 5 trainings). "Saved" is the model in
+`models/`, which predates seeded initialization.
+
+| setting | baseline | saved | five trainings: mean ± SD [min, max] | better / worse |
+|---|---|---|---|---|
+| | *greedy* | | | |
+| 1 × 2 | 0.00% | 6.15% | 15.53 ± 15.97% [0.36, 41.94] | 0 / 5 |
+| 1 × 6 | 0.00% | 4.01% | 8.39 ± 6.04% [1.86, 15.91] | 0 / 5 |
+| 2 × 3 | 1.39% | 0.20% | 0.19 ± 0.07% [0.11, 0.26] | 5 / 0 |
+| 2 × 6 | 1.33% | 0.26% | 0.21 ± 0.08% [0.14, 0.33] | 5 / 0 |
+| 2 × 12 | 1.06% | 0.28% | 0.24 ± 0.09% [0.18, 0.39] | 5 / 0 |
+| 4 × 3 | 1.32% | 1.18% | 1.30 ± 0.21% [0.97, 1.49] | 0 / 0 |
+| 4 × 6 | 1.93% | 1.35% | 1.51 ± 0.23% [1.25, 1.89] | 0 / 0 |
+| 4 × 12 | 1.75% | 1.05% | 1.10 ± 0.17% [0.96, 1.38] | 4 / 0 |
+| 8 × 24 | 2.57% | 1.78% | 1.55 ± 0.21% [1.27, 1.82] | 5 / 0 |
+| 16 × 24 | 3.21% | 3.38% | 3.45 ± 1.78% [1.69, 6.26] | 2 / 1 |
+| **neighbours only** | *nbhd Hungarian* | | | |
+| 8 × 12, 5 km | 14.12% | 15.79% | 14.49 ± 0.85% [13.22, 15.60] | 0 / 0 |
+| 8 × 12, 9 km | 5.36% | 14.85% | 13.71 ± 0.25% [13.41, 14.07] | 0 / 5 |
+| 16 × 24, 5 km | 15.38% | 13.15% | 12.00 ± 0.58% [11.11, 12.66] | 5 / 0 |
+| 16 × 24, 9 km | 5.04% | 10.78% | 10.19 ± 0.41% [9.62, 10.66] | 0 / 5 |
+| 12 × 18, 7 km | 10.05% | 12.62% | 11.86 ± 0.65% [10.77, 12.50] | 0 / 4 |
+
+(Better / worse: trainings whose Bonferroni interval against the baseline excludes 0.)
+
+1. **The 16-drone, 5 km win does not depend on the training run.** All five trainings beat
+   the neighbourhood Hungarian, by 2.7 to 4.3 points, more than the saved model
+   (−2.2 ± 0.9). It is still one setting out of five: with 9 km range every training loses
+   (by 4.6 to 8.7 points), and at 8 × 12 and 5 km no training differs significantly.
+2. **The single drone is unreliable.** Every training is worse than greedy, which is exact
+   there, and the gap at 1 × 2 ranges from 0.4% to 42%: a factor of 100 from the training
+   seed alone. The saved model (6.2%) is neither the best nor the worst.
+3. **The spread is small where the network was trained** (SD at most 0.23 points on the
+   training sizes) and large where it was not (1.8 points at 16 × 24, 6 to 16 with one drone).
+   At 8 × 24 it stays small and all five beat greedy; at 16 × 24 two beat greedy, one loses.
+4. **At 4 × 3 and 4 × 6 no training is significantly better than greedy** over runs, so
+   "closer to optimal than greedy" holds for four of the six training sizes.
 
 ## Variant (b): deciding with partial information
 Here exact solving is not available: each drone sees only the gain rows of the drones
@@ -202,7 +251,7 @@ Command: `uv run python examples/local_assignment_study.py 4 20 22` (35 min) →
    `docs/results/local_assignment_retest.json`; 40 runs, seed 50; one comparison):
    neighbourhood Hungarian 15.4 ± 0.5%, local learned 13.2 ± 1.0%, local greedy
    53.1 ± 0.9%; learned − neighbourhood Hungarian **−2.2 ± 1.0 points**. It remains the
-   only setting where the network wins.
+   only setting where the network wins, and it holds for all five training seeds above.
 4. A natural hybrid, not tried: use the network only when the neighbourhood is small,
    or feed its scores into the neighbourhood Hungarian.
 
@@ -225,6 +274,7 @@ study; a stronger teacher could change it.)
 ## Limitations
 - Imitation learning trains on states the Hungarian policy visits; when the network
   drives, it visits slightly different ones (no DAgger-style correction).
+- The closed-loop comparison and the saved v2 test each use a single trained model.
 - One architecture and one set of hyperparameters, chosen before training; no search.
 - **The saved models predate seeded initialization.** `build_model(seed=...)` now fixes
   the initial weights, so the same seed gives the same model on the same machine and

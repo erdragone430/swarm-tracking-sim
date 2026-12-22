@@ -7,6 +7,9 @@ class Track:
         self.hits = hits
         self.misses = 0
         self.imported = False  # received from another node (decentralized tracking)
+        # evidence sharing (swarm/evidence.py): remote looks already counted, own looks that
+        # hit the track while unconfirmed, and the neighbours' tracks it was matched with
+        self.counted, self.own_hits, self.sources = set(), set(), set()
 
     def register_hit(self, n_confirm):
         self.hits += 1

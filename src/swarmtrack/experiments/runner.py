@@ -25,6 +25,7 @@ from swarmtrack.sensing.platform import Platform, SteerableSensor
 from swarmtrack.sensing.radar_sensor import RadarSensor
 from swarmtrack.sensing.scan import Scan, generate_scan
 from swarmtrack.swarm.comm import comm_graph, neighbours
+from swarmtrack.swarm.evidence import Evidence
 from swarmtrack.swarm.fusion import GlobalIds, fuse_into
 from swarmtrack.tracking.initiation import TriangulationInitiator, TwoPointInitiator
 from swarmtrack.tracking.tracker import Tracker
@@ -124,6 +125,10 @@ class DecentralizedConfig:
     # unit of share_window and max_stale: "steps", or "scans" = multiples of the node's
     # own scan period (its fastest sensor), so a slow radar is not penalized (opt-in)
     window_unit: str = "steps"
+    # evidence sharing (swarm/evidence.py), two independent opt-in messages: the outcome
+    # (hit or miss) of every own look at a track, and unconfirmed tracks
+    share_looks: bool = False
+    share_tentative: bool = False
 
 
 @dataclass
@@ -420,6 +425,7 @@ def simulate(cfg, seed, record=False):
     replan = min([pc.drone.replan_period for pc, _, d, _ in platforms if d] or [1])
     min_sep = np.inf
     history = []
+    beam_use = []  # per steerable sensor and scan: beams on (clutter, all) tracks, capacity
     for k in range(cfg.n_steps + 1):
         t = k * cfg.dt
         scans = []
@@ -433,6 +439,8 @@ def simulate(cfg, seed, record=False):
                 node.policy.point([r[2] for r in steer], node.tracker.tracks)
                 for r in steer:
                     r[1].axes = r[2].axes
+                if cfg.diagnostics:
+                    beam_use += [_beam_use(r[2], targets, k) for r in steer]
             steer_all += steer
         if k % replan == 0:
             _plan(platforms, goals, tracker_of, planner_rng, cfg.dt)
@@ -441,7 +449,11 @@ def simulate(cfg, seed, record=False):
             if _scans_at(sc, k):
                 Z, origin = generate_scan(sensor, targets, k, sensor_rng, clutter_rng)
                 scans.append(Scan(sensor.id, t, Z, origin))
-                owner[id(r)].tracker.step(Z, sensor=model, t=t)
+                node = owner[id(r)]
+                before = node.evidence.before_scan() if node.evidence else None
+                node.tracker.step(Z, sensor=model, t=t)
+                if node.evidence:
+                    node.evidence.after_scan(before, sensor.id, model.pd, sc.period, k)
         for node in nodes:
             node.tracker.advance(t)  # no-op if one of its sensors scanned at t
 
@@ -454,11 +466,12 @@ def simulate(cfg, seed, record=False):
                 node.score.degree.append(len(neighbours(adjacency, node.index)))
             for node in nodes:
                 _count_hits(node)
-            sent = [node.shared_picture(dc.share_window * node.unit(dc)) for node in nodes]
+            sent = [node.shared_picture(dc.share_window * node.unit(dc), k) for node in nodes]
+            extra = [_evidence_message(node, dc) for node in nodes]
             for node in nodes:
                 node.inbox = [(j, sent[j]) for j in neighbours(adjacency, node.index)]
                 if dc.fusion != "none":
-                    _fuse_node(node, dc, global_ids)
+                    _fuse_node(node, dc, global_ids, extra, k)
 
         truth = {t.id: t.state_at(k) for t in targets if t.state_at(k) is not None}
         matches = [
@@ -502,9 +515,21 @@ def simulate(cfg, seed, record=False):
             ids = [pc.id for pc, *_ in platforms]
             is_drone = [pc.drone is not None for pc, *_ in platforms]
             metrics.update(_node_diagnostics(nodes, per_node, ids, is_drone))
+    if cfg.diagnostics and beam_use:
+        clutter, used, slots = np.sum(beam_use, axis=0)
+        metrics["beams_clutter"] = float(clutter / slots)  # share of all beam time
+        metrics["beams_idle"] = float(1 - used / slots)
     if len(drones) >= 2:  # closest approach between any two drones over the run [m]
         metrics["min_separation"] = float(min_sep)
     return metrics, history
+
+
+def _beam_use(sensor, targets, k):
+    """(beams aimed at clutter tracks, beams used, capacity) of one steerable scan. A
+    track is clutter if its predicted position is over 100 m from every live target."""
+    alive = [t.state_at(k)[:3] for t in targets if t.state_at(k) is not None]
+    clutter = sum(all(np.linalg.norm(a - x) > 100.0 for x in alive) for a in sensor.aims)
+    return clutter, len(sensor.aims), sensor.capacity
 
 
 def _nanmean(values):
@@ -523,6 +548,7 @@ class _Node:
         self.index, self.radars, self.tracker, self.policy = index, radars, tracker, policy
         self.score = _Score()
         self.inbox = []
+        self.evidence = None  # swarm/evidence.py, when a sharing flag is on
 
     def unit(self, dc):
         """Steps per window unit: 1, or the node's own scan period (fastest sensor)."""
@@ -538,10 +564,11 @@ class _Node:
             return {tr.id: (tr.kf.x.copy(), tr.kf.P.copy()) for tr in self.tracker.confirmed()}
         return {tr.id: (tr.kf.x, tr.kf.P) for tr in self.tracker.confirmed()}
 
-    def shared_picture(self, window):
-        """Copies of the confirmed tracks with a local hit in the last ``window`` steps."""
+    def shared_picture(self, window, k):
+        """{id: (x, P, step of the last local hit)}, copies, of the confirmed tracks with
+        a local hit in the last ``window`` steps."""
         return {
-            tr.id: (tr.kf.x.copy(), tr.kf.P.copy())
+            tr.id: (tr.kf.x.copy(), tr.kf.P.copy(), k - tr.since_hit)
             for tr in self.tracker.confirmed()
             if tr.since_hit < window
         }
@@ -654,7 +681,17 @@ def _count_hits(node):
         t.seen_hits = t.hits
 
 
-def _fuse_node(node, dc, global_ids):
+def _evidence_message(node, dc):
+    """(looks of this step, unconfirmed tracks) that ``node`` sends; empties the outbox."""
+    ev = node.evidence
+    if ev is None:
+        return [], {}
+    looks, ev.outbox = ev.outbox, []
+    window = dc.share_window * node.unit(dc)
+    return looks, ev.tentative_picture(window) if dc.share_tentative else {}
+
+
+def _fuse_node(node, dc, global_ids, extra, k):
     """Fuse every neighbour's snapshot into ``node``; age out stale imported tracks.
 
     An imported track is refreshed by a local hit or by a fusion; after ``max_stale``
@@ -664,8 +701,21 @@ def _fuse_node(node, dc, global_ids):
     tracker = node.tracker
     for t in tracker.tracks:
         t.fused_now = False
+    ev = node.evidence
+    for j, _ in node.inbox:  # evidence first: a refuted track is gone before it is fused
+        if extra[j][0]:
+            ev.apply_looks(extra[j][0], k)
     for j, received in node.inbox:
+        if dc.share_looks:  # do not take back a track this node has just refuted
+            received = {r: v for r, v in received.items() if ev.accept(j, r, v[2])}
+        received = {r: v[:2] for r, v in received.items()}
         pairs, imported = fuse_into(tracker, received, dc.fusion, dc.ci_criterion)
+        if ev is not None:
+            by_id = {t.id: t for t in tracker.tracks}
+            for rid, lid in pairs + imported:
+                by_id[lid].sources.add((j, rid))
+        if extra[j][1]:
+            pairs = pairs + ev.apply_tentative(j, extra[j][1])
         for rid, lid in pairs + imported:
             global_ids.link((j, rid), (node.index, lid))
     keep = []
@@ -714,5 +764,12 @@ def _make_nodes(cfg, ss, radars, platforms, P0):
     nodes = []
     for i, (pc, _, _, rs) in enumerate(platforms):
         policy = _make_policy(cfg, named_stream(ss, f"policy:{pc.id}"))
-        nodes.append(_Node(i, rs, _make_tracker(cfg, rs, P0), policy))
+        node = _Node(i, rs, _make_tracker(cfg, rs, P0), policy)
+        dc = cfg.decentralized
+        if dc.share_looks or dc.share_tentative:
+            if dc.fusion == "none":
+                raise ValueError("evidence sharing needs track fusion ('ci' or 'naive')")
+            pd = rs[0][2].pd
+            node.evidence = Evidence(i, node.tracker, pd, dc.share_looks, dc.share_tentative)
+        nodes.append(node)
     return nodes
