@@ -12,7 +12,7 @@ from swarmtrack.estimation.imm import ImmConfig, make_imm_factory
 from swarmtrack.estimation.models import cv_F, cv_Q
 from swarmtrack.metrics.consistency import nees
 from swarmtrack.metrics.matching import match_truth_to_tracks
-from swarmtrack.metrics.ospa import ospa
+from swarmtrack.metrics.ospa import ospa_parts
 from swarmtrack.metrics.tracking_metrics import (
     confirmation_delay,
     continuity,
@@ -161,6 +161,11 @@ class Config:
     auction_eps: float = 1e-3  # epsilon of the auction policy [nats]
     lookahead_horizon: int = 5  # steps the "lookahead" policy plans ahead
     learned_model: str | None = None  # trained network for the "learned" policy
+    # extra metrics (opt-in, so existing result files keep their columns): the OSPA split
+    # into localization / cut-off / missed / false parts, and with decentralized tracking
+    # per-node metrics ("<metric>@<platform id>"), the best node, and connected vs
+    # isolated node-steps
+    diagnostics: bool = False
 
 
 def run_many(cfg, n_runs, seed=0, n_jobs=1):
@@ -443,6 +448,8 @@ def simulate(cfg, seed, record=False):
             dc = cfg.decentralized
             adjacency = comm_graph(positions, dc.comm_range, dc.dropout, comm_rng)
             for node in nodes:
+                node.score.degree.append(len(neighbours(adjacency, node.index)))
+            for node in nodes:
                 _count_hits(node)
             sent = [node.shared_picture(dc.share_window) for node in nodes]  # snapshot
             for node in nodes:
@@ -451,7 +458,9 @@ def simulate(cfg, seed, record=False):
                     _fuse_node(node, dc, global_ids)
 
         truth = {t.id: t.state_at(k) for t in targets if t.state_at(k) is not None}
-        matches = [node.score.add(truth, node.picture(), cfg.fast) for node in nodes]
+        matches = [
+            node.score.add(truth, node.picture(), cfg.fast, cfg.diagnostics) for node in nodes
+        ]
         if record:
             tracker = nodes[0].tracker
             tracks = [(t.id, t.status, t.kf.x.copy(), t.kf.P.copy()) for t in tracker.tracks]
@@ -486,6 +495,8 @@ def simulate(cfg, seed, record=False):
         metrics = per_node[0]
     else:  # decentralized: every node's own picture is scored; report the node average
         metrics = {k: _nanmean([m[k] for m in per_node]) for k in per_node[0]}
+        if cfg.diagnostics:
+            metrics.update(_node_diagnostics(nodes, per_node, [pc.id for pc, *_ in platforms]))
     if len(drones) >= 2:  # closest approach between any two drones over the run [m]
         metrics["min_separation"] = float(min_sep)
     return metrics, history
@@ -527,14 +538,41 @@ class _Node:
         return self.local_picture()
 
 
+def _node_diagnostics(nodes, per_node, ids):
+    """Per-node metrics, the best node, and connected vs isolated node-steps.
+
+    A node-step is isolated when the node has no neighbour in that step's comm graph.
+    """
+    keys = ("ospa", "ospa_loc", "ospa_cut", "ospa_miss", "ospa_false", "false_tracks")
+    out = {
+        f"{k}@{i}": m[k] for i, m in zip(ids, per_node, strict=True) for k in keys + ("n_tracks",)
+    }
+    out["ospa_best"] = float(min(m["ospa"] for m in per_node))
+    ospa_, tracks, iso = [], [], []
+    for node in nodes:
+        ospa_ += node.score.ospa
+        tracks += node.score.n_confirmed
+        iso += [d == 0 for d in node.score.degree]
+    ospa_, tracks, iso = np.array(ospa_), np.array(tracks), np.array(iso, bool)
+    out["isolated_frac"] = float(iso.mean())
+    out["ospa_connected"] = _nanmean(ospa_[~iso])
+    out["ospa_isolated"] = _nanmean(ospa_[iso])
+    out["tracks_connected"] = _nanmean(tracks[~iso])  # confirmed tracks per node-step
+    out["tracks_isolated"] = _nanmean(tracks[iso])
+    # fraction of isolated node-steps in which the node holds at least one confirmed track
+    out["isolated_with_tracks"] = _nanmean(tracks[iso] > 0) if iso.any() else float("nan")
+    return out
+
+
 class _Score:
     """Accumulates the per-step matching and errors of one track picture."""
 
     def __init__(self):
         self.ospa, self.alive, self.match, self.errors = [], [], [], []
         self.n_confirmed, self.nees, self.trace = [], [], []
+        self.parts, self.degree = [], []  # OSPA parts (diagnostics); comm-graph degree
 
-    def add(self, truth, picture, fast):
+    def add(self, truth, picture, fast, parts=False):
         truth_pos = {i: x[:3] for i, x in truth.items()}
         track_pos = {i: x[:3] for i, (x, _) in picture.items()}
         m = match_truth_to_tracks(truth_pos, track_pos, d_max=100.0, fast=fast)
@@ -546,7 +584,10 @@ class _Score:
         self.trace += [np.trace(P[:3, :3]) for _, P in picture.values()]
         X = np.array(list(truth_pos.values())).reshape(-1, 3)
         Y = np.array(list(track_pos.values())).reshape(-1, 3)
-        self.ospa.append(ospa(X, Y, c=100.0, p=1))
+        total, split = ospa_parts(X, Y, c=100.0, p=1)
+        self.ospa.append(total)
+        if parts:
+            self.parts.append(split)
         return m
 
     def metrics(self, tracker):
@@ -567,7 +608,14 @@ class _Score:
             "jpda_fallback": tracker.stats["fallbacks"] / max(tracker.stats["clusters"], 1),
             # mean trace of the position covariance of confirmed tracks [m^2]
             "trace_p": float(np.mean(self.trace)) if self.trace else float("nan"),
-        }
+        } | self._diagnostics()
+
+    def _diagnostics(self):
+        if not self.parts:
+            return {}
+        out = {f"ospa_{k}": float(np.mean([p[k] for p in self.parts])) for k in self.parts[0]}
+        out["n_tracks"] = float(np.mean(self.n_confirmed))  # confirmed tracks per step
+        return out
 
 
 def _count_hits(node):

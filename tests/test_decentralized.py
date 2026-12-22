@@ -104,3 +104,24 @@ def test_decentralized_full_comm_close_to_centralized():
     assert 0.0 < gap < 10.0, gap
     assert 4.5 < s["ci"]["nees"][0] < 7.5  # 6-D NEES about 6
     assert s["ci"]["ospa"][0] < s["none"]["ospa"][0]
+
+
+def test_diagnostics_are_opt_in_and_consistent():
+    cfg = _two_radars(comm_range=5000.0)  # 8 km apart: always isolated
+    plain = run_once(cfg, 3)
+    m = run_once(replace(cfg, diagnostics=True), 3)
+    assert {k: m[k] for k in plain} == plain  # extra keys only; existing ones unchanged
+    parts = m["ospa_loc"] + m["ospa_cut"] + m["ospa_miss"] + m["ospa_false"]
+    assert np.isclose(parts, m["ospa"])
+    assert np.isclose(m["ospa"], (m["ospa@a"] + m["ospa@b"]) / 2)
+    assert m["ospa_best"] == min(m["ospa@a"], m["ospa@b"])
+    assert m["isolated_frac"] == 1.0 and np.isnan(m["ospa_connected"])
+    assert m["isolated_with_tracks"] > 0.5  # each radar still tracks on its own
+    linked = run_once(replace(_two_radars(), diagnostics=True), 3)
+    assert linked["isolated_frac"] == 0.0 and np.isnan(linked["ospa_isolated"])
+
+
+def test_diagnostics_central_has_parts_only():
+    m = run_once(Config(n_steps=40, diagnostics=True), 0)
+    assert "ospa_miss" in m and "ospa_best" not in m
+    assert np.isclose(m["ospa_loc"] + m["ospa_cut"] + m["ospa_miss"] + m["ospa_false"], m["ospa"])
