@@ -20,3 +20,4 @@ Short notes, one per component: what it is, why it is needed, the key equations 
 14. [decentralized_fusion.md](decentralized_fusion.md) → [covariance_intersection.md](covariance_intersection.md): one tracker per drone, exchanging tracks
 15. [swarm_scaling.md](swarm_scaling.md): drones × targets × link quality
 16. [gnn_assignment.md](gnn_assignment.md): learning beam assignment with a graph neural network (Level 4)
+17. [perception.md](perception.md): from detector boxes to bearings and tracks
