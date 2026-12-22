@@ -1,0 +1,7 @@
+{
+ "command": "uv run python examples/sweep_dropout.py 100 33 9",
+ "git": "2fb5150",
+ "seed": 33,
+ "n_runs": 100,
+ "n_comparisons": 90
+}
