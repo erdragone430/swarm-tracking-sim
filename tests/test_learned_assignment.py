@@ -129,3 +129,20 @@ def test_v2_model_equivariant_and_saved_with_its_features(tmp_path):
         np.testing.assert_allclose(gnn.scores(back, G, D), gnn.scores(m.eval(), G, D), atol=1e-6)
     # a v1 file is a plain state dict, as before
     assert "features" not in torch.load(tmp_path / "v1.pt", weights_only=True)
+
+
+def test_same_seed_gives_the_same_model():
+    """Initial weights and training are reproducible, whatever torch's global state is."""
+    data = [_instance(2, 4, s) for s in range(20)]
+
+    def trained(seed):
+        torch.rand(3)  # disturb the global random state between calls
+        model = gnn.build_model(seed=seed)
+        gnn.train(model, data, epochs=2, seed=seed)
+        return torch.cat([p.detach().ravel() for p in model.parameters()])
+
+    assert torch.equal(trained(3), trained(3))
+    assert not torch.equal(trained(3), trained(4))
+    state = torch.random.get_rng_state()
+    gnn.build_model(seed=5)
+    assert torch.equal(torch.random.get_rng_state(), state)

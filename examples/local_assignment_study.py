@@ -61,7 +61,7 @@ for size in sorted({s for s, _ in TRAIN}):
             train_set += local_instances([x for x in inst if x[0].size], r)
 print(f"{len(train_set)} training sub-problems ({time.time() - t0:.0f} s)", flush=True)
 torch.set_num_threads(8)
-model = learned.build_model()
+model = learned.build_model(seed=TORCH_SEED)
 t0 = time.time()
 losses = learned.train(model, train_set, epochs=EPOCHS, seed=TORCH_SEED, log=print)
 train_s = time.time() - t0

@@ -152,7 +152,7 @@ Details, equations and failure modes: [docs/notes/imm.md](docs/notes/imm.md). Co
 - Association is single-scan (GNN or JPDA); there is no multi-hypothesis tracking.
 - The fast path and the batched kernel are opt-in: the default loops are slow beyond ~100 targets.
 - Benchmarks are single runs on one machine; treat small timing differences as noise.
-- The learned assignment is trained by imitation on states the Hungarian policy visits, with one architecture and no hyperparameter search; its weight initialization is not seeded, so retraining gives a different model, and its behaviour on unseen sizes (e.g. a single drone) varies between training runs. The partial-information study is static (recorded decisions), not in the decentralized loop.
+- The learned assignment is trained by imitation on states the Hungarian policy visits, with one architecture and no hyperparameter search; the saved models in `models/` predate seeded weight initialization, so retraining does not reproduce them, and its behaviour on unseen sizes (e.g. a single drone) varies between training runs. The partial-information study is static (recorded decisions), not in the decentralized loop.
 - Perception is validated on synthetic detections only: no detector, weights or video are bundled, for license reasons (see docs/notes/perception.md).
 
 A storyboard for a short demo video, built from the assets above, is in [docs/storyboard.md](docs/storyboard.md).

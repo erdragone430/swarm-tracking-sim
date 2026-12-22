@@ -38,8 +38,7 @@ def cfg(size):
 
 def train_one(k, data):
     torch.set_num_threads(1)
-    torch.manual_seed(k)
-    model = learned.build_model(features="v2")
+    model = learned.build_model(features="v2", seed=k)
     losses = learned.train(model, data, epochs=EPOCHS, seed=k)
     return model.eval(), losses[-1]
 

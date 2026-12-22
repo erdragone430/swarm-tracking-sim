@@ -42,7 +42,7 @@ t0 = time.time()
 train_set = learned.make_dataset(cfgs(TRAIN), train_runs, TRAIN_SEED)
 print(f"{len(train_set)} training instances ({time.time() - t0:.0f} s)", flush=True)
 torch.set_num_threads(8)
-model = learned.build_model()
+model = learned.build_model(seed=TORCH_SEED)
 t0 = time.time()
 losses = learned.train(model, train_set, epochs=EPOCHS, seed=TORCH_SEED, log=print)
 train_s = time.time() - t0

@@ -226,8 +226,11 @@ study; a stronger teacher could change it.)
 - Imitation learning trains on states the Hungarian policy visits; when the network
   drives, it visits slightly different ones (no DAgger-style correction).
 - One architecture and one set of hyperparameters, chosen before training; no search.
-- The weight initialization is not seeded (only the data order is), so retraining gives
-  a different model, and results on sizes outside training vary between training runs
-  (see the v2 section). Each saved model is a single draw.
+- **The saved models predate seeded initialization.** `build_model(seed=...)` now fixes
+  the initial weights, so the same seed gives the same model on the same machine and
+  thread count. The files in `models/` were trained before that, when only the data order
+  was seeded: retraining does not reproduce them, and each is a single draw. They are kept
+  because the published results were measured with them. Results on sizes outside training
+  vary between training runs (see the v2 section).
 - No closed-loop test of v2 (only static gaps).
 - CPU only; the timing compares a PyTorch forward pass in Python with compiled scipy.

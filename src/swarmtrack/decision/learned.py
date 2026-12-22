@@ -107,7 +107,9 @@ def make_dataset(cfgs, n_runs, seed, n_jobs=-3, positions=False):
     return [inst for run in Parallel(n_jobs=n_jobs)(jobs) for inst in run]
 
 
-def build_model(hidden=32, layers=3, features="v1"):
+def build_model(hidden=32, layers=3, features="v1", seed=0):
+    """A fresh network. ``seed`` fixes the initial weights (torch's global random state is
+    left untouched); with the ``seed`` of ``train`` it makes a training reproducible."""
     import torch
     from torch import nn
 
@@ -137,7 +139,9 @@ def build_model(hidden=32, layers=3, features="v1"):
             idle = self.idle_out(torch.cat([h.mean(1), h.amax(1)], -1)).squeeze(-1)
             return self.edge_out(h).squeeze(-1), idle
 
-    model = AssignGNN()
+    with torch.random.fork_rng(devices=[]):
+        torch.manual_seed(seed)
+        model = AssignGNN()
     model.features = features
     return model
 

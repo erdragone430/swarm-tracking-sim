@@ -45,7 +45,7 @@ def cfg(size):
 train_set = learned.make_dataset([cfg(s) for s in TRAIN], train_runs, TRAIN_SEED, n_jobs)
 print(f"{len(train_set)} training instances", flush=True)
 torch.set_num_threads(n_jobs)
-model = learned.build_model(features="v2")
+model = learned.build_model(features="v2", seed=TORCH_SEED)
 losses = learned.train(model, train_set, epochs=EPOCHS, seed=TORCH_SEED, log=print)
 model.eval()
 learned.save(model, V2)
