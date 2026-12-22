@@ -81,7 +81,7 @@ With p = 1, OSPA is the sum of four parts, each divided by max(|truth|, |tracks|
 | 0 | +7.48 ± 0.44 | +5.36 ± 0.37 | −0.52 ± 0.12 | +0.270 ± 0.012 |
 | 0.5 | +6.00 ± 0.38 | +4.74 ± 0.35 | −0.51 ± 0.12 | +0.227 ± 0.013 |
 
-**The per-scan rule is worse,** and the step rule stays the default. A longer window lets the radar keep sharing clutter-born tracks that were hit once, and the drones import them. The step rule's 3-out-of-5 gaps are harmless because imported copies survive `max_stale` = 10 steps anyway.
+**The per-scan rule is worse,** and the step rule stays the default. A longer window lets the radar keep sharing clutter-born tracks that were hit once, and the drones import them. The 3-out-of-5 gaps of the step rule cost little: closing them recovers only 0.5 m of missed targets, probably because imported copies survive `max_stale` = 10 steps across a gap (not measured separately).
 
 ## Failure modes
 - **Wrong associations propagate:** a node fuses two different targets, then shares the result.
