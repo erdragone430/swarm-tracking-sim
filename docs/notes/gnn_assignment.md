@@ -82,10 +82,80 @@ runs, seed 21; Bonferroni over 24 comparisons):
    wrong track, not "idle". With one row, "gain ÷ column maximum" equals 1 for every
    visible track, a value never seen in training (always ≥ 2 drones), and the network
    leans on that feature. Training sizes must cover the edge cases, or features must stay
-   informative at every size.
+   informative at every size. A second model with the feature replaced is below; it does
+   not reliably fix the single drone.
 4. **Small static gaps become closed-loop costs.** The 1.6% gap at 8 × 24 shows up as
    +0.61 m OSPA, about twice greedy's cost, so better-than-greedy in gap is not
    better-than-greedy in the loop.
+
+## Second model (v2): the single-drone feature replaced
+Feature set "v2" (`learned.edge_features(..., "v2")`, opt-in; a saved model records its
+feature set) replaces "gain ÷ column maximum" by the gain's **margin over the best other
+slot** on that track (`learned.column_margin`). With one drone it equals the gain, so it
+is no longer constant; with several it says by how much this slot is the best one for
+the track. The model is otherwise the original: same architecture, training sizes, data
+(tuning seed 1000), 30 epochs, torch seed 0 for the data order. It is saved as
+`models/assignment_gnn_v2.pt`; the `learned` policy still defaults to nothing and uses
+whichever file `Config.learned_model` names.
+
+How the fix was chosen (tuning seeds only: training data from seed 1000, validation on
+seed 1001): dropping the column feature made the single drone worse; adding one-drone
+sizes to the training data solved it, but by training on the case rather than fixing the
+feature; the margin kept the training sizes as they were and improved the single drone
+there, so it became v2.
+
+**Test** (`uv run python examples/train_assignment_gnn_v2.py 10 20 51 4` →
+`docs/results/gnn_assignment_v2.{csv,json}`): the original model and v2 on the same
+instances of 20 fresh runs per size (seed 51, 1255–1812 instances per size). Gap per
+instance (mean ± 95% CI); the paired difference uses each run's mean gap as one sample,
+Bonferroni over the 10 sizes. No timings (the machine was shared).
+
+| sizes (drones × targets) | greedy | original (v1) | v2 | v2 − v1, points (Bonferroni ±) |
+|---|---|---|---|---|
+| 2 × 3 (trained) | 1.80 ± 0.27% | 0.11 ± 0.07% | 0.13 ± 0.15% | +0.04 (± 0.24) |
+| 2 × 6 (trained) | 1.19 ± 0.16% | 0.23 ± 0.13% | 0.27 ± 0.16% | +0.03 (± 0.26) |
+| 2 × 12 (trained) | 1.10 ± 0.15% | 0.30 ± 0.12% | 0.25 ± 0.12% | −0.06 (± 0.17) |
+| 4 × 3 (trained) | 1.46 ± 0.21% | 2.13 ± 0.45% | 1.55 ± 0.41% | −0.51 (± 0.85) |
+| 4 × 6 (trained) | 1.93 ± 0.18% | 1.48 ± 0.26% | 1.04 ± 0.25% | −0.45 (± 0.53) |
+| 4 × 12 (trained) | 1.50 ± 0.13% | 1.20 ± 0.20% | 1.07 ± 0.22% | −0.14 (± 0.44) |
+| 1 × 2 (unseen) | 0 | 4.88 ± 0.64% | 3.97 ± 0.85% | −0.77 (± 1.94) |
+| 1 × 6 (unseen) | 0 | 4.35 ± 0.47% | **29.09 ± 1.43%** | **+25.24 (± 5.94)\*** |
+| 8 × 24 (unseen) | 2.30 ± 0.11% | 1.72 ± 0.19% | 1.77 ± 0.20% | +0.05 (± 0.54) |
+| 16 × 24 (unseen) | 3.05 ± 0.13% | 3.32 ± 0.25% | **1.51 ± 0.14%** | **−1.80 (± 0.64)\*** |
+
+(\* = the Bonferroni interval excludes 0.)
+
+The saved v2 model is no better with one drone and two targets and far worse with six,
+the opposite of what the tuning run suggested. It is better at 16 × 24, the largest
+unseen size, where it also beats greedy.
+
+**Is that the feature or the training run?** The recipe seeds the data order but not the
+weight initialization, so every training gives a different model. Four more v2 models,
+initialization and data order seeded 1–4, on the same fresh instances as both saved
+models (`uv run python examples/gnn_training_runs.py 4 20 62 4` →
+`docs/results/gnn_training_runs.json`; 20 runs per size, seed 62, 1348–1819 instances;
+the extra models are not saved):
+
+| model | 1 × 2 | 1 × 6 | 16 × 24 |
+|---|---|---|---|
+| original (v1, saved) | 6.90 ± 0.70% | 4.00 ± 0.45% | 3.11 ± 0.24% |
+| v2, saved | 4.36 ± 0.84% | 27.05 ± 1.40% | 1.54 ± 0.17% |
+| v2, seed 1 | 0.15 ± 0.09% | 0.68 ± 0.16% | 1.77 ± 0.12% |
+| v2, seed 2 | 0.01 ± 0.01% | 0.85 ± 0.12% | 1.27 ± 0.14% |
+| v2, seed 3 | 2.83 ± 0.66% | 11.95 ± 0.88% | 2.64 ± 0.19% |
+| v2, seed 4 | 0.26 ± 0.17% | 2.50 ± 0.35% | 1.30 ± 0.14% |
+
+1. **The variation is between training runs.** With the same data and recipe, the 1 × 6
+   gap ranges from 0.7% to 27%. On a size never seen in training, the network's
+   behaviour is not pinned down by the data, and the saved v2 model happens to be the
+   worst of the five.
+2. **The feature fix helps on average, but not reliably.** At 1 × 2 all five v2 models
+   beat the original; at 1 × 6 three of five do. A model that must handle one drone
+   should be trained on one-drone instances (on the tuning seed that removed the error),
+   or checked on that size before use.
+3. **16 × 24 improves in every run** (1.3–2.6% vs. 3.1%): the margin is a better
+   description of competition between many drones than the ratio to the column maximum.
+4. The original model is also a single draw; its numbers would vary in the same way.
 
 ## Variant (b): deciding with partial information
 Here exact solving is not available: each drone sees only the gain rows of the drones
@@ -127,7 +197,13 @@ Command: `uv run python examples/local_assignment_study.py 4 20 22` (35 min) →
    drones are likely to take. With larger neighbourhoods, the exact local solution is
    already close to the global one, and the network's approximation error dominates. It
    loses by 4.7–9.9 points, and by 3.7 on the unseen size.
-3. A natural hybrid, not tried: use the network only when the neighbourhood is small,
+3. **The win replicates.** Re-tested with the same model on a fresh seed
+   (`uv run python examples/retest_local_assignment.py 40 50 4` →
+   `docs/results/local_assignment_retest.json`; 40 runs, seed 50; one comparison):
+   neighbourhood Hungarian 15.4 ± 0.5%, local learned 13.2 ± 1.0%, local greedy
+   53.1 ± 0.9%; learned − neighbourhood Hungarian **−2.2 ± 1.0 points**. It remains the
+   only setting where the network wins.
+4. A natural hybrid, not tried: use the network only when the neighbourhood is small,
    or feed its scores into the neighbourhood Hungarian.
 
 These are static assignment experiments on decisions recorded from the centralized loop;
@@ -150,4 +226,8 @@ study; a stronger teacher could change it.)
 - Imitation learning trains on states the Hungarian policy visits; when the network
   drives, it visits slightly different ones (no DAgger-style correction).
 - One architecture and one set of hyperparameters, chosen before training; no search.
+- The weight initialization is not seeded (only the data order is), so retraining gives
+  a different model, and results on sizes outside training vary between training runs
+  (see the v2 section). Each saved model is a single draw.
+- No closed-loop test of v2 (only static gaps).
 - CPU only; the timing compares a PyTorch forward pass in Python with compiled scipy.

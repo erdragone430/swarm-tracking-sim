@@ -1,0 +1,605 @@
+{
+  "command": "uv run python examples/train_assignment_gnn_v2.py 10 20 51 4",
+  "git": "ed15967",
+  "train_seed": 1000,
+  "torch_seed": 0,
+  "test_seed": 51,
+  "train_runs": 10,
+  "test_runs": 20,
+  "train_sizes": [
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      2,
+      12
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      4,
+      12
+    ]
+  ],
+  "test_sizes": {
+    "train sizes": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        12
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        4,
+        12
+      ]
+    ],
+    "smaller": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    "larger": [
+      [
+        8,
+        24
+      ],
+      [
+        16,
+        24
+      ]
+    ]
+  },
+  "epochs": 30,
+  "models": {
+    "gnn v1": "models/assignment_gnn.pt",
+    "gnn v2": "models/assignment_gnn_v2.pt"
+  },
+  "n_train_instances": 5109,
+  "losses": [
+    0.5035340278409233,
+    0.35719649740427994,
+    0.3291033467182096,
+    0.3331353562896163,
+    0.28076407022488764,
+    0.28967271387277976,
+    0.26688893552829657,
+    0.25057430993490576,
+    0.23882268784360303,
+    0.2458733843134754,
+    0.22843697335605687,
+    0.2132623102584483,
+    0.2128567975959431,
+    0.19891298292148654,
+    0.18868003232853656,
+    0.1819222993925504,
+    0.17902354731504283,
+    0.16556830146558582,
+    0.15805300076896234,
+    0.15255690670169605,
+    0.14290301139657466,
+    0.1317702677634818,
+    0.1252412669315348,
+    0.11899485409024463,
+    0.11398283785229069,
+    0.10745058659618864,
+    0.10142089343589197,
+    0.0974499458786802,
+    0.09475834012815956,
+    0.0926933128703233
+  ],
+  "torch": "2.16.0+cpu",
+  "n_comparisons": 10,
+  "rows": [
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 3,
+      "method": "greedy",
+      "gap": 0.018044645523027796,
+      "gap_ci": 0.002749180051615755,
+      "exact": 0.8383696416022488,
+      "n_instances": 1423,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 3,
+      "method": "gnn v1",
+      "gap": 0.0011446633650019778,
+      "gap_ci": 0.0006990743177829011,
+      "exact": 0.9796205200281096,
+      "n_instances": 1423,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 3,
+      "method": "gnn v2",
+      "gap": 0.0013285821135932262,
+      "gap_ci": 0.0014636383092022408,
+      "exact": 0.9859451862262825,
+      "n_instances": 1423,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 3,
+      "method": "gnn v2 - gnn v1 (per-run means)",
+      "gap": 0.00037754353837812706,
+      "gap_ci": 0.001648901131260121,
+      "exact": "",
+      "n_instances": 1423,
+      "ci_bonf": 0.002361490385769117,
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 6,
+      "method": "greedy",
+      "gap": 0.01187442736768756,
+      "gap_ci": 0.0015827269439707397,
+      "exact": 0.81875,
+      "n_instances": 1600,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 6,
+      "method": "gnn v1",
+      "gap": 0.0022856737118082627,
+      "gap_ci": 0.0012765252105124264,
+      "exact": 0.955,
+      "n_instances": 1600,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 6,
+      "method": "gnn v2",
+      "gap": 0.0026517520704557474,
+      "gap_ci": 0.0015534447667734312,
+      "exact": 0.970625,
+      "n_instances": 1600,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 6,
+      "method": "gnn v2 - gnn v1 (per-run means)",
+      "gap": 0.00027077451213273866,
+      "gap_ci": 0.0017962514367727861,
+      "exact": "",
+      "n_instances": 1600,
+      "ci_bonf": 0.0025725196119680094,
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 12,
+      "method": "greedy",
+      "gap": 0.011030175708335217,
+      "gap_ci": 0.0014908705895733119,
+      "exact": 0.8163383545770567,
+      "n_instances": 1726,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 12,
+      "method": "gnn v1",
+      "gap": 0.003035488867974718,
+      "gap_ci": 0.0011823541061302288,
+      "exact": 0.93279258400927,
+      "n_instances": 1726,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 12,
+      "method": "gnn v2",
+      "gap": 0.002478554464842643,
+      "gap_ci": 0.001180391716046164,
+      "exact": 0.9507531865585168,
+      "n_instances": 1726,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 12,
+      "method": "gnn v2 - gnn v1 (per-run means)",
+      "gap": -0.0006213557369893761,
+      "gap_ci": 0.0011896297728323593,
+      "exact": "",
+      "n_instances": 1726,
+      "ci_bonf": 0.0017037402776365353,
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 3,
+      "method": "greedy",
+      "gap": 0.014580687608870697,
+      "gap_ci": 0.002092731769084344,
+      "exact": 0.8221594918842625,
+      "n_instances": 1417,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 3,
+      "method": "gnn v1",
+      "gap": 0.021325630924960558,
+      "gap_ci": 0.004467584283922308,
+      "exact": 0.8736767819336627,
+      "n_instances": 1417,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 3,
+      "method": "gnn v2",
+      "gap": 0.0155124483992026,
+      "gap_ci": 0.004058732491390206,
+      "exact": 0.9287226534932957,
+      "n_instances": 1417,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 3,
+      "method": "gnn v2 - gnn v1 (per-run means)",
+      "gap": -0.005076646906764324,
+      "gap_ci": 0.005956738775290265,
+      "exact": "",
+      "n_instances": 1417,
+      "ci_bonf": 0.00853100351604221,
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 6,
+      "method": "greedy",
+      "gap": 0.0193315610513341,
+      "gap_ci": 0.0017916274815244452,
+      "exact": 0.6106583072100313,
+      "n_instances": 1595,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 6,
+      "method": "gnn v1",
+      "gap": 0.014780638239188312,
+      "gap_ci": 0.002590953754354068,
+      "exact": 0.7780564263322884,
+      "n_instances": 1595,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 6,
+      "method": "gnn v2",
+      "gap": 0.010446286981246767,
+      "gap_ci": 0.0024693328601535576,
+      "exact": 0.826332288401254,
+      "n_instances": 1595,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 6,
+      "method": "gnn v2 - gnn v1 (per-run means)",
+      "gap": -0.004529771750121002,
+      "gap_ci": 0.00371798333506321,
+      "exact": "",
+      "n_instances": 1595,
+      "ci_bonf": 0.005324747332480598,
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 12,
+      "method": "greedy",
+      "gap": 0.015016910135077517,
+      "gap_ci": 0.001336990101694505,
+      "exact": 0.5910151691948659,
+      "n_instances": 1714,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 12,
+      "method": "gnn v1",
+      "gap": 0.012024364193923396,
+      "gap_ci": 0.0020444294622424643,
+      "exact": 0.7117852975495916,
+      "n_instances": 1714,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 12,
+      "method": "gnn v2",
+      "gap": 0.010683937578852607,
+      "gap_ci": 0.0022239886539147493,
+      "exact": 0.7730455075845974,
+      "n_instances": 1714,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 12,
+      "method": "gnn v2 - gnn v1 (per-run means)",
+      "gap": -0.001430521277044974,
+      "gap_ci": 0.0030445910092801675,
+      "exact": "",
+      "n_instances": 1714,
+      "ci_bonf": 0.004360341721349691,
+      "n_runs": 20
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 2,
+      "method": "greedy",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 1255,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 2,
+      "method": "gnn v1",
+      "gap": 0.048834375154165575,
+      "gap_ci": 0.00640493939219779,
+      "exact": 0.802390438247012,
+      "n_instances": 1255,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 2,
+      "method": "gnn v2",
+      "gap": 0.03973753493975713,
+      "gap_ci": 0.008458592764393603,
+      "exact": 0.9306772908366534,
+      "n_instances": 1255,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 2,
+      "method": "gnn v2 - gnn v1 (per-run means)",
+      "gap": -0.007711875095183512,
+      "gap_ci": 0.013557750001227166,
+      "exact": "",
+      "n_instances": 1255,
+      "ci_bonf": 0.019416868406228572,
+      "n_runs": 20
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 6,
+      "method": "greedy",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 1627,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 6,
+      "method": "gnn v1",
+      "gap": 0.04345573594383688,
+      "gap_ci": 0.004694679341660953,
+      "exact": 0.6976029502151199,
+      "n_instances": 1627,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 6,
+      "method": "gnn v2",
+      "gap": 0.290914892859254,
+      "gap_ci": 0.014293147875407456,
+      "exact": 0.4665027658266749,
+      "n_instances": 1627,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 6,
+      "method": "gnn v2 - gnn v1 (per-run means)",
+      "gap": 0.2523955751661204,
+      "gap_ci": 0.04150008597650877,
+      "exact": "",
+      "n_instances": 1627,
+      "ci_bonf": 0.05943476669654671,
+      "n_runs": 20
+    },
+    {
+      "group": "larger",
+      "drones": 8,
+      "targets": 24,
+      "method": "greedy",
+      "gap": 0.023038724514661546,
+      "gap_ci": 0.0011493375488294947,
+      "exact": 0.18211920529801323,
+      "n_instances": 1812,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "larger",
+      "drones": 8,
+      "targets": 24,
+      "method": "gnn v1",
+      "gap": 0.017213457262746347,
+      "gap_ci": 0.0018850701351602708,
+      "exact": 0.25496688741721857,
+      "n_instances": 1812,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "larger",
+      "drones": 8,
+      "targets": 24,
+      "method": "gnn v2",
+      "gap": 0.017715465381360488,
+      "gap_ci": 0.0019794761456483822,
+      "exact": 0.30629139072847683,
+      "n_instances": 1812,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "larger",
+      "drones": 8,
+      "targets": 24,
+      "method": "gnn v2 - gnn v1 (per-run means)",
+      "gap": 0.00047574686196256717,
+      "gap_ci": 0.0037359860390398193,
+      "exact": "",
+      "n_instances": 1812,
+      "ci_bonf": 0.005350530086553986,
+      "n_runs": 20
+    },
+    {
+      "group": "larger",
+      "drones": 16,
+      "targets": 24,
+      "method": "greedy",
+      "gap": 0.030527246360301758,
+      "gap_ci": 0.001258608546515842,
+      "exact": 0.16280353200883002,
+      "n_instances": 1812,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "larger",
+      "drones": 16,
+      "targets": 24,
+      "method": "gnn v1",
+      "gap": 0.03316339971178042,
+      "gap_ci": 0.0025164062107494484,
+      "exact": 0.05408388520971302,
+      "n_instances": 1812,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "larger",
+      "drones": 16,
+      "targets": 24,
+      "method": "gnn v2",
+      "gap": 0.015139205887421502,
+      "gap_ci": 0.001382264691374508,
+      "exact": 0.12748344370860928,
+      "n_instances": 1812,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "group": "larger",
+      "drones": 16,
+      "targets": 24,
+      "method": "gnn v2 - gnn v1 (per-run means)",
+      "gap": -0.01803721836708874,
+      "gap_ci": 0.0044646240923411126,
+      "exact": "",
+      "n_instances": 1812,
+      "ci_bonf": 0.0063940564235524695,
+      "n_runs": 20
+    }
+  ]
+}

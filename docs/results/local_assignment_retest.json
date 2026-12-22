@@ -1,0 +1,234 @@
+{
+  "command": "uv run python examples/retest_local_assignment.py 40 50 4",
+  "git": "987963d",
+  "seed": 50,
+  "n_runs": 40,
+  "model": "models/local_assignment_gnn.pt",
+  "drones": 16,
+  "targets": 24,
+  "range_m": 5000.0,
+  "results": {
+    "local greedy": {
+      "mean": 0.5314419409729425,
+      "ci95": 0.008776305842227017,
+      "n": 40
+    },
+    "neighbourhood hungarian": {
+      "mean": 0.15428192729272422,
+      "ci95": 0.0047578249367275435,
+      "n": 40
+    },
+    "local learned": {
+      "mean": 0.13232777208136634,
+      "ci95": 0.009659915589579538,
+      "n": 40
+    },
+    "local learned - neighbourhood hungarian": {
+      "mean": -0.021954155211357858,
+      "ci95": 0.009516359857083287,
+      "n": 40
+    }
+  },
+  "runs": [
+    {
+      "local greedy": 0.4621189571287166,
+      "neighbourhood hungarian": 0.15246199232755145,
+      "local learned": 0.10441734361226375
+    },
+    {
+      "local greedy": 0.4986935054596864,
+      "neighbourhood hungarian": 0.12242120123023273,
+      "local learned": 0.10198264484116132
+    },
+    {
+      "local greedy": 0.5469558340037648,
+      "neighbourhood hungarian": 0.17195366884361313,
+      "local learned": 0.09969164820154197
+    },
+    {
+      "local greedy": 0.568014945316614,
+      "neighbourhood hungarian": 0.16292805636980093,
+      "local learned": 0.16763263772573428
+    },
+    {
+      "local greedy": 0.5391277049389471,
+      "neighbourhood hungarian": 0.16375532252086134,
+      "local learned": 0.15941855787410425
+    },
+    {
+      "local greedy": 0.5218323839323303,
+      "neighbourhood hungarian": 0.1625025187588361,
+      "local learned": 0.11224929247032879
+    },
+    {
+      "local greedy": 0.5589660982770153,
+      "neighbourhood hungarian": 0.1613465780205702,
+      "local learned": 0.13217149896414956
+    },
+    {
+      "local greedy": 0.5103910340560475,
+      "neighbourhood hungarian": 0.13291635454042033,
+      "local learned": 0.10950874292978702
+    },
+    {
+      "local greedy": 0.5384295493160457,
+      "neighbourhood hungarian": 0.1407862380912539,
+      "local learned": 0.10397599971195183
+    },
+    {
+      "local greedy": 0.5890629799315201,
+      "neighbourhood hungarian": 0.1812188902940646,
+      "local learned": 0.1602301933450236
+    },
+    {
+      "local greedy": 0.5118278385985736,
+      "neighbourhood hungarian": 0.15960592951098757,
+      "local learned": 0.1685222541086498
+    },
+    {
+      "local greedy": 0.5354360858500793,
+      "neighbourhood hungarian": 0.1586452127838103,
+      "local learned": 0.14727521925399115
+    },
+    {
+      "local greedy": 0.5421554371506146,
+      "neighbourhood hungarian": 0.15280583719400764,
+      "local learned": 0.1322031253828338
+    },
+    {
+      "local greedy": 0.5341228023374225,
+      "neighbourhood hungarian": 0.15884903537905273,
+      "local learned": 0.1388320138995055
+    },
+    {
+      "local greedy": 0.4908284368245906,
+      "neighbourhood hungarian": 0.1440397511905672,
+      "local learned": 0.18128248437253752
+    },
+    {
+      "local greedy": 0.5032394849493814,
+      "neighbourhood hungarian": 0.14780241326939245,
+      "local learned": 0.0913328171343465
+    },
+    {
+      "local greedy": 0.5599759086424524,
+      "neighbourhood hungarian": 0.13649768868617002,
+      "local learned": 0.10626032072059183
+    },
+    {
+      "local greedy": 0.5277662849321314,
+      "neighbourhood hungarian": 0.1463404904955499,
+      "local learned": 0.09899938816002589
+    },
+    {
+      "local greedy": 0.5270009849925331,
+      "neighbourhood hungarian": 0.13209304491910187,
+      "local learned": 0.10878776172010458
+    },
+    {
+      "local greedy": 0.5357254773729416,
+      "neighbourhood hungarian": 0.1700679989680698,
+      "local learned": 0.14400531026998714
+    },
+    {
+      "local greedy": 0.5561905251432251,
+      "neighbourhood hungarian": 0.148796317231403,
+      "local learned": 0.10882062346535763
+    },
+    {
+      "local greedy": 0.531637089596171,
+      "neighbourhood hungarian": 0.15921032024045725,
+      "local learned": 0.21831664799960776
+    },
+    {
+      "local greedy": 0.5585140529460397,
+      "neighbourhood hungarian": 0.15557401880020397,
+      "local learned": 0.142604618525708
+    },
+    {
+      "local greedy": 0.5536759920536665,
+      "neighbourhood hungarian": 0.17060004305081322,
+      "local learned": 0.1302921419113957
+    },
+    {
+      "local greedy": 0.48419283084004194,
+      "neighbourhood hungarian": 0.13368825402320286,
+      "local learned": 0.10638746038994214
+    },
+    {
+      "local greedy": 0.5482037043111226,
+      "neighbourhood hungarian": 0.18894375423089269,
+      "local learned": 0.13877297799104368
+    },
+    {
+      "local greedy": 0.537745336304553,
+      "neighbourhood hungarian": 0.1474580344164435,
+      "local learned": 0.17713034009599418
+    },
+    {
+      "local greedy": 0.5776399934884757,
+      "neighbourhood hungarian": 0.14816878136364509,
+      "local learned": 0.16989277596154728
+    },
+    {
+      "local greedy": 0.4942672279928159,
+      "neighbourhood hungarian": 0.1316205100657009,
+      "local learned": 0.16233370597648933
+    },
+    {
+      "local greedy": 0.5459988894833135,
+      "neighbourhood hungarian": 0.14976733276956786,
+      "local learned": 0.1550118602282985
+    },
+    {
+      "local greedy": 0.5466350412601738,
+      "neighbourhood hungarian": 0.16858726467665822,
+      "local learned": 0.17110277176414193
+    },
+    {
+      "local greedy": 0.49542960840255046,
+      "neighbourhood hungarian": 0.1693036409178058,
+      "local learned": 0.09955195083685578
+    },
+    {
+      "local greedy": 0.4978178708052766,
+      "neighbourhood hungarian": 0.14489433165501434,
+      "local learned": 0.12263789684800966
+    },
+    {
+      "local greedy": 0.506884638795486,
+      "neighbourhood hungarian": 0.13754517746994696,
+      "local learned": 0.12025973137893882
+    },
+    {
+      "local greedy": 0.5104390386918406,
+      "neighbourhood hungarian": 0.17327138346778098,
+      "local learned": 0.16216637226066646
+    },
+    {
+      "local greedy": 0.5079598706844329,
+      "neighbourhood hungarian": 0.14873264530590824,
+      "local learned": 0.11876638737310077
+    },
+    {
+      "local greedy": 0.5332126910218316,
+      "neighbourhood hungarian": 0.16475085856568272,
+      "local learned": 0.131824873858243
+    },
+    {
+      "local greedy": 0.535733460898041,
+      "neighbourhood hungarian": 0.16325920149559547,
+      "local learned": 0.07748595238244772
+    },
+    {
+      "local greedy": 0.5536108635523855,
+      "neighbourhood hungarian": 0.13245440511218784,
+      "local learned": 0.0887051254660554
+    },
+    {
+      "local greedy": 0.5802171786348438,
+      "neighbourhood hungarian": 0.17561259345614383,
+      "local learned": 0.1222674138421908
+    }
+  ]
+}

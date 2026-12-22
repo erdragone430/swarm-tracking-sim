@@ -51,10 +51,37 @@ Data: `docs/results/perception.json`; sample detection file of run 0:
 - Tracking with the calibrated values is as good as with the true ones: OSPA 14.41 ± 0.56 m
   vs. 14.58 ± 0.75 m, paired difference −0.17 ± 0.38 m.
 - The false-positive interval just misses the true rate (+3.7%, about 2.2 standard errors).
-  With three intervals reported, one miss is plausible by chance; a small bias, e.g. from
-  greedy label matching, is not ruled out.
+  A repeat on ten fresh seeds shows this was chance, not a bias (next section).
 - In a single run (34 labelled frames per camera) the intervals are wide: run 0's σ for
   camera a is 1.36 mrad, 95% CI [1.15, 1.67]. Label more frames when the noise matters.
+
+### Is the false-positive rate biased? (repeat on fresh seeds)
+The calibration step alone (same cameras, detector, labels and random streams; no
+tracking) on ten fresh seeds, 50 runs each. The synthetic `origin` column also gives the
+number of false boxes actually present in the labelled frames, which splits the error
+into the matching (a bias) and the draw of false boxes (chance). On seed 23 the script
+reproduces the 1.037 above exactly.
+
+Command: `uv run python examples/perception_fp_seeds.py 50 2 52 53 54 55 56 57 58 59 60 61`
+→ `docs/results/perception_fp_seeds.json`.
+
+| quantity (per frame) | mean over 500 runs ± 95% CI |
+|---|---|
+| estimated false boxes (true rate 1.0) | 0.992 ± 0.010 |
+| estimated − actually present | −0.0001 ± 0.0001 |
+| actually present − 1.0 | −0.008 ± 0.010 |
+
+- **No bias.** The pooled estimate covers the true rate, and the ten seed means
+  (0.955 to 1.019) scatter on both sides of it; 8 of the 10 per-seed intervals contain
+  1.0 (the two misses are below it, seed 23's was above).
+- **The matching is not the error source.** The estimate equals the number of false
+  boxes actually present in nearly every run: with a 15 px gate and 1.5 px noise, a true
+  box is never left unmatched, and a false box is taken by a label only when it lands
+  within 15 px of a missed target (−0.0001 per frame). The spread of the estimate is the
+  Poisson spread of the false boxes themselves: with 68 labelled frames per run (34 per
+  camera), one run's estimate has a standard error of √(1/68) ≈ 0.12.
+- P_d behaves the same way: 0.898 ± 0.003 pooled (true 0.9), estimate − actual
+  detection fraction +0.0001 ± 0.0001.
 
 ![Perception demo](../media/perception_demo.gif)
 
