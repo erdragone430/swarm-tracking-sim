@@ -4,8 +4,9 @@ Scenario: configs/drones.toml. Two studies, each paired over runs on one seed.
   links: central, neither message and both, for perfect links, dropout 0.2 and 0.5
          (infinite range), and a range of 10, 8 and 6 km (no dropout). The drones start
          8.0 km from the radar node and 11.3 km from each other: 10 km cuts only the
-         drone-drone link, at 8 km links come and go, 6 km cuts every link. Central has
-         every measurement and does not depend on the links.
+         drone-drone link; 8 and 6 km cut every link, for the whole run (a cut-off drone has
+         no tracks, so it never flies closer). Central has every measurement and does not
+         depend on the links.
   rule:  both messages with and without the re-acceptance rule (a node that dropped a
          neighbour's track takes it back only after a new hit), at dropout 0 and 0.5.
 Differences b - a; Bonferroni over all pairs x metrics of the study.
