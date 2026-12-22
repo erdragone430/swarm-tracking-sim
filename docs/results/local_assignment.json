@@ -1,0 +1,405 @@
+{
+  "command": "uv run python examples/local_assignment_study.py 4 20 22",
+  "git": "c10752b",
+  "train_seed": 1000,
+  "torch_seed": 0,
+  "test_seed": 22,
+  "train_runs": 4,
+  "test_runs": 20,
+  "train": [
+    [
+      [
+        8,
+        12
+      ],
+      5000.0
+    ],
+    [
+      [
+        8,
+        12
+      ],
+      9000.0
+    ],
+    [
+      [
+        16,
+        24
+      ],
+      5000.0
+    ],
+    [
+      [
+        16,
+        24
+      ],
+      9000.0
+    ]
+  ],
+  "test": [
+    [
+      [
+        8,
+        12
+      ],
+      5000.0
+    ],
+    [
+      [
+        8,
+        12
+      ],
+      9000.0
+    ],
+    [
+      [
+        16,
+        24
+      ],
+      5000.0
+    ],
+    [
+      [
+        16,
+        24
+      ],
+      9000.0
+    ],
+    [
+      [
+        12,
+        18
+      ],
+      7000.0
+    ]
+  ],
+  "epochs": 20,
+  "n_train_subproblems": 17360,
+  "train_seconds": 1992.5824897289276,
+  "losses": [
+    1.1047740217988058,
+    0.983563074066223,
+    0.9476899699359036,
+    0.922878068605014,
+    0.8946342888823476,
+    0.8738534226322116,
+    0.8535750654037203,
+    0.8275925590066672,
+    0.8071474661474505,
+    0.7835904865462224,
+    0.7612451151955697,
+    0.7406678700243609,
+    0.7178489424015556,
+    0.6982287154940762,
+    0.6769773747167369,
+    0.656866543976879,
+    0.6406168413766254,
+    0.6260414522922071,
+    0.6160756103550347,
+    0.6098915785115099
+  ],
+  "torch": "2.16.0+cpu",
+  "n_comparisons": 10,
+  "rows": [
+    {
+      "setting": "8x12 @ 5 km",
+      "drones": 8,
+      "targets": 12,
+      "range_m": 5000.0,
+      "kind": "gap",
+      "method": "local greedy",
+      "mean": 0.38256807850369307,
+      "ci": 0.020263027151365166,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "8x12 @ 5 km",
+      "drones": 8,
+      "targets": 12,
+      "range_m": 5000.0,
+      "kind": "gap",
+      "method": "neighbourhood hungarian",
+      "mean": 0.13783793573413855,
+      "ci": 0.011587030757429902,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "8x12 @ 5 km",
+      "drones": 8,
+      "targets": 12,
+      "range_m": 5000.0,
+      "kind": "gap",
+      "method": "local learned",
+      "mean": 0.15060592914570545,
+      "ci": 0.016115771032442598,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "8x12 @ 5 km",
+      "drones": 8,
+      "targets": 12,
+      "range_m": 5000.0,
+      "kind": "paired diff",
+      "method": "local learned - neighbourhood hungarian",
+      "mean": 0.012767993411566887,
+      "ci": 0.012816005871878991,
+      "ci_bonf": 0.018354572070233107,
+      "n_runs": 20
+    },
+    {
+      "setting": "8x12 @ 5 km",
+      "drones": 8,
+      "targets": 12,
+      "range_m": 5000.0,
+      "kind": "paired diff",
+      "method": "local learned - local greedy",
+      "mean": -0.2319621493579876,
+      "ci": 0.016122547738829613,
+      "ci_bonf": 0.023090069354402998,
+      "n_runs": 20
+    },
+    {
+      "setting": "8x12 @ 9 km",
+      "drones": 8,
+      "targets": 12,
+      "range_m": 9000.0,
+      "kind": "gap",
+      "method": "local greedy",
+      "mean": 0.38256807850369307,
+      "ci": 0.020263027151365166,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "8x12 @ 9 km",
+      "drones": 8,
+      "targets": 12,
+      "range_m": 9000.0,
+      "kind": "gap",
+      "method": "neighbourhood hungarian",
+      "mean": 0.05051403605746176,
+      "ci": 0.005666728575605871,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "8x12 @ 9 km",
+      "drones": 8,
+      "targets": 12,
+      "range_m": 9000.0,
+      "kind": "gap",
+      "method": "local learned",
+      "mean": 0.14957233891331861,
+      "ci": 0.01930552927496561,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "8x12 @ 9 km",
+      "drones": 8,
+      "targets": 12,
+      "range_m": 9000.0,
+      "kind": "paired diff",
+      "method": "local learned - neighbourhood hungarian",
+      "mean": 0.09905830285585684,
+      "ci": 0.017886303039382795,
+      "ci_bonf": 0.025616049297131654,
+      "n_runs": 20
+    },
+    {
+      "setting": "8x12 @ 9 km",
+      "drones": 8,
+      "targets": 12,
+      "range_m": 9000.0,
+      "kind": "paired diff",
+      "method": "local learned - local greedy",
+      "mean": -0.23299573959037442,
+      "ci": 0.01984428661774853,
+      "ci_bonf": 0.028420195226894547,
+      "n_runs": 20
+    },
+    {
+      "setting": "16x24 @ 5 km",
+      "drones": 16,
+      "targets": 24,
+      "range_m": 5000.0,
+      "kind": "gap",
+      "method": "local greedy",
+      "mean": 0.5224211079967199,
+      "ci": 0.013276893082811487,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "16x24 @ 5 km",
+      "drones": 16,
+      "targets": 24,
+      "range_m": 5000.0,
+      "kind": "gap",
+      "method": "neighbourhood hungarian",
+      "mean": 0.15798412523834449,
+      "ci": 0.008136587181979033,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "16x24 @ 5 km",
+      "drones": 16,
+      "targets": 24,
+      "range_m": 5000.0,
+      "kind": "gap",
+      "method": "local learned",
+      "mean": 0.13172010499484527,
+      "ci": 0.013732415255924352,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "16x24 @ 5 km",
+      "drones": 16,
+      "targets": 24,
+      "range_m": 5000.0,
+      "kind": "paired diff",
+      "method": "local learned - neighbourhood hungarian",
+      "mean": -0.02626402024349923,
+      "ci": 0.011085790245514432,
+      "ci_bonf": 0.01587662631017114,
+      "n_runs": 20
+    },
+    {
+      "setting": "16x24 @ 5 km",
+      "drones": 16,
+      "targets": 24,
+      "range_m": 5000.0,
+      "kind": "paired diff",
+      "method": "local learned - local greedy",
+      "mean": -0.3907010030018747,
+      "ci": 0.017031726039526483,
+      "ci_bonf": 0.02439215822761808,
+      "n_runs": 20
+    },
+    {
+      "setting": "16x24 @ 9 km",
+      "drones": 16,
+      "targets": 24,
+      "range_m": 9000.0,
+      "kind": "gap",
+      "method": "local greedy",
+      "mean": 0.5224211079967199,
+      "ci": 0.013276893082811487,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "16x24 @ 9 km",
+      "drones": 16,
+      "targets": 24,
+      "range_m": 9000.0,
+      "kind": "gap",
+      "method": "neighbourhood hungarian",
+      "mean": 0.05514895351870373,
+      "ci": 0.0034352788970154653,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "16x24 @ 9 km",
+      "drones": 16,
+      "targets": 24,
+      "range_m": 9000.0,
+      "kind": "gap",
+      "method": "local learned",
+      "mean": 0.10232222421176869,
+      "ci": 0.012564150526628692,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "16x24 @ 9 km",
+      "drones": 16,
+      "targets": 24,
+      "range_m": 9000.0,
+      "kind": "paired diff",
+      "method": "local learned - neighbourhood hungarian",
+      "mean": 0.04717327069306493,
+      "ci": 0.01176963695624469,
+      "ci_bonf": 0.016856004274145974,
+      "n_runs": 20
+    },
+    {
+      "setting": "16x24 @ 9 km",
+      "drones": 16,
+      "targets": 24,
+      "range_m": 9000.0,
+      "kind": "paired diff",
+      "method": "local learned - local greedy",
+      "mean": -0.4200988837849513,
+      "ci": 0.018190307525799254,
+      "ci_bonf": 0.026051432388508707,
+      "n_runs": 20
+    },
+    {
+      "setting": "12x18 @ 7 km (unseen)",
+      "drones": 12,
+      "targets": 18,
+      "range_m": 7000.0,
+      "kind": "gap",
+      "method": "local greedy",
+      "mean": 0.46663376022150027,
+      "ci": 0.016323562625369752,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "12x18 @ 7 km (unseen)",
+      "drones": 12,
+      "targets": 18,
+      "range_m": 7000.0,
+      "kind": "gap",
+      "method": "neighbourhood hungarian",
+      "mean": 0.10063818273544997,
+      "ci": 0.007637446576570315,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "12x18 @ 7 km (unseen)",
+      "drones": 12,
+      "targets": 18,
+      "range_m": 7000.0,
+      "kind": "gap",
+      "method": "local learned",
+      "mean": 0.13753183913640776,
+      "ci": 0.017751489464550962,
+      "ci_bonf": "",
+      "n_runs": 20
+    },
+    {
+      "setting": "12x18 @ 7 km (unseen)",
+      "drones": 12,
+      "targets": 18,
+      "range_m": 7000.0,
+      "kind": "paired diff",
+      "method": "local learned - neighbourhood hungarian",
+      "mean": 0.036893656400957785,
+      "ci": 0.01461789837054142,
+      "ci_bonf": 0.0209351705858815,
+      "n_runs": 20
+    },
+    {
+      "setting": "12x18 @ 7 km (unseen)",
+      "drones": 12,
+      "targets": 18,
+      "range_m": 7000.0,
+      "kind": "paired diff",
+      "method": "local learned - local greedy",
+      "mean": -0.3291019210850926,
+      "ci": 0.017088162601376515,
+      "ci_bonf": 0.02447298441888454,
+      "n_runs": 20
+    }
+  ]
+}
