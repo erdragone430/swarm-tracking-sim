@@ -1,0 +1,83 @@
+{
+  "command": "uv run python examples/sweep_swarm.py 100 19",
+  "git": "88510b0",
+  "seed": 19,
+  "n_runs": 100,
+  "grid": {
+    "n_drones": [
+      2,
+      4,
+      8
+    ],
+    "n_targets": [
+      3,
+      6,
+      12
+    ],
+    "comm": [
+      "central",
+      "perfect",
+      "medium",
+      "poor"
+    ]
+  },
+  "comm_levels": {
+    "perfect": [
+      Infinity,
+      0.0
+    ],
+    "medium": [
+      10000.0,
+      0.2
+    ],
+    "poor": [
+      6000.0,
+      0.5
+    ]
+  },
+  "n_comparisons": 108,
+  "base_config": {
+    "n_targets": 3,
+    "n_steps": 100,
+    "dt": 1.0,
+    "q": 0.5,
+    "pd": 0.9,
+    "clutter_rate": 3.0,
+    "sigma_r": 20.0,
+    "sigma_ang": 0.005,
+    "n_confirm": 3,
+    "max_miss_confirmed": 5,
+    "filter_cls": "ExtendedKalmanFilter",
+    "r_min": 500.0,
+    "birth_pos": [
+      4000,
+      3000,
+      1500
+    ],
+    "birth_vel": [
+      60,
+      40,
+      0
+    ],
+    "init": "two_point",
+    "v_max": 200.0,
+    "gnn_cost": "d2",
+    "maneuver": null,
+    "tracker_q": null,
+    "imm": null,
+    "tracker_sigma_r": null,
+    "tracker_sigma_ang": null,
+    "sensors": null,
+    "association": "gnn",
+    "jpda_cap": 10000,
+    "tracker_pd": null,
+    "fast": false,
+    "birth_spread": 1000.0,
+    "gate_kernel": null,
+    "platforms": null,
+    "decentralized": null,
+    "policy": "hungarian",
+    "auction_eps": 0.001,
+    "lookahead_horizon": 5
+  }
+}
