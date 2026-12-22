@@ -87,6 +87,54 @@ runs, seed 21; Bonferroni over 24 comparisons):
    +0.61 m OSPA, about twice greedy's cost, so better-than-greedy in gap is not
    better-than-greedy in the loop.
 
+## Variant (b): deciding with partial information
+Here exact solving is not available: each drone sees only the gain rows of the drones
+within communication range (one exchange per step, no iteration) and must pick its own
+beam (`decision/local.py`). Drones that pick the same track waste a beam; the value of
+the joint choice counts each track once. Gap = 1 − value / global optimum.
+
+Methods:
+- **local greedy:** own best track, ignoring everyone else;
+- **neighbourhood Hungarian:** the optimal assignment of the neighbourhood, keeping one's own row;
+- **local learned:** the same network architecture, trained on neighbourhood sub-problems
+  to reproduce the *global* Hungarian choice, decoded on the neighbourhood. It can learn
+  statistical regularities about drones it cannot see.
+
+Training: 8 drones × 12 targets and 16 × 24 at 5 and 9 km range (ring spacing 4.6 km for 8
+drones), 4 runs each on tuning seed 1000 (17 360 sub-problems), 20 epochs, torch seed 0.
+Test: 20 fresh runs per setting (seed 22); each run's mean gap is one sample, so CIs are
+over runs, not correlated decisions. Bonferroni over 10 comparisons.
+
+Command: `uv run python examples/local_assignment_study.py 4 20 22` (35 min) →
+`models/local_assignment_gnn.pt`, `docs/results/local_assignment.{csv,json}`.
+
+| setting | local greedy | neighbourhood Hungarian | local learned | learned − nbhd Hungarian |
+|---|---|---|---|---|
+| 8 × 12, 5 km | 38.3 ± 2.0% | 13.8 ± 1.2% | 15.1 ± 1.6% | +1.3 ± 1.3 (ns) |
+| 8 × 12, 9 km | 38.3 ± 2.0% | 5.1 ± 0.6% | 15.0 ± 1.9% | **+9.9 ± 1.8\*** |
+| 16 × 24, 5 km | 52.2 ± 1.3% | 15.8 ± 0.8% | 13.2 ± 1.4% | **−2.6 ± 1.1\*** |
+| 16 × 24, 9 km | 52.2 ± 1.3% | 5.5 ± 0.3% | 10.2 ± 1.3% | **+4.7 ± 1.2\*** |
+| 12 × 18, 7 km (unseen) | 46.7 ± 1.6% | 10.1 ± 0.8% | 13.8 ± 1.8% | **+3.7 ± 1.5\*** |
+
+(Differences in percentage points; \* = the Bonferroni interval excludes 0.)
+
+1. **Coordination is what matters.** Uncoordinated drones lose 38–52% of the achievable
+   information gain to duplicate looks. One exchange with the neighbours recovers most
+   of it.
+2. **Learning helps only where the neighbourhood sees too little.** With the smallest
+   neighbourhoods relative to the swarm (16 drones, 5 km), the network beats the exact
+   neighbourhood solution by 2.6 points: it has learned to leave tracks that unseen
+   drones are likely to take. With larger neighbourhoods, the exact local solution is
+   already close to the global one, and the network's approximation error dominates. It
+   loses by 4.7–9.9 points, and by 3.7 on the unseen size.
+3. A natural hybrid, not tried: use the network only when the neighbourhood is small,
+   or feed its scores into the neighbourhood Hungarian.
+
+These are static assignment experiments on decisions recorded from the centralized loop;
+the decentralized closed loop of [decentralized_fusion.md](decentralized_fusion.md) does
+not use them yet (each node there already decides its own beams from its own picture,
+which is the local greedy row of this table).
+
 ## Why not distil a lookahead planner (variant a)
 The plan was to have the network imitate a multi-step planner that is too slow to run
 online. I built that planner first (`decision/lookahead.py`, policy `"lookahead"`:
