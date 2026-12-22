@@ -73,6 +73,16 @@ With p = 1, OSPA is the sum of four parts, each divided by max(|truth|, |tracks|
 
 \* RMSE counts only truth–track pairs matched within 100 m.
 
+### Share window in steps or in scans (review item 2)
+`DecentralizedConfig(window_unit="scans")` (opt-in) counts `share_window` and `max_stale` in the node's own scan periods instead of steps, so the surveillance radar (one scan every 5 steps) shares tracks hit in its last 3 scans (15 steps) instead of its last 3 steps. `uv run python examples/compare_window_unit.py 200 31 9` (`docs/results/window_unit_*`; 200 paired runs, seed 31, scans − steps):
+
+| dropout | OSPA [m] | false part [m] | missed part [m] | false tracks / step |
+|---|---|---|---|---|
+| 0 | +7.48 ± 0.44 | +5.36 ± 0.37 | −0.52 ± 0.12 | +0.270 ± 0.012 |
+| 0.5 | +6.00 ± 0.38 | +4.74 ± 0.35 | −0.51 ± 0.12 | +0.227 ± 0.013 |
+
+**The per-scan rule is worse,** and the step rule stays the default. A longer window lets the radar keep sharing clutter-born tracks that were hit once, and the drones import them. The step rule's 3-out-of-5 gaps are harmless because imported copies survive `max_stale` = 10 steps anyway.
+
 ## Failure modes
 - **Wrong associations propagate:** a node fuses two different targets, then shares the result.
 - **CI is conservative,** so fused tracks are less precise than a centralized tracker would make them.
