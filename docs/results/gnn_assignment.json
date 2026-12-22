@@ -1,0 +1,672 @@
+{
+  "command": "uv run python examples/train_assignment_gnn.py 10 5 20",
+  "git": "a99dc92",
+  "train_seed": 1000,
+  "torch_seed": 0,
+  "test_seed": 20,
+  "train_runs": 10,
+  "test_runs": 5,
+  "train_sizes": [
+    [
+      2,
+      3
+    ],
+    [
+      2,
+      6
+    ],
+    [
+      2,
+      12
+    ],
+    [
+      4,
+      3
+    ],
+    [
+      4,
+      6
+    ],
+    [
+      4,
+      12
+    ]
+  ],
+  "test_sizes": {
+    "train sizes": [
+      [
+        2,
+        3
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        2,
+        12
+      ],
+      [
+        4,
+        3
+      ],
+      [
+        4,
+        6
+      ],
+      [
+        4,
+        12
+      ]
+    ],
+    "smaller": [
+      [
+        1,
+        2
+      ],
+      [
+        1,
+        6
+      ]
+    ],
+    "larger": [
+      [
+        8,
+        24
+      ],
+      [
+        16,
+        24
+      ]
+    ]
+  },
+  "epochs": 30,
+  "n_train_instances": 5109,
+  "train_seconds": 806.7472431659698,
+  "losses": [
+    0.5438124048966794,
+    0.44927545292503845,
+    0.4048887044369497,
+    0.3828641642280335,
+    0.36276406125298616,
+    0.3712341523512791,
+    0.3454190726571396,
+    0.3263228177571024,
+    0.320980837947097,
+    0.3191917406744991,
+    0.287154442197305,
+    0.2740765473313158,
+    0.2713594430686969,
+    0.25310473969534575,
+    0.25137335065218896,
+    0.23320350203579296,
+    0.2247552684156104,
+    0.21595920759629464,
+    0.2057484593506886,
+    0.1921384296978035,
+    0.1859826498965393,
+    0.17569263676864155,
+    0.16669907608834905,
+    0.15813292755154537,
+    0.15085429299962733,
+    0.14619608139058943,
+    0.1402243218840276,
+    0.13590749497398716,
+    0.13308830080962272,
+    0.1308075717328728
+  ],
+  "torch": "2.16.0+cpu",
+  "n_parameters": 22050,
+  "rows": [
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 3,
+      "method": "hungarian",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 368,
+      "median_us": 5.758000042987987
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 3,
+      "method": "auction",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 368,
+      "median_us": 35.861499782186
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 3,
+      "method": "greedy",
+      "gap": 0.008486691810652792,
+      "gap_ci": 0.002747099618278444,
+      "exact": 0.8641304347826086,
+      "n_instances": 368,
+      "median_us": 27.286501790513285
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 3,
+      "method": "gnn+hungarian",
+      "gap": 0.003050292864471949,
+      "gap_ci": 0.0025725996827981826,
+      "exact": 0.9646739130434783,
+      "n_instances": 368,
+      "median_us": 909.4480010389816
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 3,
+      "method": "gnn+greedy",
+      "gap": 0.0039623448362783075,
+      "gap_ci": 0.0031233986194397064,
+      "exact": 0.9619565217391305,
+      "n_instances": 368,
+      "median_us": 961.4624996174825
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 6,
+      "method": "hungarian",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 391,
+      "median_us": 5.69400071981363
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 6,
+      "method": "auction",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 391,
+      "median_us": 36.00000127335079
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 6,
+      "method": "greedy",
+      "gap": 0.013389749373040579,
+      "gap_ci": 0.0033892874871708258,
+      "exact": 0.80306905370844,
+      "n_instances": 391,
+      "median_us": 31.689000024925917
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 6,
+      "method": "gnn+hungarian",
+      "gap": 0.003826616736433947,
+      "gap_ci": 0.0034794260623093507,
+      "exact": 0.959079283887468,
+      "n_instances": 391,
+      "median_us": 947.106000239728
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 6,
+      "method": "gnn+greedy",
+      "gap": 0.004586365952654377,
+      "gap_ci": 0.0037821827268796904,
+      "exact": 0.959079283887468,
+      "n_instances": 391,
+      "median_us": 991.1069973895792
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 12,
+      "method": "hungarian",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 445,
+      "median_us": 5.746001988882199
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 12,
+      "method": "auction",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 445,
+      "median_us": 36.43499803729355
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 12,
+      "method": "greedy",
+      "gap": 0.008527665778665856,
+      "gap_ci": 0.002646243765825821,
+      "exact": 0.851685393258427,
+      "n_instances": 445,
+      "median_us": 44.22699930728413
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 12,
+      "method": "gnn+hungarian",
+      "gap": 0.002183542880382802,
+      "gap_ci": 0.0013742845996917675,
+      "exact": 0.9393258426966292,
+      "n_instances": 445,
+      "median_us": 960.2099999028724
+    },
+    {
+      "group": "train sizes",
+      "drones": 2,
+      "targets": 12,
+      "method": "gnn+greedy",
+      "gap": 0.002346644965714138,
+      "gap_ci": 0.0013937774919015643,
+      "exact": 0.9348314606741573,
+      "n_instances": 445,
+      "median_us": 1004.5999988506082
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 3,
+      "method": "hungarian",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 368,
+      "median_us": 5.549498382606544
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 3,
+      "method": "auction",
+      "gap": 1.750278882224319e-07,
+      "gap_ci": 3.430546609159666e-07,
+      "exact": 0.9972826086956522,
+      "n_instances": 368,
+      "median_us": 37.883000914007425
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 3,
+      "method": "greedy",
+      "gap": 0.012695901367691234,
+      "gap_ci": 0.0032632356555205772,
+      "exact": 0.7961956521739131,
+      "n_instances": 368,
+      "median_us": 26.351501219323836
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 3,
+      "method": "gnn+hungarian",
+      "gap": 0.02357951678460615,
+      "gap_ci": 0.008006497636975024,
+      "exact": 0.8396739130434783,
+      "n_instances": 368,
+      "median_us": 935.1935023005353
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 3,
+      "method": "gnn+greedy",
+      "gap": 0.024023640245999688,
+      "gap_ci": 0.008006937463544157,
+      "exact": 0.8315217391304348,
+      "n_instances": 368,
+      "median_us": 992.5984995788895
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 6,
+      "method": "hungarian",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 391,
+      "median_us": 6.065001798560843
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 6,
+      "method": "auction",
+      "gap": 1.0217561976522638e-07,
+      "gap_ci": 2.0026421473984364e-07,
+      "exact": 0.9974424552429667,
+      "n_instances": 391,
+      "median_us": 69.35800047358498
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 6,
+      "method": "greedy",
+      "gap": 0.018038441411322267,
+      "gap_ci": 0.0037971473608388907,
+      "exact": 0.6240409207161125,
+      "n_instances": 391,
+      "median_us": 73.96100045298226
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 6,
+      "method": "gnn+hungarian",
+      "gap": 0.010195219588609451,
+      "gap_ci": 0.0038361402832052935,
+      "exact": 0.8184143222506394,
+      "n_instances": 391,
+      "median_us": 960.4229999240488
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 6,
+      "method": "gnn+greedy",
+      "gap": 0.011294453588722213,
+      "gap_ci": 0.003989590577058444,
+      "exact": 0.7902813299232737,
+      "n_instances": 391,
+      "median_us": 1014.9469999305438
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 12,
+      "method": "hungarian",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 445,
+      "median_us": 6.652000593021512
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 12,
+      "method": "auction",
+      "gap": 3.629185297700404e-08,
+      "gap_ci": 7.11320318349279e-08,
+      "exact": 0.9977528089887641,
+      "n_instances": 445,
+      "median_us": 101.0510022751987
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 12,
+      "method": "greedy",
+      "gap": 0.014792039229990447,
+      "gap_ci": 0.0025081806152379765,
+      "exact": 0.604494382022472,
+      "n_instances": 445,
+      "median_us": 87.64799713389948
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 12,
+      "method": "gnn+hungarian",
+      "gap": 0.010623083152656148,
+      "gap_ci": 0.0036234304043913724,
+      "exact": 0.7415730337078652,
+      "n_instances": 445,
+      "median_us": 977.3889978532679
+    },
+    {
+      "group": "train sizes",
+      "drones": 4,
+      "targets": 12,
+      "method": "gnn+greedy",
+      "gap": 0.011598570767035753,
+      "gap_ci": 0.003692464923255262,
+      "exact": 0.7303370786516854,
+      "n_instances": 445,
+      "median_us": 1049.9169984541368
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 2,
+      "method": "hungarian",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 349,
+      "median_us": 5.480000254465267
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 2,
+      "method": "auction",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 349,
+      "median_us": 22.70800177939236
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 2,
+      "method": "greedy",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 349,
+      "median_us": 20.296000002417713
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 2,
+      "method": "gnn+hungarian",
+      "gap": 0.07441215796073868,
+      "gap_ci": 0.01444215597316931,
+      "exact": 0.7077363896848138,
+      "n_instances": 349,
+      "median_us": 884.9040023051202
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 2,
+      "method": "gnn+greedy",
+      "gap": 0.07441215796073868,
+      "gap_ci": 0.01444215597316931,
+      "exact": 0.7077363896848138,
+      "n_instances": 349,
+      "median_us": 924.3780004908331
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 6,
+      "method": "hungarian",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 398,
+      "median_us": 5.338499249774031
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 6,
+      "method": "auction",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 398,
+      "median_us": 23.40749961149413
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 6,
+      "method": "greedy",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 398,
+      "median_us": 20.622999727493152
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 6,
+      "method": "gnn+hungarian",
+      "gap": 0.03736100978180865,
+      "gap_ci": 0.008204141584390156,
+      "exact": 0.7211055276381909,
+      "n_instances": 398,
+      "median_us": 901.085000805324
+    },
+    {
+      "group": "smaller",
+      "drones": 1,
+      "targets": 6,
+      "method": "gnn+greedy",
+      "gap": 0.03736100978180865,
+      "gap_ci": 0.008204141584390156,
+      "exact": 0.7211055276381909,
+      "n_instances": 398,
+      "median_us": 947.3874997638632
+    },
+    {
+      "group": "larger",
+      "drones": 8,
+      "targets": 24,
+      "method": "hungarian",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 455,
+      "median_us": 12.174001312814653
+    },
+    {
+      "group": "larger",
+      "drones": 8,
+      "targets": 24,
+      "method": "auction",
+      "gap": 3.356525436789463e-07,
+      "gap_ci": 4.4357540756791327e-07,
+      "exact": 0.9912087912087912,
+      "n_instances": 455,
+      "median_us": 400.75099968817085
+    },
+    {
+      "group": "larger",
+      "drones": 8,
+      "targets": 24,
+      "method": "greedy",
+      "gap": 0.024908373856674246,
+      "gap_ci": 0.002424060620647187,
+      "exact": 0.17802197802197803,
+      "n_instances": 455,
+      "median_us": 169.9170024949126
+    },
+    {
+      "group": "larger",
+      "drones": 8,
+      "targets": 24,
+      "method": "gnn+hungarian",
+      "gap": 0.015664990064486895,
+      "gap_ci": 0.0027814385173119266,
+      "exact": 0.25054945054945055,
+      "n_instances": 455,
+      "median_us": 1107.2720008087344
+    },
+    {
+      "group": "larger",
+      "drones": 8,
+      "targets": 24,
+      "method": "gnn+greedy",
+      "gap": 0.02097984520723553,
+      "gap_ci": 0.0032649819759808982,
+      "exact": 0.17582417582417584,
+      "n_instances": 455,
+      "median_us": 1241.0379968059715
+    },
+    {
+      "group": "larger",
+      "drones": 16,
+      "targets": 24,
+      "method": "hungarian",
+      "gap": 0.0,
+      "gap_ci": 0.0,
+      "exact": 1.0,
+      "n_instances": 455,
+      "median_us": 20.625000615837052
+    },
+    {
+      "group": "larger",
+      "drones": 16,
+      "targets": 24,
+      "method": "auction",
+      "gap": 1.0931491436552973e-06,
+      "gap_ci": 8.377601687908246e-07,
+      "exact": 0.945054945054945,
+      "n_instances": 455,
+      "median_us": 1561.6960008628666
+    },
+    {
+      "group": "larger",
+      "drones": 16,
+      "targets": 24,
+      "method": "greedy",
+      "gap": 0.029897359850818706,
+      "gap_ci": 0.0024574606235978234,
+      "exact": 0.21978021978021978,
+      "n_instances": 455,
+      "median_us": 457.9369997372851
+    },
+    {
+      "group": "larger",
+      "drones": 16,
+      "targets": 24,
+      "method": "gnn+hungarian",
+      "gap": 0.031178913946878845,
+      "gap_ci": 0.0042535071167829576,
+      "exact": 0.06153846153846154,
+      "n_instances": 455,
+      "median_us": 1324.3640023574699
+    },
+    {
+      "group": "larger",
+      "drones": 16,
+      "targets": 24,
+      "method": "gnn+greedy",
+      "gap": 0.03923124454678969,
+      "gap_ci": 0.004744036288929476,
+      "exact": 0.05054945054945055,
+      "n_instances": 455,
+      "median_us": 1768.8269981590565
+    }
+  ]
+}

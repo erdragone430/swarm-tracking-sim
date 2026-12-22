@@ -1,0 +1,194 @@
+{
+  "command": "python3 examples/compare_learned_policy.py 100 21",
+  "git": "a99dc92",
+  "seed": 21,
+  "n_runs": 100,
+  "configs": [
+    "hungarian",
+    "learned",
+    "greedy"
+  ],
+  "n_comparisons": 24,
+  "pairs": [
+    {
+      "a": "hungarian",
+      "b": "learned",
+      "metric": "ospa",
+      "mean": 0.6055600805317952,
+      "ci95": 0.2049164614234989,
+      "ci95_bonferroni": 0.3218116917534147,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "learned",
+      "metric": "rmse",
+      "mean": 0.09616088142626994,
+      "ci95": 0.08035035087043325,
+      "ci95_bonferroni": 0.12618645748110374,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "learned",
+      "metric": "id_switches",
+      "mean": -0.14,
+      "ci95": 0.28275757257496187,
+      "ci95_bonferroni": 0.44405750594326115,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "learned",
+      "metric": "continuity",
+      "mean": -0.004189496167850662,
+      "ci95": 0.0031775262799648867,
+      "ci95_bonferroni": 0.004990155991582877,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "learned",
+      "metric": "false_tracks",
+      "mean": 0.02752475247524752,
+      "ci95": 0.012956626419299594,
+      "ci95_bonferroni": 0.020347774104855977,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "learned",
+      "metric": "confirmation_delay",
+      "mean": 0.15923913043478258,
+      "ci95": 0.1369159995111559,
+      "ci95_bonferroni": 0.21502015565130211,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "learned",
+      "metric": "nees",
+      "mean": -0.043858397691655185,
+      "ci95": 0.285510213203917,
+      "ci95_bonferroni": 0.44838039894775483,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "learned",
+      "metric": "jpda_fallback",
+      "mean": 0.0,
+      "ci95": 0.0,
+      "ci95_bonferroni": 0.0,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "learned",
+      "metric": "trace_p",
+      "mean": 2.785427470007876,
+      "ci95": 0.6525786297539328,
+      "ci95_bonferroni": 1.0248441310394187,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "learned",
+      "metric": "min_separation",
+      "mean": 17.259678627222456,
+      "ci95": 42.994099749459515,
+      "ci95_bonferroni": 67.5202171639783,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "greedy",
+      "metric": "ospa",
+      "mean": 0.3401781526946123,
+      "ci95": 0.1592719032543655,
+      "ci95_bonferroni": 0.25012905395210866,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "greedy",
+      "metric": "rmse",
+      "mean": 0.26662508560992865,
+      "ci95": 0.09313186141320505,
+      "ci95_bonferroni": 0.14625922031508956,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "greedy",
+      "metric": "id_switches",
+      "mean": 0.1,
+      "ci95": 0.2736636584930451,
+      "ci95_bonferroni": 0.42977594039683287,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "greedy",
+      "metric": "continuity",
+      "mean": -0.0016931438274128319,
+      "ci95": 0.0033877975300985277,
+      "ci95_bonferroni": 0.005320377127857352,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "greedy",
+      "metric": "false_tracks",
+      "mean": 0.008613861386138613,
+      "ci95": 0.011907342822610379,
+      "ci95_bonferroni": 0.018699923429346794,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "greedy",
+      "metric": "confirmation_delay",
+      "mean": 0.049003623188405745,
+      "ci95": 0.1170864151148144,
+      "ci95_bonferroni": 0.18387872339630423,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "greedy",
+      "metric": "nees",
+      "mean": 1.7050360458391232,
+      "ci95": 3.2061849635311916,
+      "ci95_bonferroni": 5.0351631099853265,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "greedy",
+      "metric": "jpda_fallback",
+      "mean": 0.0,
+      "ci95": 0.0,
+      "ci95_bonferroni": 0.0,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "greedy",
+      "metric": "trace_p",
+      "mean": 3.470771270136302,
+      "ci95": 0.6752394255978836,
+      "ci95_bonferroni": 1.0604318480845087,
+      "n": 100
+    },
+    {
+      "a": "hungarian",
+      "b": "greedy",
+      "metric": "min_separation",
+      "mean": 46.26710203752275,
+      "ci95": 43.20290096455021,
+      "ci95_bonferroni": 67.84812967916486,
+      "n": 100
+    }
+  ]
+}
