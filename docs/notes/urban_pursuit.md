@@ -15,3 +15,5 @@ Everything was tuned on maps and runs with seeds of 1000 and above. Those runs a
 7. **Density:** every method loses time in view as buildings are added. Line-of-sight planning gains nothing in the open field and most in the dense city.
 8. **Speed:** the full method holds up to about 0.6 times the drones' top speed, then falls. "Breaks down" is fixed here as the lowest ratio at which its mean time in view is more than 10 points below its value at ratio 0.3.
 9. **Safety:** no collisions and no violations of the safety distances, for any method.
+
+**Cut before the sweeps started, and before any result was seen:** the full plan would have taken about 7 hours on 13 threads, and the limit was about 5. The density sweep has 3 points instead of 5 (0, 12 and 24% of the ground) and the speed sweep 4 instead of 8 (0.3, 0.6, 0.8 and 1.0). The runs per point and the main comparison are unchanged.

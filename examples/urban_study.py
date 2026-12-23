@@ -36,9 +36,9 @@ from swarmtrack.urban.pursuit import METHODS, PursuitConfig, simulate
 
 STEPS = list(zip(METHODS, list(METHODS)[1:], strict=False))  # each method against the one before
 IMM = ImmConfig(omegas=(0.6, -0.6), q_cv=3, q_ct=40)  # best of the tuning runs
-DENSITIES = (0.0, 0.06, 0.12, 0.18, 0.24)
+DENSITIES = (0.0, 0.12, 0.24)
 TEAMS = ((5, 5), (3, 5), (7, 5))  # drones, targets
-RATIOS = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
+RATIOS = (0.3, 0.6, 0.8, 1.0)
 CITY = PRESETS["city"]
 # Finished runs are kept in this folder, if given, so an interrupted study can go on.
 # Use a new folder after any change to the code: old runs are not recognized as outdated.
