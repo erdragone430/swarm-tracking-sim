@@ -130,7 +130,7 @@ A perception module (`src/swarmtrack/perception/`) turns two cameras' detector b
 
 ## 17. Following targets through a city
 
-Five camera drones follow five targets between random buildings (300 × 300 m, buildings on 24% of the ground), 200 paired runs on unseen maps. Giving each drone its own target raises the time a target is in view from 45.7% to 83.7% (+38.1 ± 3.3 points, corrected for 64 comparisons). Choosing positions that buildings will not block adds 6.5 ± 1.6 points, and sharing all detections 3.3 ± 1.7, to 93.6%. In the suburb (15% buildings) the full method reaches 95.6%. No collision and no violation of the safety distances in 6,080 runs.
+Five camera drones follow five targets between random buildings (300 × 300 m, buildings on 24% of the ground), 200 paired runs on unseen maps. Giving each drone its own target raises the time a target is in view from 45.7% to 83.7% (+38.1 ± 3.3 points, corrected for 64 comparisons). Choosing positions that buildings will not block adds 6.5 ± 1.6 points, and sharing all detections 3.3 ± 1.7, to 93.6%. Against one-to-one, the fair baseline, the full method gains 9.8 ± 2.0 points (corrected for 80 comparisons). The drones are given the building map, the number of targets, noisy starting positions and ideal communication. In the suburb (15% buildings) the full method reaches 95.6%. No collision and no violation of the safety distances in 6,080 runs.
 
 - **Sharing does not pay off with 90° cameras in the city:** no significant gain in time in view (+1.4 ± 2.3 points) and twice the swaps between targets (0.52 → 1.02 per run).
 - **The IMM makes no difference** (+0.1 ± 0.9 points in the city), so the constant-velocity filter stays the default.

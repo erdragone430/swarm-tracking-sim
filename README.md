@@ -98,16 +98,23 @@ When each platform runs its own tracker and shares only its confirmed tracks, th
 
 **4. Point the beams where the information is.** With 6 targets and 2 beams, choosing by expected information gain beats taking turns by 2.3 ± 0.2 m and random choice by 3.3 ± 0.3 m. Always taking the nearest target is worst. How the assignment is solved hardly matters. (200 runs, seed 14; [details](docs/notes/sensor_management.md))
 
-**5. In a city, giving each drone its own target matters most; planning around buildings and sharing add less.** Five drones follow five targets on random maps, with buildings on 24% of the ground:
+**5. In a city, planning around buildings and sharing detections keep targets in view 94% of the time, against 84% with a plain one-to-one assignment.** Five drones follow five targets on random maps, with buildings on 24% of the ground and all-round (360°) cameras:
 
-| | target in view | drone follows its own target | swaps per run |
-|---|---|---|---|
-| nearest target, no coordination | 45.7 ± 1.5% | 54.5 ± 2.7% | 1.96 ± 0.18 |
-| one-to-one | 83.7 ± 1.4% | 70.7 ± 2.8% | 1.09 ± 0.18 |
-| one-to-one + line-of-sight planning | 90.3 ± 1.3% | 80.9 ± 2.5% | 0.65 ± 0.14 |
-| one-to-one + line of sight + sharing | **93.6 ± 1.0%** | **88.4 ± 2.0%** | **0.47 ± 0.13** |
+| | target in view | worst-covered target in view | drone follows its own target | swaps per run |
+|---|---|---|---|---|
+| nearest target, no coordination | 45.7 ± 1.5% | 6.3 ± 0.9% | 54.5 ± 2.7% | 1.96 ± 0.18 |
+| **one-to-one (the fair baseline)** | 83.7 ± 1.4% | 51.5 ± 4.9% | 70.7 ± 2.8% | 1.09 ± 0.18 |
+| one-to-one + line-of-sight planning | 90.3 ± 1.3% | 63.0 ± 5.3% | 80.9 ± 2.5% | 0.65 ± 0.14 |
+| full method: + sharing | **93.6 ± 1.0%** | **79.4 ± 3.8%** | **88.4 ± 2.0%** | **0.47 ± 0.13** |
+| *full method against one-to-one* | *+9.8 ± 2.0 points* | *+27.9 ± 7.6 points* | *+17.7 ± 4.5 points* | *−0.62 ± 0.36* |
 
-A swap means that the drones confuse two targets. The gain in time in view is significant at every step, but the last drop in swaps is not. With 90° cameras instead of all-round ones the full method keeps targets in view 87.7 ± 1.7% of the time; there sharing adds no significant time in view and *doubles* the swaps. No drone came closer than 5 m to another or 1.5 m to a wall, in any run of any method. (200 paired runs on unseen maps, seeds 100 to 299; [details](docs/notes/urban_pursuit.md))
+A swap means that the drones confuse two targets. The last row holds paired differences, corrected for multiple comparisons; all four are significant. "Nearest target" only shows what happens without any coordination: several drones chase the same target.
+
+**Sharing helps with omnidirectional cameras, but not with 90° cameras in the city:** there it raises the swaps from 0.52 to 1.02 per run without a significant gain in view (+1.4 ± 2.3 points). The full method still beats one-to-one with 90° cameras (87.7% against 79.7% in view), thanks to the planning.
+
+**What the drones are given:** the building map, the number of targets, a noisy starting position of each target, and ideal communication (no delay, no lost messages). Real drones would have to work these out, so expect lower numbers outside the simulator.
+
+No drone came closer than 5 m to another or 1.5 m to a wall, in any run of any method. (200 paired runs on unseen maps, seeds 100 to 299; [details](docs/notes/urban_pursuit.md))
 
 ![Time in view against building density, for three team sizes](docs/figures/urban_density.png)
 
@@ -197,7 +204,7 @@ Each component has a short learning note in [docs/notes/](docs/notes/README.md):
 | 14 | At swarm scale, staying connected matters more than link quality |
 | 15 | A graph neural network for beam assignment has no general advantage, but one robust niche: drones that see few neighbours |
 | 16 | Camera detections can feed the same tracker, with noise estimated from labelled frames (synthetic data only) |
-| 17 | In a city, giving each drone its own target nearly doubles the time targets are in view; line-of-sight planning adds more, and sharing helps only with wide enough cameras |
+| 17 | In a city, line-of-sight planning and sharing raise the time in view from 84% (one-to-one assignment) to 94%; with 90° cameras sharing does not pay off there |
 
 ## Design choices
 
@@ -220,7 +227,7 @@ Each component has a short learning note in [docs/notes/](docs/notes/README.md):
 - The fast path and the batched kernel are opt-in: the default loops are slow beyond ~100 targets.
 - Benchmarks are single runs on one machine; treat small timing differences as noise.
 - The learned assignment is trained by imitation on states the Hungarian policy visits, with one architecture and no hyperparameter search; the saved models in `models/` predate seeded weight initialization, so retraining does not reproduce them, and its behaviour on unseen sizes (e.g. a single drone) varies between training runs. The partial-information study is static (recorded decisions), not in the decentralized loop.
-- Urban pursuit is idealized: the drones know the building map, their own position and a noisy start position of every target, sharing is perfect, and the 90° camera turns instantly.
+- Urban pursuit is idealized: the drones know the building map, their own position, the number of targets and a noisy starting position of each one, communication is ideal, and the 90° camera turns instantly.
 - Perception is validated on synthetic detections only: no detector, weights or video are bundled, for license reasons (see docs/notes/perception.md).
 
 A storyboard for a short demo video, built from the assets above, is in [docs/storyboard.md](docs/storyboard.md).
@@ -229,6 +236,7 @@ A storyboard for a short demo video, built from the assets above, is in [docs/st
 
 Ideas that are not planned for this version:
 
+- **Fewer swaps with 90° cameras:** in the city, sharing raises them from 0.52 to 1.02 per run. One idea is that a lost estimate must not take over a track that starts right next to a target already being followed; another is to recognize targets by their looks. Neither is tested.
 - **Evidence sharing that survives lost messages:** send look outcomes again until they arrive. Then test larger swarms, unequal sensors and the bandwidth cost, and decide whether it should be the default.
 - **Drones that regain contact:** a drone without tracks holds its position, so one that starts out of range stays cut off. It could fly back towards its last neighbour.
 - **Existence probability** per track (e.g. integrated PDA) instead of hit and miss counters, so that evidence from different sensors adds up properly.

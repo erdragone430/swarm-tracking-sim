@@ -95,6 +95,7 @@ What each step adds, with intervals corrected for the 64 comparisons of this stu
 | 360° → 90°, full method | city | **−5.9 ± 2.3** | **−8.3 ± 3.8** | **+0.56 ± 0.31** |
 | 360° → 90°, full method | suburb | **−3.1 ± 1.7** | **−4.5 ± 2.9** | **+0.32 ± 0.23** |
 
+- **The full method against one-to-one,** the fair baseline, in the city with 360° cameras: +9.8 ± 2.0 points in view, +27.9 ± 7.6 for the worst target, +17.7 ± 4.5 on the right target and −0.62 ± 0.36 swaps per run. With 90° cameras: +8.0 ± 2.5, +20.7 ± 9.0 and +8.8 ± 4.5 points, and no significant change in swaps (+0.20 ± 0.38). These differences were computed from the CSV file after the study, for the four metrics on both maps and with both cameras, and are corrected for 80 comparisons (the 64 planned ones and these 16).
 - **Coordination is the big step.** Giving each drone its own target nearly doubles the time in view.
 - **Line-of-sight planning helps everywhere:** 4 to 7 points more time in view and 8 to 10 points more time on the right target.
 - **Sharing helps with all-round cameras,** by 3.3 points in the city and 2.2 in the suburb.
