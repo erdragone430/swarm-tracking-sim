@@ -4,7 +4,7 @@ A Python simulator of drone swarms that track moving targets. Radar drones decid
 
 ![Five camera drones follow five targets between buildings](docs/media/urban_pursuit.gif)
 
-*Urban pursuit: five drones keep five targets in view in a random city. Watch target 4 (pink): from 25 s only a teammate sees it (thin line), at 29 s it disappears behind a building and the drones search where it could be (the cloud), and at 34 s its own drone finds it again. This map was chosen for clarity: targets are in view 91% of the time here, and **94% on average over 200 unseen maps**. Not every run goes this well: [here two drones swap targets](docs/notes/urban_pursuit.md#a-failure-two-drones-exchange-targets).*
+*Urban pursuit: five drones keep five targets in view in a random city. Watch target 4 (pink): from 25 s only a teammate sees it (thin line), at 29 s it disappears behind a building and the drones search where it could be (the cloud), and at 34 s its own drone finds it again. This map was chosen for clarity: targets are in view 91% of the time in this single run (the demo command prints it), and **94% on average over 200 unseen maps**. Not every run goes this well: [here two drones swap targets](docs/notes/urban_pursuit.md#a-failure-two-drones-exchange-targets).*
 
 ## Try it yourself
 
@@ -112,15 +112,17 @@ A swap means that the drones confuse two targets. The last row holds paired diff
 
 **Sharing helps with omnidirectional cameras, but not with 90° cameras in the city:** there it raises the swaps from 0.52 to 1.02 per run without a significant gain in view (+1.4 ± 2.3 points). The full method still beats one-to-one with 90° cameras (87.7% against 79.7% in view), thanks to the planning.
 
+**What goes wrong:** in 45 of the 200 city runs of the full method (0.47 swaps per run) the drones confuse targets at least once; in the run we traced, one target had two tracks, and a drone that had lost its own target took the spare one ([explained step by step](docs/notes/urban_pursuit.md#a-failure-two-drones-exchange-targets)).
+
 **What the drones are given:** the building map, the number of targets, a noisy starting position of each target, and ideal communication (no delay, no lost messages). Real drones would have to work these out, so expect lower numbers outside the simulator.
 
 No drone came closer than 5 m to another or 1.5 m to a wall, in any run of any method. (200 paired runs on unseen maps, seeds 100 to 299; [details](docs/notes/urban_pursuit.md))
 
 ![Time in view against building density, for three team sizes](docs/figures/urban_density.png)
 
-*40 paired runs per point. With enough drones, planning makes up for most of what the buildings hide. With fewer drones than targets nothing does: giving each drone one target raises the average time in view from 45.7% to 58.0%, but the worst-covered target drops from 18.1% to 11.2% (200 other paired runs in the city). Faster targets are harder too: the full method falls from 97% in view when they cruise at 0.3 times the drones' top speed to 82% at the same speed ([figure](docs/notes/urban_pursuit.md#faster-targets)).*
+*40 paired runs per point. With enough drones, planning makes up for most of what the buildings hide. With fewer drones than targets nothing does: giving each drone one target raises the average time in view from 45.7% to 58.0%, but the worst-covered target drops from 18.1% to 11.2% (200 other paired runs in the city). Faster targets are harder too: the full method falls from 97% in view when they cruise at 0.3 times the drones' top speed to 81% at the same speed ([figure](docs/notes/urban_pursuit.md#faster-targets)).*
 
-All 17 findings, with numbers, conditions and commands, are in **[docs/notes/findings.md](docs/notes/findings.md)**. Every number comes from a committed file in `docs/results/` that records its command, git revision and seed.
+All 17 findings, with numbers, conditions and commands, are in **[docs/notes/findings.md](docs/notes/findings.md)**. Results come from committed files in `docs/results/` that record their command, git revision and seed; the few numbers from single demo runs or console output are marked as such.
 
 ## Reproduce the results
 
@@ -236,7 +238,7 @@ A storyboard for a short demo video, built from the assets above, is in [docs/st
 
 Ideas that are not planned for this version:
 
-- **Fewer swaps with 90° cameras:** in the city, sharing raises them from 0.52 to 1.02 per run. One idea is that a lost estimate must not take over a track that starts right next to a target already being followed; another is to recognize targets by their looks. Neither is tested.
+- **Fewer swaps with 90° cameras:** in the city, sharing raises them from 0.52 to 1.02 per run. The urban tracker assigns detections by the plain squared Mahalanobis distance d², which favours uncertain tracks, and in the swap we traced (with 360° cameras) such a track took detections from a better one. The first candidate fix is the likelihood cost (NLL, d² + ln|2πS|), which cured the same problem in finding 1; it is untested here. Other ideas, also untested: merge duplicate tracks of one target, or recognize targets by their looks.
 - **Evidence sharing that survives lost messages:** send look outcomes again until they arrive. Then test larger swarms, unequal sensors and the bandwidth cost, and decide whether it should be the default.
 - **Drones that regain contact:** a drone without tracks holds its position, so one that starts out of range stays cut off. It could fly back towards its last neighbour.
 - **Existence probability** per track (e.g. integrated PDA) instead of hit and miss counters, so that evidence from different sensors adds up properly.

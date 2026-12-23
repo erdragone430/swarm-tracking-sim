@@ -46,7 +46,7 @@ Numbers (1000 paired runs, seed 0, mean difference ± 95% CI; data in `docs/resu
 
 | change | ID switches / run | OSPA [m], clutter 3 | OSPA [m], clutter 30 |
 |---|---|---|---|
-| two-point vs. single init | 1.016 → 0.057 (−0.96 ± 0.10) | −1.46 ± 0.13 | −8.38 ± 0.29 |
+| two-point vs. single init | 1.016 → 0.057 (−0.96 ± 0.09) | −1.46 ± 0.13 | −8.38 ± 0.29 |
 | NLL vs. d² cost, single init | −0.93 ± 0.09 | −1.32 ± 0.13 | −0.52 ± 0.15 |
 | NLL vs. d² cost, two-point init | −0.01 ± 0.02 | −0.01 ± 0.03 | −0.01 ± 0.03 |
 

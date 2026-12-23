@@ -33,13 +33,13 @@ Each node is scored on its own picture, and the reported metrics are the **mean 
 |---|---|---|---|---|---|
 | centralized | 17.40 ± 0.36 | 18.62 ± 0.22 | 6.25 | 0.057 | 342 |
 | decentralized, no fusion | 26.01 ± 0.47 | 25.47 ± 0.26 | 6.10 | 0.113 | 681 |
-| decentralized, CI, dropout 0 | 23.61 ± 0.44 | 21.89 ± 0.26 | 6.05 | 0.121 | 520 |
+| decentralized, CI, dropout 0 | 23.61 ± 0.44 | 21.89 ± 0.26 | 6.04 | 0.121 | 520 |
 | CI, dropout 0.2 | 23.87 ± 0.44 | 22.19 ± 0.27 | 6.06 | 0.120 | 532 |
 | CI, dropout 0.5 | 24.28 ± 0.44 | 22.79 ± 0.27 | 6.05 | 0.119 | 558 |
 | naive fusion, dropout 0 | 44.90 ± 1.2 | 45.66 ± 0.51 | **553** | 0.552 | 283 |
 
 - Decentralized with CI costs **+6.21 ± 0.25 m OSPA** against centralized (paired), but recovers about a third of the loss of not fusing (CI − none: −2.41 ± 0.24 m).
-- CI stays **consistent** (NEES 6.05; 6 is ideal). Naive fusion is wildly overconfident (NEES 553): the double counting this note warns about, in the loop. Its tiny covariance makes the gates reject the targets' own measurements, so tracking breaks down.
+- CI stays **consistent** (NEES 6.04; 6 is ideal). Naive fusion is wildly overconfident (NEES 553): the double counting this note warns about, in the loop. Its tiny covariance makes the gates reject the targets' own measurements, so tracking breaks down.
 - Dropout degrades gracefully: 20% costs +0.26 ± 0.14 m OSPA, 50% costs +0.67 ± 0.21 m.
 
 **Drones** (`configs/drones.toml`: a surveillance radar node and two drone nodes with one beam each; seed 18):

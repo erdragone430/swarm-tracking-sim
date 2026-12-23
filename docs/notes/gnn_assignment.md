@@ -66,7 +66,7 @@ runs, seed 21; Bonferroni over 24 comparisons):
 | size | learned − Hungarian OSPA | trace(P) | greedy − Hungarian OSPA |
 |---|---|---|---|
 | 4 × 6 (trained) | +0.15 ± 0.20 m (ns) | +1.98 ± 0.87 m²\* | +0.13 ± 0.20 m (ns) |
-| 8 × 24 (unseen) | **+0.61 ± 0.21 m\*** | +2.79 ± 0.65 m²\* | +0.34 ± 0.16 m\* |
+| 8 × 24 (unseen) | **+0.61 ± 0.20 m\*** | +2.79 ± 0.65 m²\* | +0.34 ± 0.16 m\* |
 
 ## What this shows
 1. **The network does not beat the Hungarian algorithm, and could not.** Hungarian is

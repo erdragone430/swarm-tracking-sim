@@ -38,8 +38,8 @@ Tuned on seed 1000 (200 runs, maneuvering scenario, objective OSPA; grid in `doc
 
 Paired differences:
 - On maneuvering targets, IMM A3 − CV(0.5): OSPA −9.94 ± 0.27, ID switches −6.60 ± 0.18.
-- IMM A3 − CV(tuned): OSPA −2.63 ± 0.11, RMSE −3.95 ± 0.13. ID switches are +0.09 ± 0.04; the very "loose" CV with q = 100 almost never loses a track.
-- On non-maneuvering targets, IMM A3 − CV(0.5): **OSPA +1.32 ± 0.07 (+4.7%), RMSE +2.25 ± 0.10 (+8.2%)**. This is the price of the IMM: its turn modes have q_ct = 20, and some probability always leaks to them. Its NEES of 3.6 says it is underconfident on straight flight.
+- IMM A3 − CV(tuned): OSPA −2.63 ± 0.10, RMSE −3.95 ± 0.13. ID switches are +0.09 ± 0.04; the very "loose" CV with q = 100 almost never loses a track.
+- On non-maneuvering targets, IMM A3 − CV(0.5): **OSPA +1.31 ± 0.07 (+4.7%), RMSE +2.25 ± 0.10 (+8.2%)**. This is the price of the IMM: its turn modes have q_ct = 20, and some probability always leaks to them. Its NEES of 3.6 says it is underconfident on straight flight.
 - A larger bank (7 vs. 3 models) helps a little on maneuvering targets (−0.28 ± 0.06 OSPA) and hurts on straight flight (+1.20 ± 0.04). Each extra mode adds probability mass on wrong models.
 
 ## Re-tuned on a mixed scenario (T07b)

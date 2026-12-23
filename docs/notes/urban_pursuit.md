@@ -161,12 +161,21 @@ One target per drone gives more time in view on average, but it pays with the ta
 *Map 194, seed 194, all-round cameras, full method (d): one of the five worst city runs of the main comparison. Targets are in view 72% of the time.*
 
 1. **The green drone never finds target 3.** It is hidden from the start. After 37 s it could be almost anywhere on the left half of the map (the green cloud).
-2. **At 37.5 s target 4 turns sharply** in the top left corner. Its track keeps predicting straight on, so the new detections do not fit it, and the tracker starts a second track on the same target.
-3. **The lost estimate 3 takes that new track,** because target 3 could have reached this place. From now on the green drone flies for target 4 and believes it is target 3. This is the first swap.
-4. **The pink drone is left with the old track,** which has no target behind it. It searches the wrong part of the map for more than half a minute.
-5. **At 75 s the orange drone, which follows target 2, sees target 3 pass by.** The pink estimate takes it. That is the second swap, and the exchange is complete.
+2. **Target 4 gets two tracks.** At 26.7 s, shortly after a turn of target 4, detections that do not fit its track start a second track on it. Nothing merges the two, so for 11 seconds they compete for the same detections, and each one gets some.
+3. **At 37.2 s the less certain track takes the detections from the better one.** Target 4 brakes before the corner, so the detection fits neither track well. The tracker assigns it by the plain squared Mahalanobis distance d², which forgives uncertain tracks for being far off: 5.35 for the uncertain spare track against 6.03 for the better one. The better track gets no detection from then on, drifts away and is dropped.
+4. **At 37.5 s the lost estimate 3 takes the spare track,** because it has moved away from estimate 4 and target 3 could have reached this place. From now on the green drone flies for target 4 and believes it is target 3. This is the first swap.
+5. **The pink drone has lost target 4.** It searches the wrong part of the map for more than half a minute.
+6. **At 75 s the orange drone, which follows target 2, sees target 3 pass by.** The pink estimate takes it. That is the second swap, and the exchange is complete.
 
-The detections carry no identity: a camera reports "something is there", not "this is target 3". So nothing can undo a swap. Two things could help, and neither is tested: recognising targets by their looks, or not letting a lost estimate take a track that starts right next to a target already being followed. The seeds of the five worst runs of every case are in `docs/results/urban_main.json` (`worst_seeds`).
+The detections carry no identity: a camera reports "something is there", not "this is target 3". So nothing can undo a swap. The full method has at least one swap in 45 of the 200 city runs (0.47 per run on average); this trace covers only one of them.
+
+**Candidate fixes, none of them tested:**
+
+- **The likelihood cost (NLL, d² + ln|S| up to a constant)** also counts how uncertain a track is. At 37.2 s it would have preferred the better track (1.38 against 3.10). The tracker already has this cost as an option (`gnn_cost="nll"`), and it cured the same kind of theft in [finding 1](findings.md#1-where-the-id-switches-came-from), but the urban scenario does not use it. One detection does not show that the swap would have been avoided, or that swaps become rarer.
+- **Merging two tracks on the same target,** or not letting a lost estimate take a track that has just split off from a followed one.
+- **Recognising targets by their looks.**
+
+The seeds of the five worst runs of every case are in `docs/results/urban_main.json` (`worst_seeds`).
 
 ## Rejected maps
 
