@@ -1,0 +1,4672 @@
+{
+ "command": "python examples/urban_study.py density",
+ "git": "f707acd",
+ "seed": 500,
+ "n_runs": 40,
+ "seeds": [
+  500,
+  501,
+  502,
+  503,
+  504,
+  505,
+  506,
+  507,
+  508,
+  509,
+  510,
+  511,
+  512,
+  513,
+  514,
+  515,
+  516,
+  517,
+  518,
+  519,
+  520,
+  521,
+  522,
+  523,
+  524,
+  525,
+  526,
+  527,
+  528,
+  529,
+  530,
+  531,
+  532,
+  533,
+  534,
+  535,
+  536,
+  537,
+  538,
+  539
+ ],
+ "maps": [
+  {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "seeds_tried": 40,
+   "maps_impossible": 0,
+   "layouts_redrawn_density": 0,
+   "layouts_redrawn_streets_cut": 0
+  },
+  {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "seeds_tried": 40,
+   "maps_impossible": 0,
+   "layouts_redrawn_density": 0,
+   "layouts_redrawn_streets_cut": 0
+  },
+  {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "seeds_tried": 40,
+   "maps_impossible": 0,
+   "layouts_redrawn_density": 13,
+   "layouts_redrawn_streets_cut": 0
+  }
+ ],
+ "n_comparisons": 27,
+ "configs": {
+  "5v5_d0_nearest": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "nearest",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "5v5_d0_one_to_one": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "one_to_one",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "5v5_d0_sight": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sight",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "5v5_d0_sharing": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sharing",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "5v5_d0.12_nearest": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "nearest",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "5v5_d0.12_one_to_one": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "one_to_one",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "5v5_d0.12_sight": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sight",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "5v5_d0.12_sharing": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sharing",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "5v5_d0.24_nearest": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "nearest",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "5v5_d0.24_one_to_one": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "one_to_one",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "5v5_d0.24_sight": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sight",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "5v5_d0.24_sharing": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 5,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sharing",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0_nearest": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "nearest",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0_one_to_one": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "one_to_one",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0_sight": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sight",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0_sharing": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sharing",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0.12_nearest": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "nearest",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0.12_one_to_one": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "one_to_one",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0.12_sight": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sight",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0.12_sharing": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sharing",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0.24_nearest": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "nearest",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0.24_one_to_one": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "one_to_one",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0.24_sight": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sight",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "3v5_d0.24_sharing": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 3,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sharing",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0_nearest": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "nearest",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0_one_to_one": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "one_to_one",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0_sight": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sight",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0_sharing": {
+   "map": {
+    "density": 0.0,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sharing",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0.12_nearest": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "nearest",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0.12_one_to_one": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "one_to_one",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0.12_sight": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sight",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0.12_sharing": {
+   "map": {
+    "density": 0.12,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sharing",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0.24_nearest": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "nearest",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0.24_one_to_one": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "one_to_one",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0.24_sight": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sight",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  },
+  "7v5_d0.24_sharing": {
+   "map": {
+    "density": 0.24,
+    "size": 300.0,
+    "building_size": [
+     25.0,
+     45.0
+    ],
+    "building_height": [
+     10.0,
+     40.0
+    ],
+    "street": 12.0
+   },
+   "n_drones": 7,
+   "n_targets": 5,
+   "n_steps": 900,
+   "dt": 0.1,
+   "method": "sharing",
+   "target_speed": [
+    5.0,
+    8.0
+   ],
+   "turn_accel": 3.0,
+   "brake_accel": 2.5,
+   "start_radius": 80.0,
+   "v_max": 15.0,
+   "a_max": 6.0,
+   "altitude": 15.0,
+   "radius": 0.5,
+   "drone_gap": 5.0,
+   "wall_gap": 1.5,
+   "gap_margin": 1.0,
+   "clearance": 3.0,
+   "standoff": [
+    10.0,
+    15.0
+   ],
+   "fov": 360.0,
+   "cam_range": 40.0,
+   "sigma_ang": 0.0087,
+   "pd": 0.9,
+   "false_rate": 0.1,
+   "cue_sigma": 2.0,
+   "q": 10.0,
+   "imm": null,
+   "v_prior": 5.0,
+   "n_confirm": 5,
+   "max_miss": 15,
+   "hold": 5,
+   "n_cloud": 160,
+   "q_cloud": 4.0,
+   "rule_out": 0.1,
+   "assign_every": 10,
+   "plan_every": 3,
+   "keep_one": false,
+   "switch_cost": 15.0,
+   "w_travel": 0.01,
+   "w_search": 0.003,
+   "w_keep": 0.1,
+   "cutoff": 5.0
+  }
+ },
+ "means": {
+  "5v5_d0_nearest": {
+   "seen": {
+    "mean": 0.42747502774694784,
+    "ci95": 0.03394531716371576,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.053801331853496115,
+    "ci95": 0.01924838686779139,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.8374694783573808,
+    "ci95": 0.060300510725837767,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 1.1,
+    "ci95": 0.3276702532604919,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.35046614872364035,
+    "ci95": 0.0313967705640335,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 51.040000000000006,
+    "ci95": 12.355816785088173,
+    "n": 10
+   },
+   "occlusions": {
+    "mean": 0.25,
+    "ci95": 0.13590154807518112,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 7.95,
+    "ci95": 6.427036953371281,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 3.3609256587681884,
+    "ci95": 0.1520461198728538,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.997511725981787,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    525,
+    533,
+    526,
+    515,
+    501
+   ]
+  },
+  "5v5_d0_one_to_one": {
+   "seen": {
+    "mean": 0.9636403995560489,
+    "ci95": 0.015143203058623225,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.885793562708102,
+    "ci95": 0.0740885110669653,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.9400166481687015,
+    "ci95": 0.03136375637012866,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.125,
+    "ci95": 0.14361049529534517,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9706936736958933,
+    "ci95": 0.01660471136945809,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 27.050000000000004,
+    "ci95": 48.706,
+    "n": 2
+   },
+   "occlusions": {
+    "mean": 0.05,
+    "ci95": 0.06840227916430704,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 2.1,
+    "ci95": 3.093305525958126,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.3571478139162416,
+    "ci95": 0.08098329497736224,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.9971434677138005,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    510,
+    515,
+    512,
+    501,
+    533
+   ]
+  },
+  "5v5_d0_sight": {
+   "seen": {
+    "mean": 0.962519422863485,
+    "ci95": 0.015936145642099424,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.8797724750277471,
+    "ci95": 0.07773007650501103,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.9496392896781355,
+    "ci95": 0.025228000666021762,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.1,
+    "ci95": 0.13680455832861407,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9704328523862376,
+    "ci95": 0.016778694593922835,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 35.05,
+    "ci95": 36.65649794147462,
+    "n": 4
+   },
+   "occlusions": {
+    "mean": 0.1,
+    "ci95": 0.09415535443739124,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 4.225,
+    "ci95": 5.71497385192663,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.36059185352546885,
+    "ci95": 0.08133418522020693,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.028796456935477,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    510,
+    501,
+    515,
+    531,
+    533
+   ]
+  },
+  "5v5_d0_sharing": {
+   "seen": {
+    "mean": 0.977031076581576,
+    "ci95": 0.002859797538612886,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.9524694783573807,
+    "ci95": 0.012623747117584641,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.954284128745838,
+    "ci95": 0.026649808765945835,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.1,
+    "ci95": 0.13680455832861407,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9866037735849057,
+    "ci95": 0.002691654042530315,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 9.233333333333334,
+    "ci95": 7.153627083126745,
+    "n": 3
+   },
+   "occlusions": {
+    "mean": 0.075,
+    "ci95": 0.0826656844441234,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 0.3,
+    "ci95": 0.29939494540378153,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.28035470702289106,
+    "ci95": 0.015276236770275205,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.023810448129917,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    512,
+    504,
+    533,
+    516,
+    514
+   ]
+  },
+  "5v5_d0.12_nearest": {
+   "seen": {
+    "mean": 0.45828523862375137,
+    "ci95": 0.03736004921137042,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.057852386237513875,
+    "ci95": 0.01989565405357064,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.6762708102108768,
+    "ci95": 0.06172683047215585,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 1.5,
+    "ci95": 0.36466211969227286,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.3847169811320755,
+    "ci95": 0.03469000076267946,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 13.75061728395062,
+    "ci95": 7.353589144115846,
+    "n": 27
+   },
+   "occlusions": {
+    "mean": 1.1,
+    "ci95": 0.2876493591964943,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 11.375,
+    "ci95": 7.849005645009092,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 3.2004529821423824,
+    "ci95": 0.16777523346548354,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.798707053735214,
+   "min_wall_gap": 2.432334265878751,
+   "violations": 0,
+   "worst_seeds": [
+    530,
+    510,
+    522,
+    512,
+    515
+   ]
+  },
+  "5v5_d0.12_one_to_one": {
+   "seen": {
+    "mean": 0.9086182019977802,
+    "ci95": 0.023572007468113117,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.693645948945616,
+    "ci95": 0.10286871179172667,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.8443340732519424,
+    "ci95": 0.04956422433493049,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.45,
+    "ci95": 0.25254783756035265,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9242064372918979,
+    "ci95": 0.027491663983933493,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 2.048624686716792,
+    "ci95": 0.2202197843136418,
+    "n": 38
+   },
+   "occlusions": {
+    "mean": 4.325,
+    "ci95": 0.6408542175917454,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 12.175,
+    "ci95": 9.048740372744337,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.6181851228539728,
+    "ci95": 0.13222960183977125,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.048679261043552,
+   "min_wall_gap": 2.496913966230508,
+   "violations": 0,
+   "worst_seeds": [
+    532,
+    527,
+    504,
+    513,
+    500
+   ]
+  },
+  "5v5_d0.12_sight": {
+   "seen": {
+    "mean": 0.9455937846836846,
+    "ci95": 0.01958631897346201,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.8054661487236405,
+    "ci95": 0.09102973003740032,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.9065149833518312,
+    "ci95": 0.03870645642846198,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.2,
+    "ci95": 0.1883107088747825,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.948990011098779,
+    "ci95": 0.022674438007075883,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 4.656944444444444,
+    "ci95": 5.04458868088523,
+    "n": 12
+   },
+   "occlusions": {
+    "mean": 0.425,
+    "ci95": 0.2315649656863778,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 1.15,
+    "ci95": 1.1712789853568029,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.46291690368410976,
+    "ci95": 0.10938506055457463,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.050990645674595,
+   "min_wall_gap": 2.532223584628956,
+   "violations": 0,
+   "worst_seeds": [
+    513,
+    500,
+    502,
+    516,
+    527
+   ]
+  },
+  "5v5_d0.12_sharing": {
+   "seen": {
+    "mean": 0.9563485016648169,
+    "ci95": 0.016104674338408034,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.8674528301886791,
+    "ci95": 0.06958425331608424,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.918834628190899,
+    "ci95": 0.04310252371885148,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.3,
+    "ci95": 0.26445570614532127,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9669311875693672,
+    "ci95": 0.015552024852384695,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 2.238888888888889,
+    "ci95": 1.4565850732197236,
+    "n": 18
+   },
+   "occlusions": {
+    "mean": 0.725,
+    "ci95": 0.30580364908691293,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 0.9,
+    "ci95": 0.9919882133294807,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.37670704459072224,
+    "ci95": 0.07639103308591394,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.060132169166056,
+   "min_wall_gap": 2.5065771137643935,
+   "violations": 0,
+   "worst_seeds": [
+    516,
+    504,
+    510,
+    500,
+    502
+   ]
+  },
+  "5v5_d0.24_nearest": {
+   "seen": {
+    "mean": 0.4761542730299667,
+    "ci95": 0.032912207860341075,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.0720033296337403,
+    "ci95": 0.02287541797715078,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.5099445061043285,
+    "ci95": 0.06250343775788265,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 2.15,
+    "ci95": 0.4300448396418262,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.4338901220865704,
+    "ci95": 0.030173450787797384,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 7.356738631738633,
+    "ci95": 3.612956620860894,
+    "n": 39
+   },
+   "occlusions": {
+    "mean": 4.3,
+    "ci95": 0.9101684262281152,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 12.0,
+    "ci95": 8.895342025104473,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 2.994270260824803,
+    "ci95": 0.14237805816358493,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.9141579599009715,
+   "min_wall_gap": 2.444934166306666,
+   "violations": 0,
+   "worst_seeds": [
+    524,
+    501,
+    533,
+    503,
+    518
+   ]
+  },
+  "5v5_d0.24_one_to_one": {
+   "seen": {
+    "mean": 0.8459600443951167,
+    "ci95": 0.02644884824165877,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.492064372918979,
+    "ci95": 0.11676693279734632,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.7231409544950056,
+    "ci95": 0.058670680364067536,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.9,
+    "ci95": 0.33510136239192323,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.8758324084350722,
+    "ci95": 0.03003354219632394,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 1.9875229874292377,
+    "ci95": 0.1373750006500507,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 10.525,
+    "ci95": 0.9309999999999999,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 6.85,
+    "ci95": 4.650163614436123,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.9078228995805873,
+    "ci95": 0.14222152275295832,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.997500691245553,
+   "min_wall_gap": 2.4966372917816386,
+   "violations": 0,
+   "worst_seeds": [
+    538,
+    521,
+    535,
+    501,
+    504
+   ]
+  },
+  "5v5_d0.24_sight": {
+   "seen": {
+    "mean": 0.9032963374028856,
+    "ci95": 0.028225362660678772,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.6263318534961154,
+    "ci95": 0.12047552387451886,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.809816870144284,
+    "ci95": 0.05966144224233893,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.65,
+    "ci95": 0.3103002681440292,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.901170921198668,
+    "ci95": 0.03179724388520599,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 7.821913580246913,
+    "ci95": 5.887691719539301,
+    "n": 27
+   },
+   "occlusions": {
+    "mean": 1.375,
+    "ci95": 0.36927562494630917,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 11.7,
+    "ci95": 13.336496537600715,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.7051490751598296,
+    "ci95": 0.1532793239294317,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.026006764498542,
+   "min_wall_gap": 2.4970088476075034,
+   "violations": 0,
+   "worst_seeds": [
+    527,
+    538,
+    502,
+    522,
+    539
+   ]
+  },
+  "5v5_d0.24_sharing": {
+   "seen": {
+    "mean": 0.9442508324084351,
+    "ci95": 0.017298339457423068,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.8337125416204219,
+    "ci95": 0.0634271826391721,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.8894284128745837,
+    "ci95": 0.04619145288212029,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.4,
+    "ci95": 0.2789570318902638,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9590011098779134,
+    "ci95": 0.016207354054538145,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 2.631540178571429,
+    "ci95": 1.1298701468957335,
+    "n": 32
+   },
+   "occlusions": {
+    "mean": 2.0,
+    "ci95": 0.5481175243620847,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 0.6,
+    "ci95": 0.38310419015304503,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.4265935304720182,
+    "ci95": 0.08066115440276048,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.997888004129245,
+   "min_wall_gap": 2.495621899113317,
+   "violations": 0,
+   "worst_seeds": [
+    532,
+    502,
+    523,
+    527,
+    535
+   ]
+  },
+  "3v5_d0_nearest": {
+   "seen": {
+    "mean": 0.33008879023307436,
+    "ci95": 0.025431856135436685,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.021420643729189788,
+    "ci95": 0.01194525022541721,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.903181650018498,
+    "ci95": 0.04441022554587949,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 1.0,
+    "ci95": 0.2893564920425658,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.27240288568257487,
+    "ci95": 0.024550304823541133,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 50.587500000000006,
+    "ci95": 13.776007558432886,
+    "n": 8
+   },
+   "occlusions": {
+    "mean": 0.2,
+    "ci95": 0.12554047258318832,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 11.85,
+    "ci95": 10.325548851122784,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 3.7366294823196844,
+    "ci95": 0.11857502274353127,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.998364514651601,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    525,
+    533,
+    508,
+    534,
+    526
+   ]
+  },
+  "3v5_d0_one_to_one": {
+   "seen": {
+    "mean": 0.457780244173141,
+    "ci95": 0.03041523074892797,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.2520532741398446,
+    "ci95": 0.04048584270087557,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.2997687754347022,
+    "ci95": 0.031601968560370425,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 2.85,
+    "ci95": 0.53699744544109,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.5747225305216427,
+    "ci95": 0.035544991155059304,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 10.07567987368239,
+    "ci95": 1.2571811173504726,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 12.925,
+    "ci95": 1.1814058444204385,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 5.475,
+    "ci95": 1.8540976034386436,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 2.507048723308709,
+    "ci95": 0.15894411522360374,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.562422418393055,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    522,
+    518,
+    525,
+    515,
+    531
+   ]
+  },
+  "3v5_d0_sight": {
+   "seen": {
+    "mean": 0.563196448390677,
+    "ci95": 0.024189697091989978,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.2699778024417314,
+    "ci95": 0.03612643697354343,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.40982241953385135,
+    "ci95": 0.041582518559720325,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 2.475,
+    "ci95": 0.5569753251451206,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.6738457269700333,
+    "ci95": 0.026474533258724012,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 9.150407964187087,
+    "ci95": 0.8163315596189065,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 13.275,
+    "ci95": 1.2073841081509167,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 5.725,
+    "ci95": 2.013285610319099,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 2.024374518611475,
+    "ci95": 0.12225867601640876,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.979990299813864,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    529,
+    531,
+    515,
+    532,
+    521
+   ]
+  },
+  "3v5_d0_sharing": {
+   "seen": {
+    "mean": 0.576204217536071,
+    "ci95": 0.020671193913887345,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.2977524972253052,
+    "ci95": 0.04048061156467451,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.4354421013688494,
+    "ci95": 0.03921063278806065,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 2.3,
+    "ci95": 0.592173224829634,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.7151942286348502,
+    "ci95": 0.022685447025907426,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 8.55083915901145,
+    "ci95": 0.6854701108914195,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 15.65,
+    "ci95": 1.4045497864312613,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 3.0,
+    "ci95": 0.7558537370383716,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 1.851724467273454,
+    "ci95": 0.10472045979967523,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.966491047560907,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    531,
+    505,
+    512,
+    515,
+    518
+   ]
+  },
+  "3v5_d0.12_nearest": {
+   "seen": {
+    "mean": 0.35420088790233073,
+    "ci95": 0.033480741879235686,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.03412874583795782,
+    "ci95": 0.016782581538511896,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.7786625971143174,
+    "ci95": 0.06866174335993745,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 1.225,
+    "ci95": 0.3327969659008635,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.2953718091009989,
+    "ci95": 0.03007035664857147,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 13.027192982456143,
+    "ci95": 8.799382250228513,
+    "n": 19
+   },
+   "occlusions": {
+    "mean": 0.75,
+    "ci95": 0.2785152944288145,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 4.475,
+    "ci95": 4.636606846744939,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 3.6309699969976625,
+    "ci95": 0.14395153803755034,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.926806284573467,
+   "min_wall_gap": 2.449633297578657,
+   "violations": 0,
+   "worst_seeds": [
+    500,
+    501,
+    510,
+    530,
+    531
+   ]
+  },
+  "3v5_d0.12_one_to_one": {
+   "seen": {
+    "mean": 0.402480577136515,
+    "ci95": 0.0351934477441811,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.1648723640399556,
+    "ci95": 0.03421135678746454,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.2625323714391417,
+    "ci95": 0.038048573517863955,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 3.4,
+    "ci95": 0.4482691499191426,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.4901720310765816,
+    "ci95": 0.037405642068813146,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 12.712114772289116,
+    "ci95": 2.2951252558745097,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 10.85,
+    "ci95": 1.3007796872921236,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 8.575,
+    "ci95": 3.369253097631199,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 2.861354010800736,
+    "ci95": 0.17249929892598984,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.248075836061946,
+   "min_wall_gap": 2.496936205816155,
+   "violations": 0,
+   "worst_seeds": [
+    513,
+    516,
+    500,
+    535,
+    534
+   ]
+  },
+  "3v5_d0.12_sight": {
+   "seen": {
+    "mean": 0.4902164261931188,
+    "ci95": 0.02953857277984986,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.18784683684794673,
+    "ci95": 0.03835592518915639,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.301378098409175,
+    "ci95": 0.041628475672469176,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 3.825,
+    "ci95": 0.510370177370032,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.5814927857935627,
+    "ci95": 0.02961522659215087,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 11.380435377122877,
+    "ci95": 1.4531800098019867,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 10.9,
+    "ci95": 1.0844909475807603,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 9.825,
+    "ci95": 3.801933350958194,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 2.4282410282531317,
+    "ci95": 0.13827936461683962,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.123211195735673,
+   "min_wall_gap": 2.499603237024445,
+   "violations": 0,
+   "worst_seeds": [
+    532,
+    500,
+    513,
+    501,
+    534
+   ]
+  },
+  "3v5_d0.12_sharing": {
+   "seen": {
+    "mean": 0.5043340732519421,
+    "ci95": 0.032211451775912295,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.23138179800221975,
+    "ci95": 0.03503510099666731,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.37087495375508694,
+    "ci95": 0.04180991707642427,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 3.075,
+    "ci95": 0.5127770295667328,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.6191897891231963,
+    "ci95": 0.03599582977232243,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 11.099465250725796,
+    "ci95": 1.6113557859088736,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 12.625,
+    "ci95": 1.156760895445022,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 4.25,
+    "ci95": 0.8176711770914723,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 2.267028979422771,
+    "ci95": 0.16701784568602984,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.827224893459734,
+   "min_wall_gap": 2.5688544100809034,
+   "violations": 0,
+   "worst_seeds": [
+    512,
+    502,
+    513,
+    534,
+    500
+   ]
+  },
+  "3v5_d0.24_nearest": {
+   "seen": {
+    "mean": 0.362630410654828,
+    "ci95": 0.031621608424859685,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.032047724750277465,
+    "ci95": 0.014032857380300544,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.6411672216056233,
+    "ci95": 0.0736340487278245,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 1.65,
+    "ci95": 0.3878951748432386,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.32518867924528305,
+    "ci95": 0.029179570289862213,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 4.186740196078432,
+    "ci95": 1.4522213492285945,
+    "n": 34
+   },
+   "occlusions": {
+    "mean": 3.025,
+    "ci95": 0.6929202233283682,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 2.975,
+    "ci95": 1.154203454935314,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 3.5060152117410937,
+    "ci95": 0.13884092454640556,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.998716291289987,
+   "min_wall_gap": 2.495593820387626,
+   "violations": 0,
+   "worst_seeds": [
+    505,
+    531,
+    524,
+    523,
+    518
+   ]
+  },
+  "3v5_d0.24_one_to_one": {
+   "seen": {
+    "mean": 0.3373640399556049,
+    "ci95": 0.028668296173588435,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.1351276359600444,
+    "ci95": 0.02988696165348178,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.1871716611172771,
+    "ci95": 0.03266013930816482,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 4.225,
+    "ci95": 0.6821752350254672,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.42092119866814653,
+    "ci95": 0.031667449644426526,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 11.799542659986642,
+    "ci95": 1.8792232077429052,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 10.75,
+    "ci95": 1.0660550329759404,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 7.575,
+    "ci95": 2.0829027514012437,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 3.185596423891843,
+    "ci95": 0.14186669172007926,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.998807735575484,
+   "min_wall_gap": 2.4966134388539274,
+   "violations": 0,
+   "worst_seeds": [
+    530,
+    538,
+    521,
+    515,
+    505
+   ]
+  },
+  "3v5_d0.24_sight": {
+   "seen": {
+    "mean": 0.46479467258601553,
+    "ci95": 0.028572583305307545,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.15346836847946727,
+    "ci95": 0.03006821849940879,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.30673325934147244,
+    "ci95": 0.043026104910599994,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 3.9,
+    "ci95": 0.5905074740619942,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.5396059933407326,
+    "ci95": 0.029038816029250795,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 11.229137858669109,
+    "ci95": 1.2174227045401536,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 10.975,
+    "ci95": 1.0060080924382675,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 6.975,
+    "ci95": 1.763563692480625,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 2.610475723778221,
+    "ci95": 0.1351208646721271,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.486905852380107,
+   "min_wall_gap": 2.5268205495166,
+   "violations": 0,
+   "worst_seeds": [
+    530,
+    522,
+    516,
+    509,
+    525
+   ]
+  },
+  "3v5_d0.24_sharing": {
+   "seen": {
+    "mean": 0.44530521642619314,
+    "ci95": 0.028729668953454416,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.17597114317425083,
+    "ci95": 0.032165716122965204,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.2951535331113578,
+    "ci95": 0.037983013438228554,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 3.575,
+    "ci95": 0.4649210299637607,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.5504328523862375,
+    "ci95": 0.028943133218719854,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 11.127925290599924,
+    "ci95": 1.469303797373979,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 11.725,
+    "ci95": 0.9336413273870902,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 5.225,
+    "ci95": 0.9887246252700417,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 2.584171024992819,
+    "ci95": 0.13690992525540452,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.209713299582974,
+   "min_wall_gap": 2.4030880481111296,
+   "violations": 0,
+   "worst_seeds": [
+    525,
+    530,
+    503,
+    528,
+    504
+   ]
+  },
+  "7v5_d0_nearest": {
+   "seen": {
+    "mean": 0.5112375138734739,
+    "ci95": 0.042690490418129265,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.08537735849056603,
+    "ci95": 0.027113849908119384,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.773287616933566,
+    "ci95": 0.06052703962170057,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 1.1,
+    "ci95": 0.312277982671751,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.43258046614872364,
+    "ci95": 0.04377640085651568,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 37.746428571428574,
+    "ci95": 12.858968342995245,
+    "n": 14
+   },
+   "occlusions": {
+    "mean": 0.4,
+    "ci95": 0.18300511412217907,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 13.575,
+    "ci95": 9.896989222317393,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 2.9661354294627698,
+    "ci95": 0.21222217782183986,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.679680920947441,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    526,
+    515,
+    514,
+    533,
+    528
+   ]
+  },
+  "7v5_d0_one_to_one": {
+   "seen": {
+    "mean": 0.9723862375138734,
+    "ci95": 0.012397038911764881,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.921392896781354,
+    "ci95": 0.060428645980254686,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.9502893610274299,
+    "ci95": 0.019931948248351983,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.0,
+    "ci95": 0.0,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9801831298557158,
+    "ci95": 0.013221735478974029,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 0.0,
+    "ci95": 0.0,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 0.45,
+    "ci95": 0.5523691630673208,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.3105409173805091,
+    "ci95": 0.06462972974615208,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.000525072918746,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    510,
+    515,
+    533,
+    516,
+    507
+   ]
+  },
+  "7v5_d0_sight": {
+   "seen": {
+    "mean": 0.9741620421753607,
+    "ci95": 0.010264038481847657,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.9306326304106548,
+    "ci95": 0.04942200097619026,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.9477088948787061,
+    "ci95": 0.02168805742000777,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.025,
+    "ci95": 0.048999999999999995,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9818479467258602,
+    "ci95": 0.010915750728585376,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 21.500000000000004,
+    "ci95": 39.788,
+    "n": 2
+   },
+   "occlusions": {
+    "mean": 0.05,
+    "ci95": 0.06840227916430704,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 6.9,
+    "ci95": 12.725455998076232,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.3057371837455501,
+    "ci95": 0.052622034049092395,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.003189538360199,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    501,
+    515,
+    533,
+    510,
+    516
+   ]
+  },
+  "7v5_d0_sharing": {
+   "seen": {
+    "mean": 0.9804716981132076,
+    "ci95": 0.0016865737594373834,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.9622086570477247,
+    "ci95": 0.0032293536017666486,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.9601078167115904,
+    "ci95": 0.004655424688699679,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.0,
+    "ci95": 0.0,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9895227524972252,
+    "ci95": 0.0013155134207182147,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 1.6,
+    "ci95": NaN,
+    "n": 1
+   },
+   "occlusions": {
+    "mean": 0.025,
+    "ci95": 0.048999999999999995,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 0.1,
+    "ci95": 0.19599999999999998,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.25645758704620725,
+    "ci95": 0.00784406050997648,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.022832442608804,
+   "violations": 0,
+   "min_wall_gap": Infinity,
+   "worst_seeds": [
+    533,
+    515,
+    516,
+    507,
+    510
+   ]
+  },
+  "7v5_d0.12_nearest": {
+   "seen": {
+    "mean": 0.5277302996670367,
+    "ci95": 0.03454815992804052,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.0861542730299667,
+    "ci95": 0.025942263952745157,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.6166283494529887,
+    "ci95": 0.06116611378335878,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 1.7,
+    "ci95": 0.39199999999999996,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.45259711431742505,
+    "ci95": 0.03242829778186853,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 13.71594202898551,
+    "ci95": 5.5142074942779,
+    "n": 23
+   },
+   "occlusions": {
+    "mean": 1.125,
+    "ci95": 0.4103386656322074,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 15.125,
+    "ci95": 11.22565159435962,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 2.8763947576203965,
+    "ci95": 0.1569185164911056,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.620522203789931,
+   "min_wall_gap": 2.4029913697985137,
+   "violations": 0,
+   "worst_seeds": [
+    530,
+    512,
+    522,
+    504,
+    503
+   ]
+  },
+  "7v5_d0.12_one_to_one": {
+   "seen": {
+    "mean": 0.920749167591565,
+    "ci95": 0.02677348598030921,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.7460321864594894,
+    "ci95": 0.10351505961558895,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.7575313144125574,
+    "ci95": 0.06546559197305916,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.625,
+    "ci95": 0.341561084374339,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9326026637069923,
+    "ci95": 0.03104895613594562,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 2.557167919799499,
+    "ci95": 0.9880531847325738,
+    "n": 38
+   },
+   "occlusions": {
+    "mean": 3.35,
+    "ci95": 0.6059441456869664,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 19.7,
+    "ci95": 14.367598389681534,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.5694964090638186,
+    "ci95": 0.1488220861699741,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.906707851301222,
+   "min_wall_gap": 2.403201119913831,
+   "violations": 0,
+   "worst_seeds": [
+    503,
+    527,
+    532,
+    504,
+    517
+   ]
+  },
+  "7v5_d0.12_sight": {
+   "seen": {
+    "mean": 0.9503884572697003,
+    "ci95": 0.020183982370708637,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.8304106548279689,
+    "ci95": 0.08344902927982763,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.8250039638496908,
+    "ci95": 0.073239697969491,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.55,
+    "ci95": 0.36432431311704294,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9537624861265261,
+    "ci95": 0.023571584399261887,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 7.141666666666667,
+    "ci95": 8.466525203423306,
+    "n": 12
+   },
+   "occlusions": {
+    "mean": 0.375,
+    "ci95": 0.1945814047562692,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 9.75,
+    "ci95": 8.204597554154685,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.4428230156403499,
+    "ci95": 0.11309424613128147,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.862567386074825,
+   "min_wall_gap": 2.4179530274113152,
+   "violations": 0,
+   "worst_seeds": [
+    503,
+    527,
+    517,
+    502,
+    516
+   ]
+  },
+  "7v5_d0.12_sharing": {
+   "seen": {
+    "mean": 0.9698890122086571,
+    "ci95": 0.009078955546169826,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.9154273029966704,
+    "ci95": 0.038895025856326634,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.9167869034406216,
+    "ci95": 0.03325479045538906,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.1,
+    "ci95": 0.13680455832861407,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9798168701442842,
+    "ci95": 0.008509560232178307,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 2.6333333333333333,
+    "ci95": 1.7045501838587591,
+    "n": 11
+   },
+   "occlusions": {
+    "mean": 0.35,
+    "ci95": 0.20520683749292118,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 0.2,
+    "ci95": 0.23486471828998898,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.3044928020454945,
+    "ci95": 0.042293617620139806,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 6.00217219838061,
+   "min_wall_gap": 2.4240612146332126,
+   "violations": 0,
+   "worst_seeds": [
+    504,
+    532,
+    527,
+    500,
+    516
+   ]
+  },
+  "7v5_d0.24_nearest": {
+   "seen": {
+    "mean": 0.5261431742508323,
+    "ci95": 0.03157785114140417,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.09275804661487237,
+    "ci95": 0.024212254015521698,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.47533296337402875,
+    "ci95": 0.06299271161489457,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 2.25,
+    "ci95": 0.43686235583844707,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.4734295227524973,
+    "ci95": 0.031086967211910076,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 10.28950206956786,
+    "ci95": 5.714195761460058,
+    "n": 38
+   },
+   "occlusions": {
+    "mean": 4.275,
+    "ci95": 0.8904403836995922,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 10.9,
+    "ci95": 4.2750632443964784,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 2.8021746560791043,
+    "ci95": 0.14510888642837777,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.846786107958837,
+   "min_wall_gap": 2.2283755927998072,
+   "violations": 0,
+   "worst_seeds": [
+    524,
+    501,
+    533,
+    535,
+    520
+   ]
+  },
+  "7v5_d0.24_one_to_one": {
+   "seen": {
+    "mean": 0.8667536071032187,
+    "ci95": 0.030706726339979798,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.6003329633740287,
+    "ci95": 0.1159266731754305,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.6178373236086887,
+    "ci95": 0.054294227022374165,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.8,
+    "ci95": 0.34523629960376784,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.894100998890122,
+    "ci95": 0.03403598859141514,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 3.3247967934842935,
+    "ci95": 1.3208044573087476,
+    "n": 40
+   },
+   "occlusions": {
+    "mean": 9.275,
+    "ci95": 0.8708663384740389,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 12.475,
+    "ci95": 9.352551275399367,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.8128484811539358,
+    "ci95": 0.16066603683950306,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.891798070446097,
+   "min_wall_gap": 2.329866138713953,
+   "violations": 0,
+   "worst_seeds": [
+    538,
+    527,
+    522,
+    508,
+    539
+   ]
+  },
+  "7v5_d0.24_sight": {
+   "seen": {
+    "mean": 0.9419922308546059,
+    "ci95": 0.02006413604095637,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.7872086570477247,
+    "ci95": 0.09461860509010377,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.8004320596162995,
+    "ci95": 0.053343574139236426,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.45,
+    "ci95": 0.2889306544431086,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9446448390677027,
+    "ci95": 0.023800258583838038,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 2.8684782608695656,
+    "ci95": 3.422844351852513,
+    "n": 23
+   },
+   "occlusions": {
+    "mean": 1.15,
+    "ci95": 0.3878951748432386,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 11.55,
+    "ci95": 8.623186150409568,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.4996937876908964,
+    "ci95": 0.1144566830039529,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.837900318316649,
+   "min_wall_gap": 2.2946379656765146,
+   "violations": 0,
+   "worst_seeds": [
+    539,
+    532,
+    535,
+    538,
+    528
+   ]
+  },
+  "7v5_d0.24_sharing": {
+   "seen": {
+    "mean": 0.9615538290788015,
+    "ci95": 0.011780935933776453,
+    "n": 40
+   },
+   "seen_worst": {
+    "mean": 0.8874583795782464,
+    "ci95": 0.05375960753906435,
+    "n": 40
+   },
+   "follows": {
+    "mean": 0.8601514190581894,
+    "ci95": 0.03545817650597257,
+    "n": 40
+   },
+   "swaps": {
+    "mean": 0.075,
+    "ci95": 0.10843774061526547,
+    "n": 40
+   },
+   "tracked": {
+    "mean": 0.9735516093229745,
+    "ci95": 0.012029643862413371,
+    "n": 40
+   },
+   "reacquire": {
+    "mean": 1.2382142857142855,
+    "ci95": 0.395585752748728,
+    "n": 28
+   },
+   "occlusions": {
+    "mean": 1.35,
+    "ci95": 0.4003909627812834,
+    "n": 40
+   },
+   "id_switches": {
+    "mean": 0.35,
+    "ci95": 0.340568303326615,
+    "n": 40
+   },
+   "ospa": {
+    "mean": 0.3486358130384493,
+    "ci95": 0.05980600712286897,
+    "n": 40
+   },
+   "collisions": 0,
+   "min_drone_gap": 5.995113823373394,
+   "min_wall_gap": 2.4660353350176223,
+   "violations": 0,
+   "worst_seeds": [
+    502,
+    538,
+    532,
+    519,
+    530
+   ]
+  }
+ },
+ "pairs": [
+  {
+   "a": "5v5_d0_nearest",
+   "b": "5v5_d0_one_to_one",
+   "metric": "seen",
+   "mean": 0.5361653718091011,
+   "ci95": 0.03441900152757217,
+   "n": 40,
+   "ci95_bonferroni": 0.05466680915541951
+  },
+  {
+   "a": "5v5_d0_one_to_one",
+   "b": "5v5_d0_sight",
+   "metric": "seen",
+   "mean": -0.0011209766925638215,
+   "ci95": 0.009533721673171855,
+   "n": 40,
+   "ci95_bonferroni": 0.015142163343427328
+  },
+  {
+   "a": "5v5_d0_sight",
+   "b": "5v5_d0_sharing",
+   "metric": "seen",
+   "mean": 0.014511653718091006,
+   "ci95": 0.015514625031112856,
+   "n": 40,
+   "ci95_bonferroni": 0.024641477325085155
+  },
+  {
+   "a": "5v5_d0.12_nearest",
+   "b": "5v5_d0.12_one_to_one",
+   "metric": "seen",
+   "mean": 0.45033296337402884,
+   "ci95": 0.04164359731181115,
+   "n": 40,
+   "ci95_bonferroni": 0.06614144762352439
+  },
+  {
+   "a": "5v5_d0.12_one_to_one",
+   "b": "5v5_d0.12_sight",
+   "metric": "seen",
+   "mean": 0.03697558268590455,
+   "ci95": 0.011879080279208434,
+   "n": 40,
+   "ci95_bonferroni": 0.018867235705404883
+  },
+  {
+   "a": "5v5_d0.12_sight",
+   "b": "5v5_d0.12_sharing",
+   "metric": "seen",
+   "mean": 0.01075471698113207,
+   "ci95": 0.01746333486048827,
+   "n": 40,
+   "ci95_bonferroni": 0.027736562702748352
+  },
+  {
+   "a": "5v5_d0.24_nearest",
+   "b": "5v5_d0.24_one_to_one",
+   "metric": "seen",
+   "mean": 0.3698057713651498,
+   "ci95": 0.036398791858087476,
+   "n": 40,
+   "ci95_bonferroni": 0.05781125888849284
+  },
+  {
+   "a": "5v5_d0.24_one_to_one",
+   "b": "5v5_d0.24_sight",
+   "metric": "seen",
+   "mean": 0.05733629300776912,
+   "ci95": 0.019833022171653183,
+   "n": 40,
+   "ci95_bonferroni": 0.03150027571730799
+  },
+  {
+   "a": "5v5_d0.24_sight",
+   "b": "5v5_d0.24_sharing",
+   "metric": "seen",
+   "mean": 0.04095449500554941,
+   "ci95": 0.02184405352740012,
+   "n": 40,
+   "ci95_bonferroni": 0.03469434476205105
+  },
+  {
+   "a": "3v5_d0_nearest",
+   "b": "3v5_d0_one_to_one",
+   "metric": "seen",
+   "mean": 0.1276914539400666,
+   "ci95": 0.042647019955140204,
+   "n": 40,
+   "ci95_bonferroni": 0.06773515783330936
+  },
+  {
+   "a": "3v5_d0_one_to_one",
+   "b": "3v5_d0_sight",
+   "metric": "seen",
+   "mean": 0.10541620421753606,
+   "ci95": 0.03154727611054445,
+   "n": 40,
+   "ci95_bonferroni": 0.05010572201308439
+  },
+  {
+   "a": "3v5_d0_sight",
+   "b": "3v5_d0_sharing",
+   "metric": "seen",
+   "mean": 0.013007769145394015,
+   "ci95": 0.021888971955426946,
+   "n": 40,
+   "ci95_bonferroni": 0.034765687538526914
+  },
+  {
+   "a": "3v5_d0.12_nearest",
+   "b": "3v5_d0.12_one_to_one",
+   "metric": "seen",
+   "mean": 0.04827968923418424,
+   "ci95": 0.03716329886586904,
+   "n": 40,
+   "ci95_bonferroni": 0.05902550557891169
+  },
+  {
+   "a": "3v5_d0.12_one_to_one",
+   "b": "3v5_d0.12_sight",
+   "metric": "seen",
+   "mean": 0.08773584905660378,
+   "ci95": 0.03311609880521771,
+   "n": 40,
+   "ci95_bonferroni": 0.052597442488464596
+  },
+  {
+   "a": "3v5_d0.12_sight",
+   "b": "3v5_d0.12_sharing",
+   "metric": "seen",
+   "mean": 0.01411764705882353,
+   "ci95": 0.026309045330351753,
+   "n": 40,
+   "ci95_bonferroni": 0.04178597566182999
+  },
+  {
+   "a": "3v5_d0.24_nearest",
+   "b": "3v5_d0.24_one_to_one",
+   "metric": "seen",
+   "mean": -0.025266370699223085,
+   "ci95": 0.04377500774046515,
+   "n": 40,
+   "ci95_bonferroni": 0.06952671163363115
+  },
+  {
+   "a": "3v5_d0.24_one_to_one",
+   "b": "3v5_d0.24_sight",
+   "metric": "seen",
+   "mean": 0.12743063263041066,
+   "ci95": 0.03029572183045492,
+   "n": 40,
+   "ci95_bonferroni": 0.04811791074777228
+  },
+  {
+   "a": "3v5_d0.24_sight",
+   "b": "3v5_d0.24_sharing",
+   "metric": "seen",
+   "mean": -0.019489456159822414,
+   "ci95": 0.029971719731077803,
+   "n": 40,
+   "ci95_bonferroni": 0.047603306600455135
+  },
+  {
+   "a": "7v5_d0_nearest",
+   "b": "7v5_d0_one_to_one",
+   "metric": "seen",
+   "mean": 0.46114872364039955,
+   "ci95": 0.04258762034004326,
+   "n": 40,
+   "ci95_bonferroni": 0.06764081496227027
+  },
+  {
+   "a": "7v5_d0_one_to_one",
+   "b": "7v5_d0_sight",
+   "metric": "seen",
+   "mean": 0.001775804661487232,
+   "ci95": 0.013360845727220056,
+   "n": 40,
+   "ci95_bonferroni": 0.021220685409477687
+  },
+  {
+   "a": "7v5_d0_sight",
+   "b": "7v5_d0_sharing",
+   "metric": "seen",
+   "mean": 0.006309655937846844,
+   "ci95": 0.009753370681254165,
+   "n": 40,
+   "ci95_bonferroni": 0.015491026177126728
+  },
+  {
+   "a": "7v5_d0.12_nearest",
+   "b": "7v5_d0.12_one_to_one",
+   "metric": "seen",
+   "mean": 0.39301886792452834,
+   "ci95": 0.039479745706969334,
+   "n": 40,
+   "ci95_bonferroni": 0.06270465813305134
+  },
+  {
+   "a": "7v5_d0.12_one_to_one",
+   "b": "7v5_d0.12_sight",
+   "metric": "seen",
+   "mean": 0.02963928967813541,
+   "ci95": 0.012206358782820871,
+   "n": 40,
+   "ci95_bonferroni": 0.019387043680755944
+  },
+  {
+   "a": "7v5_d0.12_sight",
+   "b": "7v5_d0.12_sharing",
+   "metric": "seen",
+   "mean": 0.01950055493895671,
+   "ci95": 0.01941566219374033,
+   "n": 40,
+   "ci95_bonferroni": 0.03083739366817606
+  },
+  {
+   "a": "7v5_d0.24_nearest",
+   "b": "7v5_d0.24_one_to_one",
+   "metric": "seen",
+   "mean": 0.3406104328523862,
+   "ci95": 0.0443931977091231,
+   "n": 40,
+   "ci95_bonferroni": 0.07050856675837516
+  },
+  {
+   "a": "7v5_d0.24_one_to_one",
+   "b": "7v5_d0.24_sight",
+   "metric": "seen",
+   "mean": 0.07523862375138736,
+   "ci95": 0.02728405691754577,
+   "n": 40,
+   "ci95_bonferroni": 0.04333456132660472
+  },
+  {
+   "a": "7v5_d0.24_sight",
+   "b": "7v5_d0.24_sharing",
+   "metric": "seen",
+   "mean": 0.019561598224195335,
+   "ci95": 0.018699741170459673,
+   "n": 40,
+   "ci95_bonferroni": 0.029700314839242438
+  }
+ ]
+}
