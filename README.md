@@ -1,10 +1,10 @@
 # swarm-tracking-sim
 
-A Python simulator of a drone swarm that senses moving targets with noisy radars, decides where to point its beams, and flies to where it sees better. It is built around a multi-target tracker written from scratch, and every design choice is measured with paired Monte Carlo runs and confidence intervals, negative results included.
+A Python simulator of drone swarms that track moving targets. Radar drones decide where to point their beams and fly to where they see better; camera drones follow targets through a random city. It is built around a multi-target tracker written from scratch, and every design choice is measured with paired Monte Carlo runs and confidence intervals, negative results included.
 
-![Two drones and a ground radar tracking six targets](docs/media/closed_loop.gif)
+![Five camera drones follow five targets between buildings](docs/media/urban_pursuit.gif)
 
-*One run (seed 1, chosen for visual clarity only: every target stays above the ground and they stay well apart; no result depends on it). The ground radar scans everything every 5 s and starts the tracks. Each drone aims one beam at the track that promises the most information and flies to see it better. A black ring is a track on a real target; a red ring is a track with no target there, such as a false alarm or a target that has just left ([example](docs/notes/closed_loop.md)).*
+*Urban pursuit: five drones keep five targets in view in a random city. Watch target 4 (pink): from 25 s only a teammate sees it (thin line), at 29 s it disappears behind a building and the drones search where it could be (the cloud), and at 34 s its own drone finds it again. This map was chosen for clarity: targets are in view 91% of the time here, and **94% on average over 200 unseen maps**. Not every run goes this well: [here two drones swap targets](docs/notes/urban_pursuit.md#a-failure-two-drones-exchange-targets).*
 
 ## Try it yourself
 
@@ -16,15 +16,17 @@ A Python simulator of a drone swarm that senses moving targets with noisy radars
 git clone https://github.com/erdragone430/swarm-tracking-sim.git
 cd swarm-tracking-sim
 uv sync
-uv run swarmtrack demo
+uv run swarmtrack demo                    # radar drones track aircraft
+uv run swarmtrack demo --scenario urban   # the animation above
 ```
 
-**3. What you should see:** two progress bars, then an animation like the one above opens in your image viewer, this time with four drones in a ring around the ground radar. It is saved as `demo.gif` in the current folder. The terminal prints its path and a short summary: how many targets were tracked, how often a track was lost and replaced, how many tracks were false, and the overall error. On our test computer (16 threads, fast connection) the installation took under 10 seconds and the demo about 50 seconds; with more drones or steps it takes longer.
+**3. What you should see:** two progress bars, then an animation opens in your image viewer. The first command shows four radar drones in a ring around a ground radar ([a similar run, explained](docs/notes/closed_loop.md)); the second draws the animation above. It is saved as `demo.gif` in the current folder. The terminal prints its path and a short summary. For the radar drones: how many targets were tracked, how often a track was lost and replaced, how many tracks were false, and the overall error. On our test computer (16 threads, fast connection) the installation took under 10 seconds and the radar demo about 50 seconds; with more drones or steps it takes longer.
 
 **4. Options:**
 
 | option | default | meaning |
 |---|---|---|
+| `--scenario NAME` | `swarm` | `swarm`: radar drones track aircraft; `urban`: camera drones follow ground targets between buildings (defaults: 5 drones, 5 targets, 900 steps of 0.1 s) |
 | `--drones N` | 4 | number of drones, 1 to 20, placed evenly on a ring 4 km from the ground radar |
 | `--targets N` | 6 | number of targets, 1 to 20; they appear and leave at different times |
 | `--steps N` | 100 | simulated seconds, 37 to 1000 |
@@ -33,6 +35,14 @@ uv run swarmtrack demo
 | `--comm-range KM` | unlimited | radio range in km (decentralized only) |
 | `--dropout P` | 0 | probability of losing a message, 0 to 1 (decentralized only) |
 | `--share-evidence on/off` | `on` | drones also share what each look found and tracks not confirmed yet (decentralized only) |
+| `--map NAME` | `city` | urban only: `open` field, `suburb` or `city` |
+| `--map-seed N` | 1 | urban only: draws the buildings; `--seed` changes only the targets and the noise |
+| `--density F` | from the map | urban only: fraction of the ground covered by buildings, 0 = open field |
+| `--map-size M` | 300 | urban only: side of the square map in metres |
+| `--building-size MIN MAX` | from the map | urban only: range of the building sides in metres |
+| `--building-height MIN MAX` | from the map | urban only: range of the building heights in metres |
+| `--target-speed MIN MAX` | 5 8 | urban only: range of the targets' cruising speeds in m/s |
+| `--drone-speed V` | 15 | urban only: top speed of the drones in m/s; below 1.5 times the fastest target you get a warning |
 | `--out FILE` | `demo.gif` | where to save the animation |
 | `--no-open` | off | do not open the animation when it is ready |
 
@@ -60,7 +70,7 @@ A single run is an illustration, not a measurement. The results below average hu
 
 ## Main results
 
-The error is OSPA in metres: it combines position error, missed targets and false tracks, and lower is better. All differences are paired, with 95% confidence intervals.
+Result 5 is about the city scenario above, the others about radar drones. For those, the error is OSPA in metres: it combines position error, missed targets and false tracks, and lower is better. All differences are paired, with 95% confidence intervals.
 
 **1. Drones that share their evidence track as well as one central computer, as long as the links are reliable.**
 
@@ -88,7 +98,22 @@ When each platform runs its own tracker and shares only its confirmed tracks, th
 
 **4. Point the beams where the information is.** With 6 targets and 2 beams, choosing by expected information gain beats taking turns by 2.3 ± 0.2 m and random choice by 3.3 ± 0.3 m. Always taking the nearest target is worst. How the assignment is solved hardly matters. (200 runs, seed 14; [details](docs/notes/sensor_management.md))
 
-All 16 findings, with numbers, conditions and commands, are in **[docs/notes/findings.md](docs/notes/findings.md)**. Every number comes from a committed file in `docs/results/` that records its command, git revision and seed.
+**5. In a city, giving each drone its own target matters most; planning around buildings and sharing add less.** Five drones follow five targets on random maps, with buildings on 24% of the ground:
+
+| | target in view | drone follows its own target | swaps per run |
+|---|---|---|---|
+| nearest target, no coordination | 45.7 ± 1.5% | 54.5 ± 2.7% | 1.96 ± 0.18 |
+| one-to-one | 83.7 ± 1.4% | 70.7 ± 2.8% | 1.09 ± 0.18 |
+| one-to-one + line-of-sight planning | 90.3 ± 1.3% | 80.9 ± 2.5% | 0.65 ± 0.14 |
+| one-to-one + line of sight + sharing | **93.6 ± 1.0%** | **88.4 ± 2.0%** | **0.47 ± 0.13** |
+
+A swap means that the drones confuse two targets. The gain in time in view is significant at every step, but the last drop in swaps is not. With 90° cameras instead of all-round ones the full method keeps targets in view 87.7 ± 1.7% of the time; there sharing adds no significant time in view and *doubles* the swaps. No drone came closer than 5 m to another or 1.5 m to a wall, in any run of any method. (200 paired runs on unseen maps, seeds 100 to 299; [details](docs/notes/urban_pursuit.md))
+
+![Time in view against building density, for three team sizes](docs/figures/urban_density.png)
+
+*40 paired runs per point. With enough drones, planning makes up for most of what the buildings hide. With fewer drones than targets nothing does: giving each drone one target raises the average time in view from 45.7% to 58.0%, but the worst-covered target drops from 18.1% to 11.2% (200 other paired runs in the city). Faster targets are harder too: the full method falls from 97% in view when they cruise at 0.3 times the drones' top speed to 82% at the same speed ([figure](docs/notes/urban_pursuit.md#faster-targets)).*
+
+All 17 findings, with numbers, conditions and commands, are in **[docs/notes/findings.md](docs/notes/findings.md)**. Every number comes from a committed file in `docs/results/` that records its command, git revision and seed.
 
 ## Reproduce the results
 
@@ -101,10 +126,13 @@ Run these from the repository folder after `uv sync`. The studies overwrite thei
 | result 2: message loss alone | `uv run python examples/sweep_dropout.py 100 33 9` |
 | result 3: IMM against straight-flight filters | `uv run python examples/compare_imm.py 1000 6` |
 | result 4: beam-pointing policies | `uv run python examples/compare_policies.py 200 14` |
-| the animation at the top | `uv run python examples/animate_closed_loop.py 1` |
+| result 5: urban pursuit, main comparison (about 3 hours) | `uv run python examples/urban_study.py main` |
+| result 5: fewer drones than targets, density and speed sweeps | `uv run python examples/urban_study.py fewer`, then `density`, `speed` and `plot` |
+| the animation at the top | `uv run swarmtrack demo --scenario urban` |
+| the radar drones ([closed loop](docs/notes/closed_loop.md)) | `uv run python examples/animate_closed_loop.py 1` |
 | the IMM animation | `uv run python examples/animate_demo.py 0` |
 
-The commands for all 16 findings are in [docs/notes/findings.md](docs/notes/findings.md).
+The commands for all 17 findings are in [docs/notes/findings.md](docs/notes/findings.md).
 
 Tests:
 
@@ -169,6 +197,7 @@ Each component has a short learning note in [docs/notes/](docs/notes/README.md):
 | 14 | At swarm scale, staying connected matters more than link quality |
 | 15 | A graph neural network for beam assignment has no general advantage, but one robust niche: drones that see few neighbours |
 | 16 | Camera detections can feed the same tracker, with noise estimated from labelled frames (synthetic data only) |
+| 17 | In a city, giving each drone its own target nearly doubles the time targets are in view; line-of-sight planning adds more, and sharing helps only with wide enough cameras |
 
 ## Design choices
 
@@ -191,6 +220,7 @@ Each component has a short learning note in [docs/notes/](docs/notes/README.md):
 - The fast path and the batched kernel are opt-in: the default loops are slow beyond ~100 targets.
 - Benchmarks are single runs on one machine; treat small timing differences as noise.
 - The learned assignment is trained by imitation on states the Hungarian policy visits, with one architecture and no hyperparameter search; the saved models in `models/` predate seeded weight initialization, so retraining does not reproduce them, and its behaviour on unseen sizes (e.g. a single drone) varies between training runs. The partial-information study is static (recorded decisions), not in the decentralized loop.
+- Urban pursuit is idealized: the drones know the building map, their own position and a noisy start position of every target, sharing is perfect, and the 90° camera turns instantly.
 - Perception is validated on synthetic detections only: no detector, weights or video are bundled, for license reasons (see docs/notes/perception.md).
 
 A storyboard for a short demo video, built from the assets above, is in [docs/storyboard.md](docs/storyboard.md).

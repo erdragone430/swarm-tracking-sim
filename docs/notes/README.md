@@ -22,4 +22,5 @@ All results with their numbers and commands: [findings.md](findings.md).
 14. [decentralized_fusion.md](decentralized_fusion.md) → [covariance_intersection.md](covariance_intersection.md): one tracker per drone, exchanging tracks; then [shared_evidence.md](shared_evidence.md): also sharing looks and unconfirmed tracks
 15. [swarm_scaling.md](swarm_scaling.md): drones × targets × link quality
 16. [gnn_assignment.md](gnn_assignment.md): learning beam assignment with a graph neural network (Level 4)
-17. [perception.md](perception.md): from detector boxes to bearings and tracks
+17. [urban_pursuit.md](urban_pursuit.md): camera drones that follow targets through a random city
+18. [perception.md](perception.md): from detector boxes to bearings and tracks

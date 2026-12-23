@@ -1,6 +1,6 @@
 # Findings in full
 
-Every result of the project with its numbers, conditions and commands. The [README](../../README.md) shows the strongest ones. Numbers come from committed files in `docs/results/` (a JSON file records command, git revision and seed). Negative results are reported as they came out. Findings 1–10 are the tracking core, 11 decides where sensors look, 12–14 move the drones and decentralize tracking, 15 learns beam assignment, 16 is camera perception.
+Every result of the project with its numbers, conditions and commands. The [README](../../README.md) shows the strongest ones. Numbers come from committed files in `docs/results/` (a JSON file records command, git revision and seed). Negative results are reported as they came out. Findings 1–10 are the tracking core, 11 decides where sensors look, 12–14 move the drones and decentralize tracking, 15 learns beam assignment, 16 is camera perception, 17 follows targets through a city.
 
 ## 1. Where the ID switches came from
 
@@ -127,6 +127,17 @@ A lookahead planner meant as a stronger teacher was no better than one-step Hung
 ## 16. From detector boxes to tracks
 
 A perception module (`src/swarmtrack/perception/`) turns two cameras' detector boxes into bearings for the same tracker. A pinhole model maps pixels to bearings; calibration estimates the detector's noise and detection probability from hand-labelled frames, with confidence intervals. On synthetic detections it recovers the bearing noise (1.240 ± 0.020 mrad, true 1.25) and P_d (0.909 ± 0.008, true 0.9), and tracking with the estimates matches tracking with the true values (OSPA difference −0.17 ± 0.38 m; 50 runs, seed 23). Its false-positive rate there, 1.037 ± 0.032 per frame (true 1.0), looked slightly high; on ten fresh seeds it is 0.992 ± 0.010, and the estimate equals the number of false boxes actually drawn to within 0.0001 per frame on average, so the excess was chance, not a bias of the label matching (500 runs, seeds 52–61). No detector or video is bundled, for license reasons. Details: [perception.md](perception.md). Commands: `uv run python examples/perception_demo.py 50 23`, `uv run python examples/perception_fp_seeds.py 50 2 52 53 54 55 56 57 58 59 60 61`.
+
+## 17. Following targets through a city
+
+Five camera drones follow five targets between random buildings (300 × 300 m, buildings on 24% of the ground), 200 paired runs on unseen maps. Giving each drone its own target raises the time a target is in view from 45.7% to 83.7% (+38.1 ± 3.3 points, corrected for 64 comparisons). Choosing positions that buildings will not block adds 6.5 ± 1.6 points, and sharing all detections 3.3 ± 1.7, to 93.6%. In the suburb (15% buildings) the full method reaches 95.6%. No collision and no violation of the safety distances in 6,080 runs.
+
+- **Sharing does not pay off with 90° cameras in the city:** no significant gain in time in view (+1.4 ± 2.3 points) and twice the swaps between targets (0.52 → 1.02 per run).
+- **The IMM makes no difference** (+0.1 ± 0.9 points in the city), so the constant-velocity filter stays the default.
+- **3 drones, 5 targets:** one target per drone gives more time in view on average than an even split (58.0% against 45.7%), but less for the worst-covered target (11.2% against 18.1%).
+- **Speed:** the full method falls from 96.6% to 85.9% in view when targets go from 0.3 to 0.8 times the drones' top speed, and to 81.5% at equal speed.
+
+The sweeps have 40 runs per point and fewer points than planned, to limit the computing time. Details, a failure shown step by step, and what was expected before the runs: [urban_pursuit.md](urban_pursuit.md). Commands: `uv run python examples/urban_study.py main`, then `fewer`, `density`, `speed` and `plot`.
 
 ## Current baseline
 
