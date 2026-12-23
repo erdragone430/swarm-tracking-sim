@@ -20,11 +20,12 @@ Writes docs/results/urban_<study>.{csv,json} (one CSV row per run) and docs/figu
 
 import csv
 import json
+import os
 import sys
 from dataclasses import asdict, replace
 
 import numpy as np
-from joblib import Parallel, delayed
+from joblib import Memory, Parallel, delayed
 
 from swarmtrack.estimation.imm import ImmConfig
 from swarmtrack.experiments.compare import bonferroni_z, paired_diff
@@ -39,6 +40,9 @@ DENSITIES = (0.0, 0.06, 0.12, 0.18, 0.24)
 TEAMS = ((5, 5), (3, 5), (7, 5))  # drones, targets
 RATIOS = (0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1.0)
 CITY = PRESETS["city"]
+# Finished runs are kept in this folder, if given, so an interrupted study can go on.
+# Use a new folder after any change to the code: old runs are not recognized as outdated.
+fly = Memory(os.environ.get("URBAN_CACHE"), compress=True, verbose=0).cache(simulate)
 
 
 def cases(study):
@@ -105,7 +109,7 @@ def study(name, n_runs, seed, n_jobs):
     ]
     jobs = [(c, s) for c in configs for s in good]
     results = pool(
-        delayed(simulate)(configs[c], seed=s, city=maps[configs[c].map][s - seed], light=True)
+        delayed(fly)(configs[c], seed=s, city=maps[configs[c].map][s - seed], light=True)
         for c, s in jobs
     )
     runs = {c: [] for c in configs}
